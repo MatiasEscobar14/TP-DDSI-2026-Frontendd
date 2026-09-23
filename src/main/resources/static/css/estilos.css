@@ -15,6 +15,29 @@ html {
   height: 100%;
 }
 
+/* ---------- Botones primarios (alineados a --dt-blue) ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--dt-blue);
+  --bs-btn-border-color: var(--dt-blue);
+  --bs-btn-hover-bg: var(--dt-blue-dark);
+  --bs-btn-hover-border-color: var(--dt-blue-dark);
+  --bs-btn-active-bg: var(--dt-blue-dark);
+  --bs-btn-active-border-color: var(--dt-blue-dark);
+  --bs-btn-disabled-bg: var(--dt-blue);
+  --bs-btn-disabled-border-color: var(--dt-blue);
+  --bs-btn-focus-shadow-rgb: 37, 99, 235;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--dt-blue);
+  --bs-btn-border-color: var(--dt-blue);
+  --bs-btn-hover-bg: var(--dt-blue);
+  --bs-btn-hover-border-color: var(--dt-blue);
+  --bs-btn-active-bg: var(--dt-blue);
+  --bs-btn-active-border-color: var(--dt-blue);
+  --bs-btn-focus-shadow-rgb: 37, 99, 235;
+}
+
 body {
   background-color: var(--dt-gray-bg);
   color: #1e293b;

@@ -7,13 +7,13 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body>
 
   <nav class="navbar navbar-expand-md dt-navbar sticky-top">
     <div class="container">
-      <a class="navbar-brand" href="../index.html">
+      <a class="navbar-brand" href="/">
         <span class="dt-logo-icon"><i class="bi bi-heart-fill"></i></span>
         DonaTrack
       </a>
@@ -22,8 +22,8 @@
       </button>
       <div class="collapse navbar-collapse" id="dtNav">
         <ul class="navbar-nav ms-auto align-items-md-center gap-2">
-          <li class="nav-item"><a class="nav-link" href="../donaciones.html">Donaciones</a></li>
-          <li class="nav-item"><a class="btn btn-outline-secondary btn-sm" href="../login.html">Cerrar Sesión</a></li>
+          <li class="nav-item"><a class="nav-link" href="/donaciones">Donaciones</a></li>
+          <li class="nav-item"><a class="btn btn-outline-secondary btn-sm" href="/auth/login">Cerrar Sesión</a></li>
         </ul>
       </div>
     </div>
@@ -63,15 +63,20 @@
     </div>
 
     <div class="dt-tabbar mb-4">
-      <a href="donaciones.html">Mis Donaciones</a>
-      <a href="seguimiento.html" class="active">Seguimiento</a>
-      <a href="misiones-activas.html">Incentivos</a>
-      <a href="organizaciones.html">Organizaciones</a>
+      <a href="/donante/donaciones">Mis Donaciones</a>
+      <a href="/donante/seguimiento" class="active">Seguimiento</a>
+      <a href="/donante/misiones-activas">Incentivos</a>
+      <a href="/donante/organizaciones">Organizaciones</a>
     </div>
 
     <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> Seguimiento de Entrega</h6>
+        <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+          <i class="bi bi-info-circle"></i>
+          <span class="small mb-0">Hacé clic en el marcador para ver el detalle del envío. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
         <div class="dt-map-placeholder">
           <div id="dt-map"></div>
         </div>
@@ -109,7 +114,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="../js/mapa.js"></script>
+  <script src="/js/mapa.js"></script>
   <script>
     initDonationMap('dt-map', [
       { lat: 34.0522, lng: -118.2437, titulo: 'Medical Equipment &amp; Supplies', detalle: 'Conductor: John Smith &middot; ETA 14:30' },
