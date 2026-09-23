@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Entidad - Registrar Necesidades</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-md dt-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="../index.html">
+        <span class="dt-logo-icon"><i class="bi bi-heart-fill"></i></span>
+        DonaTrack
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dtNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="dtNav">
+        <ul class="navbar-nav ms-auto align-items-md-center gap-2">
+          <li class="nav-item"><a class="nav-link" href="../donaciones.html">Donaciones</a></li>
+          <li class="nav-item"><a class="btn btn-outline-secondary btn-sm" href="../login.html">Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
+      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-tabbar mb-4">
+      <a href="donaciones-asignadas.html">Donaciones Asignadas</a>
+      <a href="registrar-necesidades.html" class="active">Registrar Necesidades</a>
+      <a href="seguimiento.html">Seguimiento</a>
+      <a href="notificaciones.html">Notificaciones</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Registrar Necesidades Materiales</h6>
+        <form class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label dt-required">Categoría</label>
+            <select class="form-select">
+              <option selected disabled>Seleccionar categoría</option>
+              <option>Alimento</option>
+              <option>Salud</option>
+              <option>Vestimenta</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label dt-required">Subcategoría</label>
+            <select class="form-select">
+              <option selected disabled>Seleccionar subcategoría</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label dt-required">Cantidad Necesaria</label>
+            <input type="number" class="form-control" placeholder="Ingresar la cantidad necesaria">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label dt-required">Nivel de Urgencia</label>
+            <select class="form-select">
+              <option selected disabled>Seleccionar nivel de urgencia</option>
+              <option>Recurrente</option>
+              <option>Extraordinaria</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-control" rows="3" placeholder="Ingresá detalles sobre tus necesidades"></textarea>
+          </div>
+          <div class="col-12">
+            <button type="button" class="btn btn-primary">Enviar Solicitud de Necesidad</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Necesidades registradas actuales</h6>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="mb-1">
+                <span class="dt-badge dt-badge-categoria">Alimento</span>
+                <span class="dt-badge dt-badge-recurrente">Recurrente</span>
+              </div>
+              <p class="fw-semibold mb-0">Alimentos no perecederos</p>
+              <p class="small text-muted mb-0">Cantidad: 100 unidades</p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm">Editar</button>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="mb-1">
+                <span class="dt-badge dt-badge-categoria">Salud</span>
+                <span class="dt-badge dt-badge-extraordinaria">Extraordinaria</span>
+              </div>
+              <p class="fw-semibold mb-0">Kit de primeros auxilios</p>
+              <p class="small text-muted mb-0">Cantidad: 25 unidades</p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm">Editar</button>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="mb-1">
+                <span class="dt-badge dt-badge-categoria">Vestimenta</span>
+                <span class="dt-badge dt-badge-recurrente">Recurrente</span>
+              </div>
+              <p class="fw-semibold mb-0">Camperas de Invierno</p>
+              <p class="small text-muted mb-0">Cantidad: 50 unidades</p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm">Editar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dt-footer py-4 mt-5">
+    <div class="container dt-footer-bottom text-center pt-3">
+      &copy; 2026 DonaTrack. Todos los derechos reservados.
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
