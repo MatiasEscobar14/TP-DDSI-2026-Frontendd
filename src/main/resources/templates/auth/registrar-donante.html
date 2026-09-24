@@ -1,0 +1,43 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Registrar Donante', autenticado=false, footer='short', ocultarNav='registro', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="flex-grow-1 py-5">
+    <div class="container" style="max-width: 700px;">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold">Crea tu cuenta</h2>
+        <p class="text-muted">Unite a DonaTrack y comenzá a generar un impacto</p>
+      </div>
+
+      <div class="dt-stepper">
+        <span class="dt-step active">1. Donante</span>
+        <span class="dt-step">2. Tipo de donante</span>
+        <span class="dt-step">3. Datos</span>
+      </div>
+
+      <p class="fw-semibold dt-required">Seleccioná tipo de donante:</p>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <a th:href="@{/auth/registrar-persona-fisica}" class="dt-role-card">
+            <i class="bi bi-person fs-2 text-primary"></i>
+            <h5 class="mt-2 mb-1">Individual</h5>
+            <p class="text-muted small mb-0">Persona Humana</p>
+          </a>
+        </div>
+        <div class="col-md-6">
+          <a th:href="@{/auth/registrar-persona-juridica}" class="dt-role-card">
+            <i class="bi bi-buildings fs-2 text-primary"></i>
+            <h5 class="mt-2 mb-1">Organización</h5>
+            <p class="text-muted small mb-0">Persona Jurídica</p>
+          </a>
+        </div>
+      </div>
+
+      <p class="text-center small mt-4">
+        <a th:href="@{/auth/registrar}"><i class="bi bi-arrow-left"></i> Volver</a>
+        &middot; ¿Ya tenés una cuenta? <a th:href="@{/auth/login}">Inicia Sesión</a>
+      </p>
+    </div>
+  </main>
+
+</th:block>
+</html>

@@ -1,0 +1,350 @@
+:root {
+  --dt-blue: #2563eb;
+  --dt-blue-dark: #1d4ed8;
+  --dt-navy: #0f172a;
+  --dt-green: #10b981;
+  --dt-purple: #8b5cf6;
+  --dt-orange: #f97316;
+  --dt-red: #ef4444;
+  --dt-gray-bg: #f8fafc;
+  --dt-gray-border: #e2e8f0;
+  --dt-text-muted: #64748b;
+}
+
+html {
+  height: 100%;
+}
+
+/* ---------- Botones primarios (alineados a --dt-blue) ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--dt-blue);
+  --bs-btn-border-color: var(--dt-blue);
+  --bs-btn-hover-bg: var(--dt-blue-dark);
+  --bs-btn-hover-border-color: var(--dt-blue-dark);
+  --bs-btn-active-bg: var(--dt-blue-dark);
+  --bs-btn-active-border-color: var(--dt-blue-dark);
+  --bs-btn-disabled-bg: var(--dt-blue);
+  --bs-btn-disabled-border-color: var(--dt-blue);
+  --bs-btn-focus-shadow-rgb: 37, 99, 235;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--dt-blue);
+  --bs-btn-border-color: var(--dt-blue);
+  --bs-btn-hover-bg: var(--dt-blue);
+  --bs-btn-hover-border-color: var(--dt-blue);
+  --bs-btn-active-bg: var(--dt-blue);
+  --bs-btn-active-border-color: var(--dt-blue);
+  --bs-btn-focus-shadow-rgb: 37, 99, 235;
+}
+
+body {
+  background-color: var(--dt-gray-bg);
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Empuja el footer al fondo incluso con poco contenido (bug de zoom-out < 80%) */
+body > main {
+  flex: 1 0 auto;
+}
+
+body > footer.dt-footer {
+  flex-shrink: 0;
+}
+
+/* ---------- Navbar ---------- */
+.dt-navbar {
+  background: #fff;
+  border-bottom: 1px solid var(--dt-gray-border);
+}
+
+.dt-navbar .navbar-brand {
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dt-navbar .navbar-brand .dt-logo-icon {
+  width: 2rem;
+  height: 2rem;
+  background: var(--dt-blue);
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+/* ---------- Footer ---------- */
+.dt-footer {
+  background: var(--dt-navy);
+  color: #cbd5e1;
+  margin-top: 4rem;
+}
+
+.dt-footer h6 {
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.dt-footer a {
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+.dt-footer a:hover {
+  color: #fff;
+}
+
+.dt-footer .dt-footer-bottom {
+  border-top: 1px solid #1e293b;
+  color: #94a3b8;
+  font-size: 0.875rem;
+}
+
+/* ---------- Métricas (tarjetas KPI en dashboards) ---------- */
+.dt-metric-card {
+  background: #fff;
+  border: 1px solid var(--dt-gray-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dt-metric-card .dt-metric-label {
+  color: var(--dt-text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.dt-metric-card .dt-metric-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.dt-metric-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.dt-icon-blue { background: var(--dt-blue); }
+.dt-icon-green { background: var(--dt-green); }
+.dt-icon-purple { background: var(--dt-purple); }
+.dt-icon-orange { background: var(--dt-orange); }
+
+/* ---------- Tab Bar ---------- */
+.dt-tabbar {
+  background: #eef1f6;
+  border-radius: 0.6rem;
+  padding: 0.25rem;
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.dt-tabbar a {
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  color: #334155;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dt-tabbar a.active {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+}
+
+.dt-tabbar a:not(.active):hover {
+  background: rgba(255,255,255,.5);
+}
+
+/* ---------- Badges de estado ---------- */
+.dt-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dt-badge-entregada { background: #d1fae5; color: #047857; }
+.dt-badge-en-traslado { background: #ede9fe; color: #6d28d9; }
+.dt-badge-lista-para-entregar { background: #dbeafe; color: #1d4ed8; }
+.dt-badge-en-deposito { background: #fef3c7; color: #b45309; }
+.dt-badge-extraordinaria { background: #fee2e2; color: #b91c1c; }
+.dt-badge-recurrente { background: #fef3c7; color: #b45309; }
+.dt-badge-categoria { background: #f1f5f9; color: #334155; }
+
+/* ---------- Tarjeta de donación ---------- */
+.dt-donation-card {
+  background: #fff;
+  border: 1px solid var(--dt-gray-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dt-donation-card .dt-donation-photo {
+  height: 160px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 2rem;
+}
+
+.dt-donation-card .dt-donation-body {
+  padding: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El botón/badge de acción final se fija siempre a la misma altura con .mt-auto
+   (Bootstrap), sin importar cuánto texto tenga el título o la descripción de arriba.
+   La card entera es flex-column (foto de alto fijo + body flex:1) para que el
+   body nunca "desborde" el alto de la card y el overflow:hidden no lo recorte. */
+
+/* ---------- Placeholder del Mapa ---------- */
+.dt-map-placeholder {
+  background: #eef1f6;
+  border-radius: 0.75rem;
+  min-height: 260px;
+}
+
+.dt-map-placeholder #dt-map {
+  height: 100%;
+  min-height: 260px;
+  border-radius: 0.75rem;
+}
+
+/* ---------- Stepper de registro ---------- */
+.dt-stepper {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.dt-stepper .dt-step {
+  border: 1px solid var(--dt-gray-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--dt-text-muted);
+  background: #fff;
+}
+
+.dt-stepper .dt-step.active {
+  border-color: var(--dt-blue);
+  color: var(--dt-blue-dark);
+  background: #eff6ff;
+  font-weight: 600;
+}
+
+/* ---------- Rol / tipo de cuenta (cards seleccionables en registro) ---------- */
+.dt-role-card {
+  display: block;
+  border: 2px solid var(--dt-gray-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+  transition: border-color .15s ease;
+}
+
+.dt-role-card:hover {
+  border-color: var(--dt-blue);
+}
+
+.dt-role-card h5 {
+  color: #0f172a;
+}
+
+/* ---------- Insignias ---------- */
+.dt-badge-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--dt-gray-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin: 0 auto 0.5rem;
+}
+
+/* ---------- Chips (bienes agregados, representantes agregados) ---------- */
+.dt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--dt-blue-dark);
+  border-radius: 999px;
+  padding: 0.35rem 0.5rem 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.dt-chip:hover {
+  background: #dbeafe;
+}
+
+.dt-chip .dt-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  color: var(--dt-blue-dark);
+  background: transparent;
+  border: none;
+  line-height: 1;
+}
+
+.dt-chip .dt-chip-remove:hover {
+  background: #bfdbfe;
+}
+
+/* ---------- Utilidades ---------- */
+.dt-required::after {
+  content: " *";
+  color: var(--dt-red);
+}
+
+.dt-admin-sidebar-note {
+  font-size: 0.8rem;
+  color: var(--dt-text-muted);
+}

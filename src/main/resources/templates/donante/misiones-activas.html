@@ -1,0 +1,97 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Donante - Misiones Activas', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Pepito Gómez <span class="fw-normal text-muted">&middot; Transformador</span></h1>
+      <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">24</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Entregadas</div><div class="dt-metric-value">18</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">4</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Puntaje</div><div class="dt-metric-value">856</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-star-fill"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: donante(activo='misiones')}"></div>
+
+    <div th:replace="~{layout/tabbar :: misiones(activo='activas')}"></div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Misiones En Progreso</h6>
+        <div class="mb-4">
+          <div class="d-flex justify-content-between">
+            <p class="fw-semibold mb-1">Racha</p>
+            <span class="small text-muted">60%</span>
+          </div>
+          <p class="small text-muted mb-2">Realizá una donación durante 3 meses consecutivos.</p>
+          <div class="progress mb-2" style="height: 8px;">
+            <div class="progress-bar" style="width: 60%; background: var(--dt-blue);"></div>
+          </div>
+          <p class="small text-muted mb-0">Recompensa: Insignia Racha</p>
+        </div>
+        <div>
+          <div class="d-flex justify-content-between">
+            <p class="fw-semibold mb-1">Completitud</p>
+            <span class="small text-muted">33%</span>
+          </div>
+          <p class="small text-muted mb-2"> Realizá donaciones de 3 categorías distintas.</p>
+          <div class="progress mb-2" style="height: 8px;">
+            <div class="progress-bar" style="width: 33%; background: var(--dt-blue);"></div>
+          </div>
+          <p class="small text-muted mb-0">Recompensa: Insignia Completitud</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Tus Insignias</h6>
+        <div class="row g-3 text-center">
+          <div class="col-3">
+            <div class="dt-badge-icon">🎉</div>
+            <p class="fw-semibold small mb-0">Hábil Donador</p>
+            <p class="small text-success mb-0">Conseguida</p>
+          </div>
+          <div class="col-3">
+            <div class="dt-badge-icon">⭐</div>
+            <p class="fw-semibold small mb-0">Donaciones Exitosas</p>
+            <p class="small text-success mb-0">Conseguida</p>
+          </div>
+          <div class="col-3">
+            <div class="dt-badge-icon opacity-50">🏆</div>
+            <p class="fw-semibold small mb-0 text-muted">Racha</p>
+          </div>
+          <div class="col-3">
+            <div class="dt-badge-icon opacity-50">🎯</div>
+            <p class="fw-semibold small mb-0 text-muted">Completitud</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

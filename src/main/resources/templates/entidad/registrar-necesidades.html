@@ -1,0 +1,124 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Entidad - Registrar Necesidades', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
+      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: entidad(activo='registrar-necesidades')}"></div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Registrar Necesidades Materiales</h6>
+        <form class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label dt-required">Categoría</label>
+            <select class="form-select">
+              <option selected disabled>Seleccionar categoría</option>
+              <option>Alimento</option>
+              <option>Salud</option>
+              <option>Vestimenta</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label dt-required">Subcategoría</label>
+            <select class="form-select">
+              <option selected disabled>Seleccionar subcategoría</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label dt-required">Cantidad Necesaria</label>
+            <input type="number" class="form-control" placeholder="Ingresar la cantidad necesaria">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label dt-required">Nivel de Urgencia</label>
+            <select class="form-select">
+              <option selected disabled>Seleccionar nivel de urgencia</option>
+              <option>Recurrente</option>
+              <option>Extraordinaria</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-control" rows="3" placeholder="Ingresá detalles sobre tus necesidades"></textarea>
+          </div>
+          <div class="col-12">
+            <button type="button" class="btn btn-primary">Enviar Solicitud de Necesidad</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Necesidades registradas actuales</h6>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="mb-1">
+                <span class="dt-badge dt-badge-categoria">Alimento</span>
+                <span class="dt-badge dt-badge-recurrente">Recurrente</span>
+              </div>
+              <p class="fw-semibold mb-0">Alimentos no perecederos</p>
+              <p class="small text-muted mb-0">Cantidad: 100 unidades</p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm">Editar</button>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="mb-1">
+                <span class="dt-badge dt-badge-categoria">Salud</span>
+                <span class="dt-badge dt-badge-extraordinaria">Extraordinaria</span>
+              </div>
+              <p class="fw-semibold mb-0">Kit de primeros auxilios</p>
+              <p class="small text-muted mb-0">Cantidad: 25 unidades</p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm">Editar</button>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="mb-1">
+                <span class="dt-badge dt-badge-categoria">Vestimenta</span>
+                <span class="dt-badge dt-badge-recurrente">Recurrente</span>
+              </div>
+              <p class="fw-semibold mb-0">Camperas de Invierno</p>
+              <p class="small text-muted mb-0">Cantidad: 50 unidades</p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm">Editar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

@@ -1,0 +1,114 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Entidad - Donaciones Asignadas', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
+      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: entidad(activo='donaciones-asignadas')}"></div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="dt-donation-card">
+          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria">Alimento</span>
+                <span class="dt-badge dt-badge-entregada">Entregada</span>
+            </div>
+            <h6 class="fw-semibold mb-1">Paquetes de Alimento para 50 familias</h6>
+            <p class="text-muted small mb-2">Alimentos perecederos esenciales para familias con necesidades</p>
+            <p class="small mb-1"><i class="bi bi-box-seam"></i> 50 unidades</p>
+            <p class="small mb-3"><i class="bi bi-geo-alt"></i> New York, NY</p>
+            <button type="button" class="btn btn-primary btn-sm w-100 mt-auto" data-bs-toggle="modal" data-bs-target="#modalConfirmar">
+              <i class="bi bi-camera"></i> Confirmar Recepción
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="dt-donation-card">
+          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria">Salud</span>
+              <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
+            </div>
+            <h6 class="fw-semibold mb-1">Equipamiento Médico</h6>
+            <p class="text-muted small mb-2">Equipamiento médico esencial para la comunidad sanitaria</p>
+            <p class="small mb-1"><i class="bi bi-box-seam"></i> 25 unidades</p>
+            <p class="small mb-3"><i class="bi bi-geo-alt"></i> Los Angeles, CA</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-auto" disabled>En Traslado</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="dt-donation-card">
+          <div class="dt-donation-photo"><i class="bi bi-cup-hot"></i></div>
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria">Alimento</span>
+              <span class="dt-badge dt-badge-en-deposito">En Depósito</span>
+            </div>
+            <h6 class="fw-semibold mb-1">Community Meal Program</h6>
+            <p class="text-muted small mb-2">Programa de Almuerzo Comunitario</p>
+            <p class="small mb-1"><i class="bi bi-box-seam"></i> 500 unidades</p>
+            <p class="small mb-3"><i class="bi bi-geo-alt"></i> Philadelphia, PA</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-auto" disabled>En Depósito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Confirmar Recepción -->
+  <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Confirmar Recepción de Donación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small">Subí una foto para confirmar la recepción de: Paquetes de Alimento para 50 familias.</p>
+          <label class="form-label">Subir Foto</label>
+          <input type="file" class="form-control" accept="image/*">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary w-100">Confirmar Recepción</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</th:block>
+</html>

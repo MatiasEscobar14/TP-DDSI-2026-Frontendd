@@ -1,0 +1,34 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Crea tu cuenta', autenticado=false, footer='full', ocultarNav='registro', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="flex-grow-1 py-5">
+    <div class="container" style="max-width: 700px;">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold">Crea tu cuenta</h2>
+        <p class="text-muted">Unite a DonaTrack y comenzá a generar un impacto</p>
+      </div>
+
+      <p class="fw-semibold dt-required">Quiero registrarme como:</p>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <a th:href="@{/auth/registrar-donante}" class="dt-role-card">
+            <i class="bi bi-person-heart fs-2 text-primary"></i>
+            <h5 class="mt-2 mb-1">Donante</h5>
+            <p class="text-muted small mb-0">Realiza donaciones y apoya causas</p>
+          </a>
+        </div>
+        <div class="col-md-6">
+          <a th:href="@{/auth/registrar-entidad}" class="dt-role-card">
+            <i class="bi bi-building fs-2 text-primary"></i>
+            <h5 class="mt-2 mb-1">Entidad Beneficiaria</h5>
+            <p class="text-muted small mb-0">Recibe donaciones para tu organización</p>
+          </a>
+        </div>
+      </div>
+
+      <p class="text-center small mt-4">¿Ya tenés una cuenta? <a th:href="@{/auth/login}">Inicia Sesión</a></p>
+    </div>
+  </main>
+
+</th:block>
+</html>

@@ -1,0 +1,112 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Registro de donante individual', autenticado=false, footer='short', ocultarNav='registro', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="flex-grow-1 py-5">
+    <div class="container" style="max-width: 700px;">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold">Crea tu cuenta</h2>
+        <p class="text-muted">Unite a DonaTrack y comenzá a generar un impacto</p>
+      </div>
+
+      <div class="dt-stepper">
+        <span class="dt-step">1. Donante</span>
+        <span class="dt-step">2. Individual</span>
+        <span class="dt-step active">3. Datos</span>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-1">Registro de donantes individuales</h5>
+          <p class="text-muted small mb-4">Completá todos los campos obligatorios marcados con *</p>
+
+          <form>
+            <h6 class="fw-semibold mb-3">Información Personal</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="nombre">Nombre</label>
+                <input type="text" class="form-control" id="nombre" placeholder="Ingresa tu Nombre">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="apellido">Apellido</label>
+                <input type="text" class="form-control" id="apellido" placeholder="Ingresa tu Apellido">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label dt-required" for="edad">Edad</label>
+                <input type="number" class="form-control" id="edad" placeholder="18">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label dt-required" for="dni">DNI</label>
+                <input type="text" class="form-control" id="dni" placeholder="12345678">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label dt-required" for="genero">Género</label>
+                <select class="form-select" id="genero">
+                  <option selected disabled>Selecciona tu género</option>
+                  <option>Femenino</option>
+                  <option>Masculino</option>
+                  <option>Otro</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label dt-required" for="direccion">Dirección</label>
+                <input type="text" class="form-control" id="direccion" placeholder="Ingresa tu dirección">
+              </div>
+            </div>
+
+            <h6 class="fw-semibold mb-3">Información de Contacto</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="email">Email</label>
+                <input type="email" class="form-control" id="email" placeholder="email@example.com">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="telefono">Teléfono</label>
+                <input type="tel" class="form-control" id="telefono" placeholder="+1 234 567 8900"
+                       pattern="[0-9+()\s-]{6,20}" title="Solo números, espacios y + ( ) -">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="whatsapp">WhatsApp</label>
+                <input type="tel" class="form-control" id="whatsapp" placeholder="+1 234 567 8900" required
+                       pattern="[0-9+()\s-]{6,20}" title="Solo números, espacios y + ( ) -">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="metodoContacto">Método de Contacto Preferido</label>
+                <select class="form-select" id="metodoContacto">
+                  <option selected disabled>Seleccionar Método de Contacto</option>
+                  <option>Email</option>
+                  <option>SMS</option>
+                  <option>WhatsApp</option>
+                </select>
+              </div>
+            </div>
+
+            <h6 class="fw-semibold mb-3">Contraseña</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="password">Contraseña</label>
+                <input type="password" class="form-control" id="password" placeholder="••••••••">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="confirmarPassword">Confirmar Contraseña</label>
+                <input type="password" class="form-control" id="confirmarPassword" placeholder="••••••••">
+              </div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="terminos">
+              <label class="form-check-label small" for="terminos">
+                Acepto los <a href="#">Términos de Servicios</a> y las <a href="#">Políticas de Privacidad</a>
+              </label>
+            </div>
+
+            <button type="button" class="btn btn-primary w-100">Crear Cuenta</button>
+          </form>
+        </div>
+      </div>
+
+      <p class="text-center small mt-4">¿Ya tenés una cuenta? <a th:href="@{/auth/login}">Inicia Sesión</a></p>
+    </div>
+  </main>
+
+</th:block>
+</html>

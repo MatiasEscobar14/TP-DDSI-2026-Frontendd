@@ -1,0 +1,161 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Admin - Donantes', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Administrador</h1>
+      <p class="text-muted mb-0">Gestiona donaciones, donantes y logística.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">156</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donantes Activos</div><div class="dt-metric-value">89</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Entidades Beneficiarias</div><div class="dt-metric-value">42</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
+        <div class="d-flex align-items-end gap-4 border-bottom pb-2" style="height: 160px;">
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:88px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:79px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Enero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:102px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:91px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Febrero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:119px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:108px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Marzo</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:94px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:84px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Abril</span>
+          </div>
+        </div>
+        <div class="d-flex gap-3 small text-muted mt-2">
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-blue)"></span> Donaciones Total</span>
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-green)"></span> Entregadas</span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: admin(activo='donantes')}"></div>
+
+    <div class="card shadow-sm mb-4" style="background: linear-gradient(135deg, #eff6ff, #f5f3ff);">
+      <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <h6 class="fw-bold mb-1">¿Necesitás registrar a un nuevo donante?</h6>
+          <p class="text-muted small mb-2 mb-md-0">Usá nuestro módulo de registro centralizado para registrar donantes individuales u organizaciones con captura completa de información.</p>
+          <a th:href="@{/auth/registrar-donante}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Ir al Módulo de Registro</a>
+        </div>
+        <i class="bi bi-people fs-1 text-primary opacity-50"></i>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-upload"></i> Importar Donantes mediante archivo .CSV</h6>
+        <label class="form-label small">Cargar Archivo .CSV</label>
+        <input type="file" class="form-control mb-2" accept=".csv">
+        <button type="button" class="btn btn-secondary w-100 mb-3"><i class="bi bi-upload"></i> Importar Donantes</button>
+        <div class="bg-light rounded-3 p-3 small">
+          <p class="fw-semibold mb-1">Formato .CSV:</p>
+          <code>TipoPersona,TipoDoc,Documento,Nombre/Razón Social,Email,Teléfono</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Donantes Registrados</h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr class="text-muted small">
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Donaciones Totales</th>
+                <th>Fecha Registro</th>
+                <th>Categorías</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Global Food Bank</td>
+                <td><span class="dt-badge dt-badge-categoria">Organización</span></td>
+                <td>45</td>
+                <td>14/1/2024</td>
+                <td><span class="dt-badge dt-badge-categoria">Alimento</span> <span class="dt-badge dt-badge-categoria">Higiene</span></td>
+              </tr>
+              <tr>
+                <td>HealthCare Foundation</td>
+                <td><span class="dt-badge dt-badge-categoria">Organización</span></td>
+                <td>38</td>
+                <td>19/3/2024</td>
+                <td><span class="dt-badge dt-badge-categoria">Salud</span> <span class="dt-badge dt-badge-categoria">Equipamiento</span></td>
+              </tr>
+              <tr>
+                <td>Fashion for Good</td>
+                <td><span class="dt-badge dt-badge-categoria">Organización</span></td>
+                <td>32</td>
+                <td>9/2/2024</td>
+                <td><span class="dt-badge dt-badge-categoria">Vestimenta</span></td>
+              </tr>
+              <tr>
+                <td>Education First Initiative</td>
+                <td><span class="dt-badge dt-badge-categoria">Organización</span></td>
+                <td>28</td>
+                <td>4/5/2024</td>
+                <td><span class="dt-badge dt-badge-categoria">Educacion</span></td>
+              </tr>
+              <tr>
+                <td>Fresh Start Foundation</td>
+                <td><span class="dt-badge dt-badge-categoria">Individual</span></td>
+                <td>22</td>
+                <td>11/1/2025</td>
+                <td><span class="dt-badge dt-badge-categoria">Alimento</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

@@ -1,0 +1,64 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Entidad - Notificaciones', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
+      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: entidad(activo='notificaciones')}"></div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Notificaciones</h6>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item px-0">
+            <p class="fw-semibold mb-1"><i class="bi bi-bell text-primary"></i> Nueva Donación Recibida</p>
+            <p class="small text-muted mb-1">La entidad: Community Kitchen Network realizó una donación.</p>
+            <p class="small text-muted mb-0">2026-04-01</p>
+          </div>
+          <div class="list-group-item px-0">
+            <p class="fw-semibold mb-1"><i class="bi bi-truck text-primary"></i> Donación En Traslado</p>
+            <p class="small text-muted mb-1">Una de tus donaciones está en camino.</p>
+            <p class="small text-muted mb-0">2026-03-31</p>
+          </div>
+          <div class="list-group-item px-0">
+            <p class="fw-semibold mb-1"><i class="bi bi-check2-circle text-success"></i> Donación Entregada</p>
+            <p class="small text-muted mb-1">Tu donación fue entrega en destino.</p>
+            <p class="small text-muted mb-0">2026-03-30</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

@@ -1,0 +1,118 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Admin - Asignaciones', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Administrador</h1>
+      <p class="text-muted mb-0">Gestiona donaciones, donantes y logística.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">156</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donantes Activos</div><div class="dt-metric-value">89</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Entidades Beneficiarias</div><div class="dt-metric-value">42</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
+        <div class="d-flex align-items-end gap-4 border-bottom pb-2" style="height: 160px;">
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:88px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:79px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Enero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:102px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:91px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Febrero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:119px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:108px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Marzo</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:94px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:84px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Abril</span>
+          </div>
+        </div>
+        <div class="d-flex gap-3 small text-muted mt-2">
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-blue)"></span> Donaciones Total</span>
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-green)"></span> Entregadas</span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: admin(activo='asignaciones')}"></div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Asignar donaciones a Entidades Beneficiarias</h6>
+
+        <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <p class="fw-semibold mb-1">Material educativo para 100 estudiantes</p>
+            <p class="text-muted small mb-0">Donante: Education First Initiative | Categoría: Educación | Cantidad: 100 unidades</p>
+          </div>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="min-width: 220px;">
+              <option>Bright Future School</option>
+              <option>Community Kitchen Network</option>
+              <option>Rural Health Clinic</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm">Asignar</button>
+          </div>
+        </div>
+
+        <!-- Esto debería mostrar las donaciones que devuelve el resultado del Matchmaking que sean potenciales asignadas -->
+        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <p class="fw-semibold mb-1">Programa de Almuerzo Comunitario</p>
+            <p class="text-muted small mb-0">Donante: Fresh Start Foundation | Categoría: Alimento | Cantidad: 500 unidades</p>
+          </div>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="min-width: 220px;">
+              <option>Community Kitchen Network</option>
+              <option>Bright Future School</option>
+              <option>Rural Health Clinic</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm">Asignar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

@@ -1,0 +1,154 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack', autenticado=false, footer='full', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main>
+  <header class="py-5 border-bottom">
+    <div class="container py-4">
+      <h1 class="display-5 fw-bold mb-4">Realizá una Donación,<br>Crea Impacto Real</h1>
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <p class="lead text-muted mb-0">
+            DonaTrack conecta donantes con entidades beneficiarias a través de un seguimiento
+            confiable y transparente de cada donación, desde el depósito hasta su entrega final.
+          </p>
+        </div>
+        <div class="col-lg-5">
+          <div class="dt-metric-card">
+            <div>
+              <div class="dt-metric-label">Donaciones entregadas</div>
+              <div class="dt-metric-value">2,547</div>
+            </div>
+            <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="container py-5">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div>
+            <div class="dt-metric-label">Donaciones Totales</div>
+            <div class="dt-metric-value">2,547</div>
+          </div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div>
+            <div class="dt-metric-label">Donantes Activos</div>
+            <div class="dt-metric-value">834</div>
+          </div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div>
+            <div class="dt-metric-label">Beneficiarios</div>
+            <div class="dt-metric-value">156</div>
+          </div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div>
+            <div class="dt-metric-label">Este mes</div>
+            <div class="dt-metric-value">+23%</div>
+          </div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-graph-up-arrow"></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Donaciones Recientes</h2>
+        <p class="text-muted mb-0">Los aspectos más destacados del último mes: mirá el impacto real de la comunidad.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="dt-donation-card">
+          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria">Comida</span>
+            </div>
+            <p class="mb-0 fw-semibold">Paquetes de alimentos para 50 familias</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="dt-donation-card">
+          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria">Médico</span>
+            </div>
+            <p class="mb-0 fw-semibold">Equipo médico y suministros</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="dt-donation-card">
+          <div class="dt-donation-photo"><i class="bi bi-bag"></i></div>
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria">Vestimenta</span>
+            </div>
+            <p class="mb-0 fw-semibold">Vestimenta de Invierno</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <a th:href="@{/donaciones}" class="btn btn-outline-primary">Ver todas las donaciones</a>
+    </div>
+  </section>
+
+  <section class="container py-5" id="como-funciona">
+    <div class="text-center mb-5">
+      <h2 class="h3 fw-bold">¿Cómo funciona DonaTrack?</h2>
+      <p class="text-muted">Sencillo, transparente y con gran impacto.</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <span class="dt-metric-icon dt-icon-blue mx-auto mb-3">1</span>
+        <h5 class="fw-semibold">Paso 1 &middot; Registrarse y Donar</h5>
+        <p class="text-muted small">Registrate como donante y cargá los datos de tu donación. Nuestro equipo la retira o la recibe en el depósito.</p>
+      </div>
+      <div class="col-md-4">
+        <span class="dt-metric-icon dt-icon-green mx-auto mb-3">2</span>
+        <h5 class="fw-semibold">Paso 2 &middot; Seguimiento en tiempo real</h5>
+        <p class="text-muted small">Seguí el recorrido de tu donación con tracking en vivo, desde el depósito hasta la entidad beneficiaria.</p>
+      </div>
+      <div class="col-md-4">
+        <span class="dt-metric-icon dt-icon-purple mx-auto mb-3">3</span>
+        <h5 class="fw-semibold">Paso 3 &middot; Verificar el impacto</h5>
+        <p class="text-muted small">Mirá el impacto real de tu aporte.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container py-5 text-center">
+    <div class="p-5 rounded-4" style="background: linear-gradient(135deg, var(--dt-blue), var(--dt-purple)); color: #fff;">
+      <h2 class="h3 fw-bold">¿Listo para marcar la diferencia?</h2>
+      <p class="mb-4">Sumate a cientos de donantes y organizaciones que generan un impacto social real.</p>
+      <div class="d-flex gap-2 justify-content-center">
+        <a th:href="@{/auth/registrar}" class="btn btn-light btn-lg">Registrarse</a>
+        <a th:href="@{/auth/login}" class="btn btn-outline-light btn-lg">Iniciar Sesión</a>
+      </div>
+    </div>
+  </section>
+  </main>
+
+</th:block>
+</html>

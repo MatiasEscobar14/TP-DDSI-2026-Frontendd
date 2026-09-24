@@ -1,0 +1,246 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Admin - Logística', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Administrador</h1>
+      <p class="text-muted mb-0">Gestiona donaciones, donantes y logística.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">156</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donantes Activos</div><div class="dt-metric-value">89</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Entidades Beneficiarias</div><div class="dt-metric-value">42</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
+        <div class="d-flex align-items-end gap-4 border-bottom pb-2" style="height: 160px;">
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:88px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:79px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Enero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:102px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:91px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Febrero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:119px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:108px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Marzo</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:94px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:84px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Abril</span>
+          </div>
+        </div>
+        <div class="d-flex gap-3 small text-muted mt-2">
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-blue)"></span> Donaciones Total</span>
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-green)"></span> Entregadas</span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: admin(activo='logistica')}"></div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-truck"></i> Gestión de camiones y logística</h6>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="rounded-3 p-3" style="background:#eff6ff;">
+              <p class="small text-primary mb-1">Total Camiones</p>
+              <p class="h4 fw-bold mb-0">12</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="rounded-3 p-3" style="background:#ecfdf5;">
+              <p class="small mb-1" style="color:var(--dt-green)">Entregas Activas</p>
+              <p class="h4 fw-bold mb-0">7</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="rounded-3 p-3" style="background:#f5f3ff;">
+              <p class="small mb-1" style="color:var(--dt-purple)">Camiones Disponibles</p>
+              <p class="h4 fw-bold mb-0">5</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr class="text-muted small">
+                <th>ID Camión</th>
+                <th>Conductor</th>
+                <th>Donación</th>
+                <th>Estado</th>
+                <th>ETA</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>TRK-001</td>
+                <td>John Smith</td>
+                <td>Equipamiento Médico</td>
+                <td><span class="dt-badge dt-badge-en-traslado">En Traslado</span></td>
+                <td>Apr 2, 14:30</td>
+                <td>
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                    data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
+                    data-camion="TRK-001" data-donacion="Equipamiento Médico"
+                    data-entidad="Rural Health Clinic" data-conductor="John Smith" data-eta="Apr 2, 14:30"
+                    data-lat="34.0522" data-lng="-118.2437">
+                    Seguimiento
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>TRK-002</td>
+                <td>Maria Garcia</td>
+                <td>Suministros de Emergencia</td>
+                <td><span class="dt-badge dt-badge-en-traslado">En Traslado</span></td>
+                <td>Apr 2, 16:00</td>
+                <td>
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                    data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
+                    data-camion="TRK-002" data-donacion="Suministros de Emergencia"
+                    data-entidad="Disaster Response Team" data-conductor="Maria Garcia" data-eta="Apr 2, 16:00"
+                    data-lat="33.4484" data-lng="-112.0740">
+                    Seguimiento
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>TRK-003</td>
+                <td>-</td>
+                <td>Material educativo para 100 estudiantes</td>
+                <td><span class="dt-badge dt-badge-lista-para-entregar">Lista para Entregar</span></td>
+                <td>-</td>
+                <td>
+                  <button type="button" class="btn btn-outline-secondary btn-sm"
+                    data-bs-toggle="modal" data-bs-target="#modalAsignarCamion">
+                    Asignar Camión
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Seguimiento (compartido entre las filas En Traslado) -->
+  <div class="modal fade" id="modalSeguimiento" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Seguimiento &middot; <span id="seguimientoCamion"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+            <i class="bi bi-info-circle"></i>
+            <span class="small mb-0">Hacé clic en el marcador para ver el detalle del camión. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+          <div id="dt-map-seguimiento" class="mb-3" style="height: 420px; border-radius: 0.75rem; overflow: hidden;"></div>
+          <table class="table table-borderless table-sm mb-0">
+            <tbody>
+              <tr>
+                <td class="text-muted small">Donación</td>
+                <td class="text-end small" id="seguimientoDonacion"></td>
+              </tr>
+              <tr>
+                <td class="text-muted small">Entidad destino</td>
+                <td class="text-end small" id="seguimientoEntidad"></td>
+              </tr>
+              <tr>
+                <td class="text-muted small">ETA</td>
+                <td class="text-end small" id="seguimientoEta"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Asignar Camión -->
+  <div class="modal fade" id="modalAsignarCamion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Asignar camión &middot; TRK-003</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-1">Donación pendiente de entrega</p>
+          <p class="fw-semibold mb-3">Material educativo para 100 estudiantes</p>
+          <label class="form-label dt-required">Camión</label>
+          <select class="form-select mb-3">
+            <option>TRK-003</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary">Asignar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('modalSeguimiento').addEventListener('shown.bs.modal', function (event) {
+      var btn = event.relatedTarget;
+      document.getElementById('seguimientoCamion').textContent = btn.dataset.camion;
+      document.getElementById('seguimientoDonacion').textContent = btn.dataset.donacion;
+      document.getElementById('seguimientoEntidad').textContent = btn.dataset.entidad;
+      document.getElementById('seguimientoEta').textContent = btn.dataset.eta;
+
+      initDonationMap('dt-map-seguimiento', [{
+        lat: parseFloat(btn.dataset.lat),
+        lng: parseFloat(btn.dataset.lng),
+        titulo: btn.dataset.camion,
+        detalle: btn.dataset.donacion + ' &middot; ETA ' + btn.dataset.eta
+      }]);
+    });
+  </script>
+</th:block>
+</html>

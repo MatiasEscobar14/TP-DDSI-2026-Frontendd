@@ -1,0 +1,149 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Admin - Ranking', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Administrador</h1>
+      <p class="text-muted mb-0">Gestiona donaciones, donantes y logística.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">156</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donantes Activos</div><div class="dt-metric-value">89</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Entidades Beneficiarias</div><div class="dt-metric-value">42</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
+        <div class="d-flex align-items-end gap-4 border-bottom pb-2" style="height: 160px;">
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:88px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:79px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Enero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:102px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:91px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Febrero</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:119px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:108px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Marzo</span>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-end gap-1" style="height:140px;">
+              <div style="width:14px;height:94px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
+              <div style="width:14px;height:84px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <span class="small text-muted mt-1">Abril</span>
+          </div>
+        </div>
+        <div class="d-flex gap-3 small text-muted mt-2">
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-blue)"></span> Donaciones Total</span>
+          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-green)"></span> Entregadas</span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: admin(activo='ranking')}"></div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Clasificación mensual de donantes</h6>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fs-4">🥇</span>
+              <div>
+                <p class="fw-semibold mb-0">#1 Global Food Bank</p>
+                <p class="text-muted small mb-0">45 donaciones totales | Organizacióon</p>
+              </div>
+            </div>
+            <div><span class="dt-badge dt-badge-categoria">Alimento</span> <span class="dt-badge dt-badge-categoria">Higiene</span></div>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fs-4">🥈</span>
+              <div>
+                <p class="fw-semibold mb-0">#2 HealthCare Foundation</p>
+                <p class="text-muted small mb-0">38 donaciones totales | Organizacióon</p>
+              </div>
+            </div>
+            <div><span class="dt-badge dt-badge-categoria">Salud</span> <span class="dt-badge dt-badge-categoria">Equipamiento</span></div>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fs-4">🥉</span>
+              <div>
+                <p class="fw-semibold mb-0">#3 Fashion for Good</p>
+                <p class="text-muted small mb-0">32 donaciones totales | Organizacióon</p>
+              </div>
+            </div>
+            <div><span class="dt-badge dt-badge-categoria">Vestimenta</span></div>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fs-4 text-muted">#4</span>
+              <div>
+                <p class="fw-semibold mb-0">Education First Initiative</p>
+                <p class="text-muted small mb-0">28 donaciones totales | Organizacióon</p>
+              </div>
+            </div>
+            <div><span class="dt-badge dt-badge-categoria">Educación</span></div>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fs-4 text-muted">#5</span>
+              <div>
+                <p class="fw-semibold mb-0">Fresh Start Foundation</p>
+                <p class="text-muted small mb-0">22 donaciones totales | Individual</p>
+              </div>
+            </div>
+            <div><span class="dt-badge dt-badge-categoria">Alimento</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h6 class="fw-semibold mb-0">Exportar Reportes</h6>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

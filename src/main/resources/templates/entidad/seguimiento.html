@@ -1,0 +1,83 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Entidad - Seguimiento', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
+      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: entidad(activo='seguimiento')}"></div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> Entregas entrantes</h6>
+        <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+          <i class="bi bi-info-circle"></i>
+          <span class="small mb-0">Hacé clic en un marcador para ver el detalle de la entrega. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div class="dt-map-placeholder">
+          <div id="dt-map"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Entregas Activas</h6>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <p class="fw-semibold mb-1">Equipamiento Médico</p>
+              <p class="small text-muted mb-0">Conductor: John Smith &middot; ETA: 2026-04-02 14:30</p>
+            </div>
+            <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <p class="fw-semibold mb-1">Suministros de Emergencia</p>
+              <p class="small text-muted mb-0">Conductor: Maria Garcia &middot; ETA: 2026-04-02 16:00</p>
+            </div>
+            <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    initDonationMap('dt-map', [
+      { lat: 34.0522, lng: -118.2437, titulo: 'Medical Equipment &amp; Supplies', detalle: 'Conductor: John Smith &middot; ETA 14:30' },
+      { lat: 33.4484, lng: -112.0740, titulo: 'Emergency Relief Supplies', detalle: 'Conductor: Maria Garcia &middot; ETA 16:00' }
+    ]);
+  </script>
+</th:block>
+</html>

@@ -1,0 +1,113 @@
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Donante - Organizaciones', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold mb-1">Dashboard Pepito Gómez <span class="fw-normal text-muted">&middot; Transformador</span></h1>
+      <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">24</div></div>
+          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Entregadas</div><div class="dt-metric-value">18</div></div>
+          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">4</div></div>
+          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dt-metric-card">
+          <div><div class="dt-metric-label">Puntaje</div><div class="dt-metric-value">856</div></div>
+          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-star-fill"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:replace="~{layout/tabbar :: donante(activo='organizaciones')}"></div>
+
+    <h6 class="fw-semibold mb-3">Entidades Beneficiarias</h6>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <h6 class="fw-bold mb-1">Community Kitchen Network</h6>
+              <span class="dt-badge dt-badge-categoria">Comedor</span>
+            </div>
+            <p class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> New York, NY</p>
+            <p class="small text-muted mb-1">Contacto: Sarah Johnson</p>
+            <p class="small text-muted mb-2">sarah@communitykitchen.org</p>
+            <div class="mb-3">
+              <span class="dt-badge dt-badge-categoria">Alimento</span>
+              <span class="dt-badge dt-badge-categoria">Higiene</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <h6 class="fw-bold mb-1">Rural Health Clinic</h6>
+              <span class="dt-badge dt-badge-categoria">Salud</span>
+            </div>
+            <p class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> Los Angeles, CA</p>
+            <p class="small text-muted mb-1">Contacto: Dr. Michael Chen</p>
+            <p class="small text-muted mb-2">michael@ruralhealthclinic.org</p>
+            <div class="mb-3">
+              <span class="dt-badge dt-badge-categoria">Salud</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <h6 class="fw-bold mb-1">Homeless Shelter Alliance</h6>
+              <span class="dt-badge dt-badge-categoria">Refugio</span>
+            </div>
+            <p class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> Chicago, IL</p>
+            <p class="small text-muted mb-1">Contacto: David Martinez</p>
+            <p class="small text-muted mb-2">david@shelteralliance.org</p>
+            <div class="mb-3">
+              <span class="dt-badge dt-badge-categoria">Vestimenta</span>
+              <span class="dt-badge dt-badge-categoria">Alimento</span>
+              <span class="dt-badge dt-badge-categoria">Higiene</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <h6 class="fw-bold mb-1">Bright Future School</h6>
+              <span class="dt-badge dt-badge-categoria">Instituto</span>
+            </div>
+            <p class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> Houston, TX</p>
+            <p class="small text-muted mb-1">Contacto: Emily Wilson</p>
+            <p class="small text-muted mb-2">emily@brightfuture.edu</p>
+            <div class="mb-3">
+              <span class="dt-badge dt-badge-categoria">Educación</span>
+              <span class="dt-badge dt-badge-categoria">Tecnología</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>
