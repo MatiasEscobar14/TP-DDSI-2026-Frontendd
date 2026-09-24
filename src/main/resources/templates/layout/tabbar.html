@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  Fragments de tabbar. Cada uno recibe "activo" (string, sin validacion) para
+  resaltar el tab actual; cualquier valor que no matchee no resalta nada.
+    admin(activo)    : 'donaciones' | 'donantes' | 'asignaciones' | 'logistica' | 'ranking'
+    donante(activo)  : 'donaciones' | 'seguimiento' | 'misiones' | 'organizaciones'
+    misiones(activo) : 'activas' | 'disponibles' | 'completadas'
+    entidad(activo)  : 'donaciones-asignadas' | 'registrar-necesidades' | 'seguimiento' | 'notificaciones'
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="admin(activo)" class="dt-tabbar mb-4">
+  <a th:classappend="${activo == 'donaciones'} ? ' active'" th:href="@{/admin/donaciones}">Donaciones</a>
+  <a th:classappend="${activo == 'donantes'} ? ' active'" th:href="@{/admin/donantes}">Donantes</a>
+  <a th:classappend="${activo == 'asignaciones'} ? ' active'" th:href="@{/admin/asignaciones}">Asignaciones</a>
+  <a th:classappend="${activo == 'logistica'} ? ' active'" th:href="@{/admin/logistica}">Logística</a>
+  <a th:classappend="${activo == 'ranking'} ? ' active'" th:href="@{/admin/ranking}">Ranking</a>
+</div>
+
+<div th:fragment="donante(activo)" class="dt-tabbar mb-4">
+  <a th:classappend="${activo == 'donaciones'} ? ' active'" th:href="@{/donante/donaciones}">Mis Donaciones</a>
+  <a th:classappend="${activo == 'seguimiento'} ? ' active'" th:href="@{/donante/seguimiento}">Seguimiento</a>
+  <a th:classappend="${activo == 'misiones'} ? ' active'" th:href="@{/donante/misiones-activas}">Incentivos</a>
+  <a th:classappend="${activo == 'organizaciones'} ? ' active'" th:href="@{/donante/organizaciones}">Organizaciones</a>
+</div>
+
+<div th:fragment="misiones(activo)" class="dt-tabbar mb-4">
+  <a th:classappend="${activo == 'activas'} ? ' active'" th:href="@{/donante/misiones-activas}">Misiones Activas</a>
+  <a th:classappend="${activo == 'disponibles'} ? ' active'" th:href="@{/donante/misiones-disponibles}">Misiones Disponibles</a>
+  <a th:classappend="${activo == 'completadas'} ? ' active'" th:href="@{/donante/misiones-completadas}">Misiones Completadas</a>
+</div>
+
+<div th:fragment="entidad(activo)" class="dt-tabbar mb-4">
+  <a th:classappend="${activo == 'donaciones-asignadas'} ? ' active'" th:href="@{/entidad/donaciones-asignadas}">Donaciones Asignadas</a>
+  <a th:classappend="${activo == 'registrar-necesidades'} ? ' active'" th:href="@{/entidad/registrar-necesidades}">Registrar Necesidades</a>
+  <a th:classappend="${activo == 'seguimiento'} ? ' active'" th:href="@{/entidad/seguimiento}">Seguimiento</a>
+  <a th:classappend="${activo == 'notificaciones'} ? ' active'" th:href="@{/entidad/notificaciones}">Notificaciones</a>
+</div>
+
+</body>
+</html>
