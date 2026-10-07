@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html th:replace="~{layout/base :: html(titulo='DonaTrack - Donaciones', autenticado=false, footer='full', ocultarNav='', navActiva='donaciones')}">
 <th:block th:fragment="contenido">
 
@@ -42,7 +43,7 @@
 
     <div class="card shadow-sm mb-5">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> Mapa de Donaciones Entregadas</h6>
+        <h6 class="fw-semibold mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> Mapa de Donaciones</h6>
         <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
           <i class="bi bi-info-circle"></i>
           <span class="small mb-0">Hacé clic en un marcador para ver el detalle de la donación. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
@@ -56,26 +57,29 @@
 
     <div class="row g-4">
       <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          aria-label="Ver detalle de Paquetes de Alimento para 50 familias"
+          data-detalle='{"titulo":"Paquetes de Alimento para 50 familias","descripcion":"Alimentos no perecederos esenciales para familias con necesidades","categoria":"Alimento","subcategoria":"Conservas","estado":"Entregada","estadoClase":"entregada","fechaRegistro":"20/3/2026","bienes":[{"descripcion":"Latas de arvejas","cantidad":"30 unidades","detalle":"Vence 01/01/2027","foto":"/img/ejemplos/bien-arvejas.svg"},{"descripcion":"Latas de tomate","cantidad":"20 unidades","detalle":"Vence 01/03/2027","foto":"/img/ejemplos/bien-tomate.svg"}],"historial":[{"estado":"En Depósito","fecha":"20/3/2026"},{"estado":"Asignación Realizada","fecha":"22/3/2026"},{"estado":"Lista para Entregar","fecha":"24/3/2026"},{"estado":"En Traslado","fecha":"26/3/2026"},{"estado":"Entregada","fecha":"27/3/2026"}],"recepcion":{"fecha":"27/3/2026","fotos":[{"url":"/img/ejemplos/recepcion-comedor-1.svg","descripcion":"Descarga en el comedor"},{"url":"/img/ejemplos/recepcion-comedor-2.svg","descripcion":"Mercadería en el depósito del comedor"}]},"entidad":{"nombre":"Community Kitchen Network","ubicacion":"New York, NY"}}'>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Alimento</span>
               <span class="dt-badge dt-badge-entregada">Entregada</span>
             </div>
             <h6 class="fw-semibold mb-1">Paquetes de Alimento para 50 familias</h6>
-            <p class="text-muted small mb-2">Alimentos perecederos esenciales para familias con necesidades</p>
+            <p class="text-muted small mb-2">Alimentos no perecederos esenciales para familias con necesidades</p>
             <p class="small mb-1"><i class="bi bi-box-seam"></i> 50 unidades</p>
             <p class="small mb-1"><i class="bi bi-geo-alt"></i> New York, NY</p>
             <p class="small mb-2"><i class="bi bi-calendar3"></i> 27/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Global Food Bank</p>
             <p class="small text-muted mb-0">Entidad Beneficiaria: Community Kitchen Network</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          aria-label="Ver detalle de Equipamiento Médico"
+          data-detalle='{"titulo":"Equipamiento Médico","descripcion":"Equipamiento médico esencial para la comunidad sanitaria","categoria":"Salud","subcategoria":"Equipamiento","estado":"En Traslado","estadoClase":"en-traslado","fechaRegistro":"25/3/2026","bienes":[{"descripcion":"Tensiómetros digitales","cantidad":"25 unidades","detalle":"Nuevo","foto":"/img/ejemplos/bien-tensiometros.svg"}],"historial":[{"estado":"En Depósito","fecha":"25/3/2026"},{"estado":"Asignación Realizada","fecha":"27/3/2026"},{"estado":"Lista para Entregar","fecha":"28/3/2026"},{"estado":"En Traslado","fecha":"29/3/2026"}],"recepcion":null,"entidad":{"nombre":"Rural Health Clinic","ubicacion":"Los Angeles, CA"}}'>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Salud</span>
@@ -86,14 +90,15 @@
             <p class="small mb-1"><i class="bi bi-box-seam"></i> 25 unidades</p>
             <p class="small mb-1"><i class="bi bi-geo-alt"></i> Los Angeles, CA</p>
             <p class="small mb-2"><i class="bi bi-calendar3"></i> 29/3/2026</p>
-            <p class="small text-muted mb-0">Donante: HealthCare Foundation</p>
             <p class="small text-muted mb-0">Entidad Beneficiaria: Rural Health Clinic</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-bag"></i></div>
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          aria-label="Ver detalle de Colección de Ropa de Invierno"
+          data-detalle='{"titulo":"Colección de Ropa de Invierno","descripcion":"Ropa abrigada para temporada de invierno","categoria":"Vestimenta","subcategoria":"Camperas de abrigo","estado":"Entregada","estadoClase":"entregada","fechaRegistro":"18/3/2026","bienes":[{"descripcion":"Camperas de abrigo talle adulto","cantidad":"200 unidades","detalle":"Usado","foto":null}],"historial":[{"estado":"En Depósito","fecha":"18/3/2026"},{"estado":"Asignación Realizada","fecha":"20/3/2026"},{"estado":"Lista para Entregar","fecha":"22/3/2026"},{"estado":"En Traslado","fecha":"23/3/2026"},{"estado":"Entregada","fecha":"24/3/2026"}],"recepcion":{"fecha":"24/3/2026","fotos":[{"url":"/img/ejemplos/recepcion-ropa.svg","descripcion":"Camperas recibidas en el refugio"}]},"entidad":{"nombre":"Homeless Shelter Alliance","ubicacion":"Chicago, IL"}}'>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Vestimenta</span>
@@ -104,14 +109,15 @@
             <p class="small mb-1"><i class="bi bi-box-seam"></i> 200 unidades</p>
             <p class="small mb-1"><i class="bi bi-geo-alt"></i> Chicago, IL</p>
             <p class="small mb-2"><i class="bi bi-calendar3"></i> 24/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Fashion for Good</p>
             <p class="small text-muted mb-0">Entidad Beneficiaria: Homeless Shelter Alliance</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-mortarboard"></i></div>
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          aria-label="Ver detalle de Material educativo para 100 estudiantes"
+          data-detalle='{"titulo":"Material educativo para 100 estudiantes","descripcion":"Kits escolares completos para estudiantes","categoria":"Educación","subcategoria":"Útiles escolares","estado":"Lista para Entregar","estadoClase":"lista-para-entregar","fechaRegistro":"28/3/2026","bienes":[{"descripcion":"Kits escolares (cuadernos, lápices y regla)","cantidad":"100 unidades","detalle":"Nuevo","foto":null}],"historial":[{"estado":"En Depósito","fecha":"28/3/2026"},{"estado":"Asignación Realizada","fecha":"30/3/2026"},{"estado":"Lista para Entregar","fecha":"31/3/2026"}],"recepcion":null,"entidad":{"nombre":"Bright Future School","ubicacion":"Houston, TX"}}'>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Educación</span>
@@ -122,32 +128,34 @@
             <p class="small mb-1"><i class="bi bi-box-seam"></i> 100 unidades</p>
             <p class="small mb-1"><i class="bi bi-geo-alt"></i> Houston, TX</p>
             <p class="small mb-2"><i class="bi bi-calendar3"></i> 31/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Education First Initiative</p>
             <p class="small text-muted mb-0">Entidad Beneficiaria: Bright Future School</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-cup-hot"></i></div>
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          aria-label="Ver detalle de Programa de Almuerzo Comunitario"
+          data-detalle='{"titulo":"Programa de Almuerzo Comunitario","descripcion":"Insumos para almuerzos de miembros de la comunidad","categoria":"Alimento","subcategoria":"Fideos secos","estado":"En Depósito","estadoClase":"en-deposito","fechaRegistro":"4/4/2026","bienes":[{"descripcion":"Paquetes de fideos de 500 g","cantidad":"500 unidades","detalle":"Vence 01/12/2026","foto":"/img/ejemplos/bien-fideos.svg"}],"historial":[{"estado":"En Depósito","fecha":"4/4/2026"}],"recepcion":null,"entidad":null}'>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Alimento</span>
               <span class="dt-badge dt-badge-en-deposito">En Depósito</span>
             </div>
             <h6 class="fw-semibold mb-1">Programa de Almuerzo Comunitario</h6>
-            <p class="text-muted small mb-2">Almuerzos frescos para miembros de la comunidad</p>
+            <p class="text-muted small mb-2">Insumos para almuerzos de miembros de la comunidad</p>
             <p class="small mb-1"><i class="bi bi-box-seam"></i> 500 unidades</p>
             <p class="small mb-1"><i class="bi bi-geo-alt"></i> Philadelphia, PA</p>
             <p class="small mb-2"><i class="bi bi-calendar3"></i> 4/4/2026</p>
-            <p class="small text-muted mb-0">Donante: Fresh Start Foundation</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Community Kitchen Network</p>
+            <p class="small text-muted mb-0">Entidad Beneficiaria: todavía sin asignar</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          aria-label="Ver detalle de Suministros de Emergencia"
+          data-detalle='{"titulo":"Suministros de Emergencia","descripcion":"Suministros de emergencia para la asistencia en caso de desastre","categoria":"Emergencia","subcategoria":"Frazadas","estado":"En Traslado","estadoClase":"en-traslado","fechaRegistro":"24/3/2026","bienes":[{"descripcion":"Frazadas de polar","cantidad":"75 unidades","detalle":"Nuevo","foto":null}],"historial":[{"estado":"En Depósito","fecha":"24/3/2026"},{"estado":"Asignación Realizada","fecha":"25/3/2026"},{"estado":"Lista para Entregar","fecha":"26/3/2026"},{"estado":"En Traslado","fecha":"28/3/2026"}],"recepcion":null,"entidad":{"nombre":"Disaster Response Team","ubicacion":"Phoenix, AZ"}}'>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Emergencia</span>
@@ -158,13 +166,14 @@
             <p class="small mb-1"><i class="bi bi-box-seam"></i> 75 unidades</p>
             <p class="small mb-1"><i class="bi bi-geo-alt"></i> Phoenix, AZ</p>
             <p class="small mb-2"><i class="bi bi-calendar3"></i> 28/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Relief Now Organization</p>
             <p class="small text-muted mb-0">Entidad Beneficiaria: Disaster Response Team</p>
           </div>
         </div>
       </div>
     </div>
   </main>
+
+  <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
 
   <script>
     initDonationMap('dt-map', [
