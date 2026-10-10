@@ -11,5 +11,7 @@ public record DonacionDTO(
         String nombreDonante,
         EstadoDonacion estado,
         LocalDateTime fechaCreacion,
-        LocalDateTime fechaUltimaModificacion
+        LocalDateTime fechaUltimaModificacion,
+        List<HistorialEstadoDonacionDTO> historialEstados,
+        EntidadAsignadaDTO entidadAsignada
 ) {}

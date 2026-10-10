@@ -119,6 +119,10 @@
     var recepcion = d.recepcion;
     mostrar($('detalleRecepcion'), !!recepcion);
     mostrar($('detalleSinRecepcion'), !recepcion);
+    // Una donación entregada sí fue recibida, pueden existir sin confirmacion de entrega
+    $('detalleSinRecepcionTexto').textContent = d.estadoClase === 'entregada'
+      ? 'Sin fotos de recepción cargadas.'
+      : 'Todavía no confirmada por la entidad beneficiaria.';
     if (recepcion) {
       $('detalleFechaRecepcion').textContent = recepcion.fecha;
       renderGaleria($('detalleFotosRecepcion'), recepcion.fotos);
@@ -135,6 +139,12 @@
       renderDetalle(JSON.parse(origen.dataset.detalle));
     }
   });
+
+  // Para abrir el detalle-donacion desde componente que no es un elemento con data-bs-toggle (ej. un marcador del mapa)
+  window.abrirDetalleDonacion = function (detalle) {
+    renderDetalle(detalle);
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+  };
 
   // Visor de foto en grande
 
@@ -188,7 +198,7 @@
 
   visor.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
-      event.stopPropagation(); // que el Esc cierre solo el visor y no el modal
+      event.stopPropagation(); // Esc cierra solo el visor y no el modal
       cerrarVisor();
     } else if (event.key === 'ArrowLeft') {
       moverVisor(-1);

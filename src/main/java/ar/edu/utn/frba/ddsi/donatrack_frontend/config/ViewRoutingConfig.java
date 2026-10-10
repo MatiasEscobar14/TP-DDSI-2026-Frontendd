@@ -9,8 +9,6 @@ public class ViewRoutingConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/donaciones").setViewName("donaciones");
-
         registry.addViewController("/auth/login").setViewName("auth/login");
         registry.addViewController("/auth/registrar").setViewName("auth/registrar");
         registry.addViewController("/auth/registrar-donante").setViewName("auth/registrar-donante");

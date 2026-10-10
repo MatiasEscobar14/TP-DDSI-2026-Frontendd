@@ -1,0 +1,131 @@
+package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
+
+import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.CategoriasApiClient;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.DonacionesApiClient;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.BienDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EntidadAsignadaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.HistorialEstadoDonacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.SubCategoriaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.Unidad;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.BienDetalleDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.DetalleDonacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.EntidadDetalleDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.PasoHistorialDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAccessor;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Service
+@RequiredArgsConstructor
+public class DonacionesService {
+
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("d/M/yyyy");
+
+    private final DonacionesApiClient donacionesApiClient;
+    private final CategoriasApiClient categoriasApiClient;
+
+    public List<DetalleDonacionDTO> buscar(DonacionFiltroDTO filtro) {
+        return donacionesApiClient.obtener(filtro).stream()
+                .map(this::aDetalle)
+                .toList();
+    }
+
+    public List<CategoriaDTO> obtenerCategorias() {
+        return categoriasApiClient.obtenerCategorias();
+    }
+
+
+    public List<SubCategoriaDTO> obtenerSubCategorias(Long categoriaId) {
+        return categoriasApiClient.obtenerSubCategorias(categoriaId);
+    }
+
+    private DetalleDonacionDTO aDetalle(DonacionDTO donacion) {
+        SubCategoriaDTO subCategoria = donacion.subCategoria();
+        EstadoDonacion estado = donacion.estado();
+        EntidadDetalleDTO entidad = aEntidadDetalle(donacion.entidadAsignada());
+
+        return new DetalleDonacionDTO(
+                donacion.descripcion(),
+                subCategoria != null ? subCategoria.categoriaNombre() : null,
+                subCategoria != null ? subCategoria.nombre() : null,
+                estado != null ? estado.getEtiqueta() : null,
+                estado != null ? estado.name().toLowerCase(Locale.ROOT).replace('_', '-') : null,
+                formatear(donacion.fechaCreacion()),
+                listaOVacia(donacion.bienes()).stream().map(this::aBienDetalle).toList(),
+                listaOVacia(donacion.historialEstados()).stream()
+                        .filter(paso -> paso.estadoNuevo() != null)
+                        .sorted(Comparator.comparing(HistorialEstadoDonacionDTO::fechaCambio,
+                                Comparator.nullsFirst(Comparator.naturalOrder())))
+                        .map(this::aPasoHistorial)
+                        .toList(),
+                entidad,
+                estado == EstadoDonacion.ENTREGADA && tieneCoordenadas(entidad)
+        );
+    }
+
+    private EntidadDetalleDTO aEntidadDetalle(EntidadAsignadaDTO entidad) {
+        if (entidad == null) {
+            return null;
+        }
+        String ubicacion = Stream.of(entidad.ciudad(), entidad.provincia())
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.joining(", "));
+        return new EntidadDetalleDTO(entidad.razonSocial(), ubicacion, entidad.latitud(), entidad.longitud());
+    }
+
+    private boolean tieneCoordenadas(EntidadDetalleDTO entidad) {
+        return entidad != null && entidad.latitud() != null && entidad.longitud() != null;
+    }
+
+    private BienDetalleDTO aBienDetalle(BienDTO bien) {
+        return new BienDetalleDTO(bien.descripcion(), formatearCantidad(bien), detalleDeBien(bien), bien.fotoUrl());
+    }
+
+    private String formatearCantidad(BienDTO bien) {
+        if (bien.cantidad() == null) {
+            return null;
+        }
+        if (bien.unidad() == Unidad.KILOGRAMO) {
+            return bien.cantidad() + " kg";
+        }
+        if (bien.unidad() == Unidad.GRAMO) {
+            return bien.cantidad() + " g";
+        }
+        return bien.cantidad() + (bien.cantidad() == 1 ? " unidad" : " unidades");
+    }
+
+    private String detalleDeBien(BienDTO bien) {
+        if (bien.fechaVencimiento() != null) {
+            return "Vence " + formatear(bien.fechaVencimiento());
+        }
+        if (bien.estaUsado() == null) {
+            return null;
+        }
+        return bien.estaUsado() ? "Usado" : "Nuevo";
+    }
+
+    private PasoHistorialDTO aPasoHistorial(HistorialEstadoDonacionDTO paso) {
+        return new PasoHistorialDTO(paso.estadoNuevo().getEtiqueta(), formatear(paso.fechaCambio()), paso.observacion());
+    }
+
+    private String formatear(TemporalAccessor fecha) {
+        return fecha != null ? FORMATO_FECHA.format(fecha) : null;
+    }
+
+    private <T> List<T> listaOVacia(List<T> lista) {
+        return Objects.requireNonNullElse(lista, List.of());
+    }
+}

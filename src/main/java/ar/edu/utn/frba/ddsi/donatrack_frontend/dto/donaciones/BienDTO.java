@@ -9,6 +9,7 @@ public record BienDTO(
         String subCategoria,
         Boolean estaUsado,
         LocalDate fechaVencimiento,
-        String unidad,
-        Integer cantidad
+        Unidad unidad,
+        Integer cantidad,
+        String fotoUrl
 ) {}
