@@ -21,14 +21,14 @@ public class GlobalExceptionHandler {
     // Errores del front
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ModelAndView rutaInexistente(NoResourceFoundException ex) {
+    public ModelAndView rutaInexistente() {
         return paginaDeError(HttpStatus.NOT_FOUND, TITULO_NO_ENCONTRADO,
                 "La página que buscás no existe.");
     }
 
     // Parámetros de la URL que no se pueden convertir
     @ExceptionHandler(BindException.class)
-    public ModelAndView parametrosInvalidos(BindException ex) {
+    public ModelAndView parametrosInvalidos() {
         return paginaDeError(HttpStatus.BAD_REQUEST, "Los filtros tienen valores inválidos",
                 "Revisá los filtros elegidos o volvé a cargar la página sin filtros.");
     }
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
     // Errores de las llamadas a los servicios de backend
 
     @ExceptionHandler(WebClientResponseException.NotFound.class)
-    public ModelAndView recursoNoEncontrado(WebClientResponseException.NotFound ex) {
+    public ModelAndView recursoNoEncontrado() {
         return paginaDeError(HttpStatus.NOT_FOUND, TITULO_NO_ENCONTRADO,
                 "El recurso solicitado no existe o fue eliminado.");
     }
