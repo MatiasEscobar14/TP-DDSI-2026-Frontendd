@@ -1,7 +1,6 @@
-package ar.edu.utn.frba.ddsi.donatrack_frontend.service_Logistica.controllers;
+package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.service_Logistica.servicies.LogisticaApiService;
-
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,14 +11,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/admin/logistica")
 @RequiredArgsConstructor
 public class LogisticaWebController {
-    private final LogisticaApiService logisticaApiService;
+
+    private final LogisticaService logisticaService;
 
     @GetMapping
     public String verLogistica(Model model) {
-
-        model.addAttribute("camiones", logisticaApiService.obtenerCamiones());
-        model.addAttribute("entregas", logisticaApiService.obtenerEntregas());
-
+        model.addAttribute("camiones", logisticaService.obtenerCamiones());
+        model.addAttribute("entregas", logisticaService.obtenerEntregas());
         return "admin/logistica"; 
     }
 }

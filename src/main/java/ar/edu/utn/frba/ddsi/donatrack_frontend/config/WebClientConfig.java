@@ -20,4 +20,10 @@ public class WebClientConfig {
                 .baseUrl(baseUrl + "/donaciones-service")
                 .build();
     }
+    @Bean
+    public WebClient logisticaWebClient(WebClient.Builder builder,@Value("${service.logistica.url}")String baseUrl){
+        return builder.clone()
+                .baseUrl(baseUrl + "/logistica-service")
+                .build();
+    }
 }
