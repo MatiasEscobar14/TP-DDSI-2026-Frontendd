@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html th:replace="~{layout/base :: html(titulo='DonaTrack', autenticado=false, footer='full', ocultarNav='', navActiva='')}">
 <th:block th:fragment="contenido">
 
@@ -16,7 +17,7 @@
           <div class="dt-metric-card">
             <div>
               <div class="dt-metric-label">Donaciones entregadas</div>
-              <div class="dt-metric-value">2,547</div>
+              <div class="dt-metric-value" th:text="${resumen.disponible} ? ${#numbers.formatInteger(resumen.estadisticas.donacionesEntregadas, 1, 'POINT')} : '—'">2.547</div>
             </div>
             <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
           </div>
@@ -31,7 +32,7 @@
         <div class="dt-metric-card">
           <div>
             <div class="dt-metric-label">Donaciones Totales</div>
-            <div class="dt-metric-value">2,547</div>
+            <div class="dt-metric-value" th:text="${resumen.disponible} ? ${#numbers.formatInteger(resumen.estadisticas.donacionesTotales, 1, 'POINT')} : '—'">2.547</div>
           </div>
           <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
         </div>
@@ -39,8 +40,8 @@
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
           <div>
-            <div class="dt-metric-label">Donantes Activos</div>
-            <div class="dt-metric-value">834</div>
+            <div class="dt-metric-label">Donantes Registrados</div>
+            <div class="dt-metric-value" th:text="${resumen.disponible} ? ${#numbers.formatInteger(resumen.estadisticas.donantes, 1, 'POINT')} : '—'">834</div>
           </div>
           <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
         </div>
@@ -49,7 +50,7 @@
         <div class="dt-metric-card">
           <div>
             <div class="dt-metric-label">Beneficiarios</div>
-            <div class="dt-metric-value">156</div>
+            <div class="dt-metric-value" th:text="${resumen.disponible} ? ${#numbers.formatInteger(resumen.estadisticas.entidadesBeneficiarias, 1, 'POINT')} : '—'">156</div>
           </div>
           <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
         </div>
@@ -57,8 +58,8 @@
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
           <div>
-            <div class="dt-metric-label">Este mes</div>
-            <div class="dt-metric-value">+23%</div>
+            <div class="dt-metric-label">Donaciones este mes</div>
+            <div class="dt-metric-value" th:text="${resumen.disponible} ? ${#numbers.formatInteger(resumen.estadisticas.donacionesEsteMes, 1, 'POINT')} : '—'">23</div>
           </div>
           <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-graph-up-arrow"></i></span>
         </div>
@@ -73,41 +74,22 @@
         <p class="text-muted mb-0">Los aspectos más destacados del último mes: mirá el impacto real de la comunidad.</p>
       </div>
     </div>
-    <div class="row g-4">
-      <div class="col-md-4">
+    <div class="row g-4" th:unless="${#lists.isEmpty(resumen.destacadas)}">
+      <div class="col-md-4" th:each="donacion : ${resumen.destacadas}">
         <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Comida</span>
+              <span class="dt-badge dt-badge-categoria" th:if="${donacion.categoria}" th:text="${donacion.categoria}">Alimentos</span>
             </div>
-            <p class="mb-0 fw-semibold">Paquetes de alimentos para 50 familias</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Médico</span>
-            </div>
-            <p class="mb-0 fw-semibold">Equipo médico y suministros</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-bag"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Vestimenta</span>
-            </div>
-            <p class="mb-0 fw-semibold">Vestimenta de Invierno</p>
+            <p class="mb-0 fw-semibold" th:text="${donacion.descripcion}">Paquetes de alimentos para 50 familias</p>
           </div>
         </div>
       </div>
     </div>
+    <p class="text-muted text-center py-4 mb-0" th:if="${#lists.isEmpty(resumen.destacadas)}"
+       th:text="${resumen.disponible} ? 'Todavía no hay donaciones registradas en el último mes.' : 'No pudimos cargar las donaciones recientes. Intentá nuevamente en unos minutos.'">
+      Todavía no hay donaciones registradas en el último mes.
+    </p>
     <div class="text-center mt-4">
       <a th:href="@{/donaciones}" class="btn btn-outline-primary">Ver todas las donaciones</a>
     </div>
