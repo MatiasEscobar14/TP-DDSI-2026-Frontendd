@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html th:replace="~{layout/base :: html(titulo='DonaTrack - Donaciones', autenticado=false, footer='full', ocultarNav='', navActiva='donaciones')}">
 <th:block th:fragment="contenido">
 
@@ -7,174 +8,98 @@
       <p class="text-muted">Explorá todas las donaciones con total transparencia: desde el depósito hasta la entrega final.</p>
     </div>
 
-    <div class="row g-2 mb-4">
-      <div class="col-md-3">
-        <select class="form-select">
-          <option selected>Todos los estados</option>
-          <option>En Depósito</option>
-          <option>Asignación Realizada</option>
-          <option>Lista para Entregar</option>
-          <option>En Traslado</option>
-          <option>Entregada</option>
-          <option>Entrega Fallida</option>
-          <option>Vencida</option>
+    <form class="row g-2 mb-4" method="get" th:action="@{/donaciones}" th:object="${filtro}">
+      <div class="col-12 col-md">
+        <select class="form-select" th:field="*{estado}" aria-label="Estado">
+          <option value="">Todos los estados</option>
+          <option th:each="estado : ${estados}" th:value="${estado}" th:text="${estado.etiqueta}">En Depósito</option>
         </select>
       </div>
-      <div class="col-md-3">
-        <select class="form-select">
-          <option selected>Todas las categorías</option>
-          <option>Alimento</option>
-          <option>Salud</option>
-          <option>Vestimenta</option>
-          <option>Educación</option>
-          <option>Emergencia</option>
+      <div class="col-12 col-md">
+        <!-- Único filtro que al modificarlo recarga la pagina -->
+        <select class="form-select" th:field="*{categoriaId}" aria-label="Categoría"
+          onchange="this.form.subcategoriaId.value = ''; this.form.submit()">
+          <option value="">Todas las categorías</option>
+          <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}">Alimento</option>
         </select>
       </div>
-      <div class="col-md-3">
-        <select class="form-select">
-          <option selected>Todas las subcategorías</option>
+      <div class="col-12 col-md">
+        <select class="form-select" th:field="*{subcategoriaId}" aria-label="Subcategoría">
+          <option value="">Todas las subcategorías</option>
+          <option th:each="subcategoria : ${subcategorias}" th:value="${subcategoria.id}" th:text="${subcategoria.nombre}">Conservas</option>
         </select>
       </div>
-      <div class="col-md-3">
-        <input type="search" class="form-control" placeholder="Buscar donaciones">
+      <div class="col-12 col-md">
+        <input type="search" class="form-control" th:field="*{texto}" placeholder="Buscar donaciones" aria-label="Buscar donaciones">
       </div>
-    </div>
+      <div class="col-12 col-md-auto">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Buscar</button>
+      </div>
+      <div class="col-12 text-end"
+        th:if="${filtro.estado != null or filtro.categoriaId != null or filtro.subcategoriaId != null or !#strings.isEmpty(filtro.texto)}">
+        <a th:href="@{/donaciones}" class="small">Limpiar filtros</a>
+      </div>
+    </form>
 
     <div class="card shadow-sm mb-5">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> Mapa de Donaciones Entregadas</h6>
-        <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
-          <i class="bi bi-info-circle"></i>
-          <span class="small mb-0">Hacé clic en un marcador para ver el detalle de la donación. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
-          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-        <div class="dt-map-placeholder">
-          <div id="dt-map"></div>
+        <th:block th:with="entregadasEnMapa=${#lists.size(donaciones.?[enMapa])}">
+          <h6 class="fw-semibold mb-1"><i class="bi bi-geo-alt-fill text-primary"></i> Mapa de Donaciones Entregadas</h6>
+          <p class="small text-muted mb-3">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            Solo se muestran las donaciones <strong>ya entregadas</strong>, ubicadas en la entidad beneficiaria que las recibió.
+            También respeta los filtros de arriba.
+          </p>
+          <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+            <i class="bi bi-info-circle"></i>
+            <span class="small mb-0">Hacé clic en un marcador para ver el detalle de la donación. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+          <div class="dt-map-placeholder">
+            <div id="dt-map"></div>
+          </div>
+          <p class="small text-muted text-center mt-2 mb-0" th:if="${entregadasEnMapa == 0}">
+            <i class="bi bi-info-circle"></i> No hay donaciones entregadas con ubicación para mostrar con estos filtros.
+          </p>
+        </th:block>
+      </div>
+    </div>
+
+    <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}">
+      <div class="col-md-4" th:each="donacion : ${donaciones}">
+        <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+          data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+          th:aria-label="|Ver detalle de ${donacion.titulo}|"
+          th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
+          <div class="dt-donation-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="dt-badge dt-badge-categoria" th:text="${donacion.categoria}">Alimento</span>
+              <span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">Entregada</span>
+            </div>
+            <h6 class="fw-semibold mb-1" th:text="${donacion.titulo}">Paquetes de Alimento para 50 familias</h6>
+            <th:block th:if="${donacion.entidad}">
+              <p class="small mb-1"><i class="bi bi-building"></i> <span th:text="${donacion.entidad.nombre}">Comedor Los Pibes</span></p>
+              <p class="small mb-1" th:unless="${#strings.isEmpty(donacion.entidad.ubicacion)}">
+                <i class="bi bi-geo-alt"></i> <span th:text="${donacion.entidad.ubicacion}">CABA, Buenos Aires</span>
+              </p>
+            </th:block>
+            <p class="small text-muted mb-1" th:unless="${donacion.entidad}"><i class="bi bi-building"></i> Entidad beneficiaria todavía sin asignar</p>
+            <p class="small mb-1"><i class="bi bi-box-seam"></i>
+              <span th:text="${#lists.size(donacion.bienes)} == 1 ? '1 bien' : |${#lists.size(donacion.bienes)} bienes|">2 bienes</span>
+            </p>
+            <p class="small mb-0"><i class="bi bi-calendar3"></i> <span th:text="${donacion.fechaRegistro}">27/3/2026</span></p>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Alimento</span>
-              <span class="dt-badge dt-badge-entregada">Entregada</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Paquetes de Alimento para 50 familias</h6>
-            <p class="text-muted small mb-2">Alimentos perecederos esenciales para familias con necesidades</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 50 unidades</p>
-            <p class="small mb-1"><i class="bi bi-geo-alt"></i> New York, NY</p>
-            <p class="small mb-2"><i class="bi bi-calendar3"></i> 27/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Global Food Bank</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Community Kitchen Network</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Salud</span>
-              <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Equipamiento Médico</h6>
-            <p class="text-muted small mb-2">Equipamiento médico esencial para la comunidad sanitaria</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 25 unidades</p>
-            <p class="small mb-1"><i class="bi bi-geo-alt"></i> Los Angeles, CA</p>
-            <p class="small mb-2"><i class="bi bi-calendar3"></i> 29/3/2026</p>
-            <p class="small text-muted mb-0">Donante: HealthCare Foundation</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Rural Health Clinic</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-bag"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Vestimenta</span>
-              <span class="dt-badge dt-badge-entregada">Entregada</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Colección de Ropa de Invierno</h6>
-            <p class="text-muted small mb-2">Ropa abrigada para temporada de invierno</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 200 unidades</p>
-            <p class="small mb-1"><i class="bi bi-geo-alt"></i> Chicago, IL</p>
-            <p class="small mb-2"><i class="bi bi-calendar3"></i> 24/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Fashion for Good</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Homeless Shelter Alliance</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-mortarboard"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Educación</span>
-              <span class="dt-badge dt-badge-lista-para-entregar">Lista para Entregar</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Material educativo para 100 estudiantes</h6>
-            <p class="text-muted small mb-2">Kits escolares completos para estudiantes</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 100 unidades</p>
-            <p class="small mb-1"><i class="bi bi-geo-alt"></i> Houston, TX</p>
-            <p class="small mb-2"><i class="bi bi-calendar3"></i> 31/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Education First Initiative</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Bright Future School</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-cup-hot"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Alimento</span>
-              <span class="dt-badge dt-badge-en-deposito">En Depósito</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Programa de Almuerzo Comunitario</h6>
-            <p class="text-muted small mb-2">Almuerzos frescos para miembros de la comunidad</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 500 unidades</p>
-            <p class="small mb-1"><i class="bi bi-geo-alt"></i> Philadelphia, PA</p>
-            <p class="small mb-2"><i class="bi bi-calendar3"></i> 4/4/2026</p>
-            <p class="small text-muted mb-0">Donante: Fresh Start Foundation</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Community Kitchen Network</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-exclamation-triangle"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Emergencia</span>
-              <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Suministros de Emergencia</h6>
-            <p class="text-muted small mb-2">Suministros de emergencia para la asistencia en caso de desastre</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 75 unidades</p>
-            <p class="small mb-1"><i class="bi bi-geo-alt"></i> Phoenix, AZ</p>
-            <p class="small mb-2"><i class="bi bi-calendar3"></i> 28/3/2026</p>
-            <p class="small text-muted mb-0">Donante: Relief Now Organization</p>
-            <p class="small text-muted mb-0">Entidad Beneficiaria: Disaster Response Team</p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <p class="text-muted text-center py-5 mb-0" th:if="${#lists.isEmpty(donaciones)}">
+      No encontramos donaciones con esos filtros.
+    </p>
   </main>
 
-  <script>
-    initDonationMap('dt-map', [
-      { lat: 40.7128, lng: -74.0060, titulo: 'Food Packages for 50 Families', detalle: 'New York, NY &middot; delivered' },
-      { lat: 34.0522, lng: -118.2437, titulo: 'Medical Equipment &amp; Supplies', detalle: 'Los Angeles, CA &middot; in-transit' },
-      { lat: 41.8781, lng: -87.6298, titulo: 'Winter Clothing Collection', detalle: 'Chicago, IL &middot; delivered' },
-      { lat: 29.7604, lng: -95.3698, titulo: 'School Supplies for 100 Students', detalle: 'Houston, TX &middot; available' },
-      { lat: 39.9526, lng: -75.1652, titulo: 'Community Meal Program', detalle: 'Philadelphia, PA &middot; pending' },
-      { lat: 33.4484, lng: -112.0740, titulo: 'Emergency Relief Supplies', detalle: 'Phoenix, AZ &middot; in-transit' }
-    ]);
-  </script>
+  <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
+
+  <script th:src="@{/js/donaciones-mapa.js}"></script>
 </th:block>
 </html>

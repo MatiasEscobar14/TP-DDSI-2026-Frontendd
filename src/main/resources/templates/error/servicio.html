@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Error', autenticado=false, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container dt-error-page">
+    <div class="dt-error-card" th:switch="${status}">
+
+      <span th:case="404" class="dt-error-icono dt-error-icono--info"><i class="bi bi-search"></i></span>
+      <span th:case="503" class="dt-error-icono dt-error-icono--alerta"><i class="bi bi-cloud-slash"></i></span>
+      <span th:case="*" class="dt-error-icono dt-error-icono--error"><i class="bi bi-exclamation-triangle"></i></span>
+
+      <p class="dt-error-codigo" th:text="|Error ${status}|">Error 503</p>
+      <h1 class="h4 fw-bold mb-2" th:text="${tituloError}">Servicio no disponible</h1>
+      <p class="text-muted mb-4" th:text="${mensajeError}">No pudimos comunicarnos con el servidor. Intentá nuevamente en unos minutos.</p>
+
+      <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <!-- En un 4xx reintentar no sirve: la misma solicitud vuelve a fallar -->
+        <button th:if="${status < 500}" type="button" class="btn btn-outline-primary" onclick="history.back()">
+          <i class="bi bi-arrow-left"></i> Volver atrás
+        </button>
+        <button th:unless="${status < 500}" type="button" class="btn btn-outline-primary" onclick="location.reload()">
+          <i class="bi bi-arrow-clockwise"></i> Reintentar
+        </button>
+        <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house"></i> Ir al inicio</a>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

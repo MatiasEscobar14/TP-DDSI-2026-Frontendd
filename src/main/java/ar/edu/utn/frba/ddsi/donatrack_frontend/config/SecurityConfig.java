@@ -6,8 +6,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Configuracion temporal: permite todas las requests sin autenticacion para poder
- * previsualizar las pantallas migradas. Se reemplaza cuando se implemente la
+ * Config temporal: permite todas las requests sin autenticacion para poder
+ * previsualizar las vistas. Se reemplaza cuando se implemente la
  * securizacion real de endpoints.
  */
 @Configuration

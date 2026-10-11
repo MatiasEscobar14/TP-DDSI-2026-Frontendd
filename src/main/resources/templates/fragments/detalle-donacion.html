@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  Modal compartido de detalle de donación. Uso:
+    <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
+
+  publico : true  -> vista sin login (/donaciones): no muestra el nombre del donante
+            false -> vistas autenticadas (/donante/donaciones)
+
+  Se abre con cualquier elemento que tenga data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+  y los datos de la donación en data-detalle (JSON). Ver /js/detalle-donacion.js.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="modal(publico)">
+
+  <div class="modal fade" id="modalDetalleDonacion" tabindex="-1" aria-hidden="true" aria-labelledby="detalleTitulo"
+       th:attr="data-publico=${publico}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title fw-bold mb-2" id="detalleTitulo"></h5>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="dt-badge dt-badge-categoria" id="detalleCategoria"></span>
+              <span class="dt-badge dt-badge-categoria" id="detalleSubcategoria"></span>
+              <span class="dt-badge" id="detalleEstado"></span>
+            </div>
+          </div>
+          <button type="button" class="btn-close align-self-start" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="text-muted small mb-2" id="detalleDescripcion"></p>
+          <p class="small mb-1"><i class="bi bi-calendar3"></i> Registrada el <span id="detalleFechaRegistro"></span></p>
+          <p class="small mb-0" th:unless="${publico}"><i class="bi bi-person"></i> Donante: <span id="detalleDonante"></span></p>
+
+          <h6 class="fw-semibold mt-4 mb-2">Bienes</h6>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr class="text-muted small">
+                  <th>Bien</th>
+                  <th>Cantidad</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="detalleBienes"></tbody>
+            </table>
+          </div>
+
+          <h6 class="fw-semibold mt-4 mb-2"><i class="bi bi-images"></i> Fotos de la donación</h6>
+          <div class="dt-galeria" id="detalleFotosBienes"></div>
+          <p class="text-muted small mb-0" id="detalleSinFotosBienes">No se cargaron fotos de los bienes.</p>
+
+          <h6 class="fw-semibold mt-4 mb-2">Historial de estados</h6>
+          <div class="list-group list-group-flush" id="detalleHistorial"></div>
+
+          <h6 class="fw-semibold mt-4 mb-2"><i class="bi bi-patch-check"></i> Confirmación de recepción</h6>
+          <div id="detalleRecepcion">
+            <p class="small mb-2">Recibida el <span id="detalleFechaRecepcion"></span></p>
+            <div class="dt-galeria" id="detalleFotosRecepcion"></div>
+          </div>
+          <p class="text-muted small mb-0" id="detalleSinRecepcion">
+            <i class="bi bi-hourglass-split"></i> <span id="detalleSinRecepcionTexto">Todavía no confirmada por la entidad beneficiaria.</span>
+          </p>
+
+          <h6 class="fw-semibold mt-4 mb-2">Entidad destino</h6>
+          <p class="small mb-0" id="detalleEntidad"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visor de foto en grande. Va dentro del .modal para que el foco y el Esc queden en el modal -->
+    <div class="dt-visor" id="dtVisorFotos" role="dialog" aria-modal="true" aria-label="Visor de fotos" hidden>
+      <button type="button" class="btn-close btn-close-white dt-visor-cerrar" aria-label="Cerrar visor"></button>
+      <button type="button" class="dt-visor-nav" id="dtVisorAnterior" aria-label="Foto anterior"><i class="bi bi-chevron-left"></i></button>
+      <figure class="dt-visor-figura">
+        <img id="dtVisorImagen" alt="">
+        <figcaption id="dtVisorDescripcion"></figcaption>
+      </figure>
+      <button type="button" class="dt-visor-nav" id="dtVisorSiguiente" aria-label="Foto siguiente"><i class="bi bi-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <script th:src="@{/js/detalle-donacion.js}"></script>
+
+</th:block>
+</body>
+</html>

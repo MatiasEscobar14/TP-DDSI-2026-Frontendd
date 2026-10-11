@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html th:replace="~{layout/base :: html(titulo='DonaTrack - Donante - Mis Donaciones', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
 <th:block th:fragment="contenido">
 
@@ -60,23 +61,17 @@
     <div class="row g-4 mb-5">
       <div class="col-md-3">
         <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Alimento</span>
               <span class="dt-badge dt-badge-entregada">Entregada</span>
             </div>
             <h6 class="fw-semibold mb-1">Paquetes de Alimento para 50 familias</h6>
-            <p class="small text-muted mb-1">25 unidades &middot; New York, NY</p>
+            <p class="small text-muted mb-1">50 unidades &middot; New York, NY</p>
             <p class="small text-muted mb-2">Community Kitchen Network</p>
             <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
               data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-titulo="Paquetes de Alimento para 50 familias"
-              data-descripcion="Alimentos perecederos esenciales para familias con necesidades"
-              data-entidad-nombre="Community Kitchen Network" data-entidad-ubicacion="New York, NY"
-              data-foto="si"
-              data-bienes='[{"categoria":"Alimento","subcategoria":"Conservas","cantidad":"30 unidades"},{"categoria":"Alimento","subcategoria":"Lácteos","cantidad":"20 unidades"}]'
-              data-historial='[{"estado":"En Depósito","fecha":"20/3/2026"},{"estado":"Asignación Realizada","fecha":"22/3/2026"},{"estado":"Lista para Entregar","fecha":"24/3/2026"},{"estado":"En Traslado","fecha":"26/3/2026"},{"estado":"Entregada","fecha":"27/3/2026"}]'>
+              data-detalle='{"titulo":"Paquetes de Alimento para 50 familias","descripcion":"Alimentos no perecederos esenciales para familias con necesidades","categoria":"Alimento","subcategoria":"Conservas","estado":"Entregada","estadoClase":"entregada","fechaRegistro":"20/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Latas de arvejas","cantidad":"30 unidades","detalle":"Vence 01/01/2027","foto":"/img/ejemplos/bien-arvejas.svg"},{"descripcion":"Latas de tomate","cantidad":"20 unidades","detalle":"Vence 01/03/2027","foto":"/img/ejemplos/bien-tomate.svg"}],"historial":[{"estado":"En Depósito","fecha":"20/3/2026"},{"estado":"Asignación Realizada","fecha":"22/3/2026"},{"estado":"Lista para Entregar","fecha":"24/3/2026"},{"estado":"En Traslado","fecha":"26/3/2026"},{"estado":"Entregada","fecha":"27/3/2026"}],"recepcion":{"fecha":"27/3/2026","fotos":[{"url":"/img/ejemplos/recepcion-comedor-1.svg","descripcion":"Descarga en el comedor"},{"url":"/img/ejemplos/recepcion-comedor-2.svg","descripcion":"Mercadería en el depósito del comedor"}]},"entidad":{"nombre":"Community Kitchen Network","ubicacion":"New York, NY"}}'>
               Ver Detalles
             </button>
           </div>
@@ -84,7 +79,6 @@
       </div>
       <div class="col-md-3">
         <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Salud</span>
@@ -95,12 +89,7 @@
             <p class="small text-muted mb-2">Rural Health Clinic</p>
             <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
               data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-titulo="Equipamiento Médico"
-              data-descripcion="Equipamiento médico esencial para la comunidad sanitaria"
-              data-entidad-nombre="Rural Health Clinic" data-entidad-ubicacion="Los Angeles, CA"
-              data-foto="no"
-              data-bienes='[{"categoria":"Salud","subcategoria":"Equipamiento","cantidad":"25 unidades"}]'
-              data-historial='[{"estado":"En Depósito","fecha":"25/3/2026"},{"estado":"Asignación Realizada","fecha":"27/3/2026"},{"estado":"Lista para Entregar","fecha":"28/3/2026"},{"estado":"En Traslado","fecha":"29/3/2026"}]'>
+              data-detalle='{"titulo":"Equipamiento Médico","descripcion":"Equipamiento médico esencial para la comunidad sanitaria","categoria":"Salud","subcategoria":"Equipamiento","estado":"En Traslado","estadoClase":"en-traslado","fechaRegistro":"25/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Tensiómetros digitales","cantidad":"25 unidades","detalle":"Nuevo","foto":"/img/ejemplos/bien-tensiometros.svg"}],"historial":[{"estado":"En Depósito","fecha":"25/3/2026"},{"estado":"Asignación Realizada","fecha":"27/3/2026"},{"estado":"Lista para Entregar","fecha":"28/3/2026"},{"estado":"En Traslado","fecha":"29/3/2026"}],"recepcion":null,"entidad":{"nombre":"Rural Health Clinic","ubicacion":"Los Angeles, CA"}}'>
               Ver Detalles
             </button>
           </div>
@@ -108,7 +97,6 @@
       </div>
       <div class="col-md-3">
         <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-bag"></i></div>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Vestimenta</span>
@@ -119,12 +107,7 @@
             <p class="small text-muted mb-2">Homeless Shelter Alliance</p>
             <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
               data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-titulo="Colección de Ropa de Invierno"
-              data-descripcion="Ropa abrigada para temporada de invierno"
-              data-entidad-nombre="Homeless Shelter Alliance" data-entidad-ubicacion="Chicago, IL"
-              data-foto="si"
-              data-bienes='[{"categoria":"Vestimenta","subcategoria":"Abrigo","cantidad":"200 unidades"}]'
-              data-historial='[{"estado":"En Depósito","fecha":"18/3/2026"},{"estado":"Asignación Realizada","fecha":"20/3/2026"},{"estado":"Lista para Entregar","fecha":"22/3/2026"},{"estado":"En Traslado","fecha":"23/3/2026"},{"estado":"Entregada","fecha":"24/3/2026"}]'>
+              data-detalle='{"titulo":"Colección de Ropa de Invierno","descripcion":"Ropa abrigada para temporada de invierno","categoria":"Vestimenta","subcategoria":"Camperas de abrigo","estado":"Entregada","estadoClase":"entregada","fechaRegistro":"18/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Camperas de abrigo talle adulto","cantidad":"200 unidades","detalle":"Usado","foto":null}],"historial":[{"estado":"En Depósito","fecha":"18/3/2026"},{"estado":"Asignación Realizada","fecha":"20/3/2026"},{"estado":"Lista para Entregar","fecha":"22/3/2026"},{"estado":"En Traslado","fecha":"23/3/2026"},{"estado":"Entregada","fecha":"24/3/2026"}],"recepcion":{"fecha":"24/3/2026","fotos":[{"url":"/img/ejemplos/recepcion-ropa.svg","descripcion":"Camperas recibidas en el refugio"}]},"entidad":{"nombre":"Homeless Shelter Alliance","ubicacion":"Chicago, IL"}}'>
               Ver Detalles
             </button>
           </div>
@@ -132,7 +115,6 @@
       </div>
       <div class="col-md-3">
         <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-mortarboard"></i></div>
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
               <span class="dt-badge dt-badge-categoria">Educación</span>
@@ -143,12 +125,7 @@
             <p class="small text-muted mb-2">Bright Future School</p>
             <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
               data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-titulo="Material educativo para 100 estudiantes"
-              data-descripcion="Kits escolares completos para estudiantes"
-              data-entidad-nombre="Bright Future School" data-entidad-ubicacion="Houston, TX"
-              data-foto="no"
-              data-bienes='[{"categoria":"Educación","subcategoria":"Útiles","cantidad":"100 unidades"}]'
-              data-historial='[{"estado":"En Depósito","fecha":"28/3/2026"},{"estado":"Asignación Realizada","fecha":"30/3/2026"},{"estado":"Lista para Entregar","fecha":"31/3/2026"}]'>
+              data-detalle='{"titulo":"Material educativo para 100 estudiantes","descripcion":"Kits escolares completos para estudiantes","categoria":"Educación","subcategoria":"Útiles escolares","estado":"Lista para Entregar","estadoClase":"lista-para-entregar","fechaRegistro":"28/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Kits escolares (cuadernos, lápices y regla)","cantidad":"100 unidades","detalle":"Nuevo","foto":null}],"historial":[{"estado":"En Depósito","fecha":"28/3/2026"},{"estado":"Asignación Realizada","fecha":"30/3/2026"},{"estado":"Lista para Entregar","fecha":"31/3/2026"}],"recepcion":null,"entidad":{"nombre":"Bright Future School","ubicacion":"Houston, TX"}}'>
               Ver Detalles
             </button>
           </div>
@@ -180,71 +157,7 @@
     </div>
   </main>
 
-  <!-- Modal Ver Detalles -->
-  <div class="modal fade" id="modalDetalleDonacion" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold" id="detalleTitulo"></h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <p class="text-muted small mb-4" id="detalleDescripcion"></p>
 
-          <h6 class="fw-semibold mb-2">Bienes</h6>
-          <div class="table-responsive mb-4">
-            <table class="table table-sm align-middle mb-0">
-              <thead>
-                <tr class="text-muted small">
-                  <th>Categoría</th>
-                  <th>Subcategoría</th>
-                  <th>Cantidad</th>
-                </tr>
-              </thead>
-              <tbody id="detalleBienes"></tbody>
-            </table>
-          </div>
-
-          <h6 class="fw-semibold mb-2">Historial de estados</h6>
-          <div class="list-group list-group-flush mb-4" id="detalleHistorial"></div>
-
-          <h6 class="fw-semibold mb-2">Confirmación de recepción</h6>
-          <div id="detalleFoto" class="mb-4"></div>
-
-          <h6 class="fw-semibold mb-2">Entidad destino</h6>
-          <p class="small mb-0" id="detalleEntidad"></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    document.getElementById('modalDetalleDonacion').addEventListener('show.bs.modal', function (event) {
-      var btn = event.relatedTarget;
-
-      document.getElementById('detalleTitulo').textContent = btn.dataset.titulo;
-      document.getElementById('detalleDescripcion').textContent = btn.dataset.descripcion;
-      document.getElementById('detalleEntidad').textContent = btn.dataset.entidadNombre + ' — ' + btn.dataset.entidadUbicacion;
-
-      var bienes = JSON.parse(btn.dataset.bienes);
-      document.getElementById('detalleBienes').innerHTML = bienes.map(function (b) {
-        return '<tr><td>' + b.categoria + '</td><td>' + b.subcategoria + '</td><td>' + b.cantidad + '</td></tr>';
-      }).join('');
-
-      var historial = JSON.parse(btn.dataset.historial);
-      document.getElementById('detalleHistorial').innerHTML = historial.map(function (h) {
-        return '<div class="list-group-item d-flex justify-content-between align-items-center px-0">' +
-          '<span><i class="bi bi-check-circle-fill text-success me-2"></i>' + h.estado + '</span>' +
-          '<span class="text-muted small">' + h.fecha + '</span></div>';
-      }).join('');
-
-      var fotoDiv = document.getElementById('detalleFoto');
-      if (btn.dataset.foto === 'si') {
-        fotoDiv.innerHTML = '<div class="dt-donation-photo rounded-3" style="height: 160px;"><i class="bi bi-camera-fill"></i></div>';
-      } else {
-        fotoDiv.innerHTML = '<p class="text-muted small mb-0"><i class="bi bi-hourglass-split"></i> Todavía no confirmada por la entidad beneficiaria.</p>';
-      }
-    });
-  </script>
+  <div th:replace="~{fragments/detalle-donacion :: modal(publico=false)}"></div>
 </th:block>
 </html>
