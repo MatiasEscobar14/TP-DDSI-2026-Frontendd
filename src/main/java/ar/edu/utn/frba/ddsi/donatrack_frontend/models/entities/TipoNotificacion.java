@@ -4,4 +4,5 @@ public enum TipoNotificacion {
     NUEVA_DONACION,
     EN_TRASLADO,
     ENTREGADA,
+    MISION_COMPLETADA,
 }

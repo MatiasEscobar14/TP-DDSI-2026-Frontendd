@@ -29,12 +29,12 @@ public class NotificacionesRepository {
     }
 
     private void inicializarDatos() {
-        // Notificacion 1: Nueva Donación Recibida
+        // Notificacion 1: Nueva Donación Asignada
         Notificacion notificacion1 = new Notificacion();
         notificacion1.setId(nextNotificacionId++);
         notificacion1.setTipoNotificacion(TipoNotificacion.NUEVA_DONACION);
-        notificacion1.setTitulo("Nueva Donación Recibida");
-        notificacion1.setMensaje("La entidad: Community Kitchen Network realizó una donación.");
+        notificacion1.setTitulo("Nueva Donación Asignada");
+        notificacion1.setMensaje("Se han asignado paquetes de alimentos a la entidad: Community Kitchen Network.");
         notificacion1.setFecha(LocalDate.of(2026, 4, 1));
         notificaciones.add(notificacion1);
 
@@ -43,7 +43,7 @@ public class NotificacionesRepository {
         notificacion2.setId(nextNotificacionId++);
         notificacion2.setTipoNotificacion(TipoNotificacion.EN_TRASLADO);
         notificacion2.setTitulo("Donación En Traslado");
-        notificacion2.setMensaje("Una de tus donaciones está en camino.");
+        notificacion2.setMensaje("Los suministros médicos están en camino a la entidad: Rural Health Clinic.");
         notificacion2.setFecha(LocalDate.of(2026, 3, 31));
         notificaciones.add(notificacion2);
 
@@ -52,8 +52,17 @@ public class NotificacionesRepository {
         notificacion3.setId(nextNotificacionId++);
         notificacion3.setTipoNotificacion(TipoNotificacion.ENTREGADA);
         notificacion3.setTitulo("Donación Entregada");
-        notificacion3.setMensaje("Tu donación fue entregada en destino.");
+        notificacion3.setMensaje("Entrega de ropa de invierno ha sido confirmada por la entidad: Homeless Shelter Alliance");
         notificacion3.setFecha(LocalDate.of(2026, 3, 30));
         notificaciones.add(notificacion3);
+
+        // Notificacion 4: Misión Completada
+        Notificacion notificacion4 = new Notificacion();
+        notificacion4.setId(nextNotificacionId++);
+        notificacion4.setTipoNotificacion(TipoNotificacion.MISION_COMPLETADA);
+        notificacion4.setTitulo("Misión Completada");
+        notificacion4.setMensaje("Ganaste la insignia \"Community Hero\" por 10 donaciones exitosas.");
+        notificacion4.setFecha(LocalDate.of(2026, 3, 29));
+        notificaciones.add(notificacion4);
     }
 }

@@ -160,26 +160,21 @@
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Notificaciones Recientes</h6>
         <div class="list-group list-group-flush">
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-bell text-primary"></i> Nueva Donación Asignada</p>
-            <p class="small text-muted mb-1">Se han asignado paquetes de alimentos a la entidad: Community Kitchen Network.</p>
-            <p class="small text-muted mb-0">2026-04-01</p>
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3" th:each="notificacion : ${notificaciones}">
+            <div>
+              <p class="fw-semibold mb-1" th:switch="${notificacion.tipoNotificacion.name()}">
+                <i th:case="'EN_TRASLADO'" class="bi bi-truck text-primary"></i>
+                <i th:case="'ENTREGADA'" class="bi bi-check2-circle text-success"></i>
+                <i th:case="'MISION_COMPLETADA'" class="bi bi-trophy text-warning"></i>
+                <i th:case="*" class="bi bi-bell text-primary"></i>
+                <span th:text="${notificacion.titulo}">Título</span>
+              </p>
+              <p class="small text-muted mb-1" th:text="${notificacion.mensaje}">Mensaje</p>
+              <p class="small text-muted mb-0" th:text="${notificacion.fecha}">2026-04-01</p>
+            </div>
+            <a class="btn btn-outline-primary btn-sm flex-shrink-0" th:href="@{/notificaciones/{id}(id=${notificacion.id})}">Ver detalle</a>
           </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-truck text-primary"></i> Donación En Traslado</p>
-            <p class="small text-muted mb-1">Los suministros médicos están en camino a la entidad: Rural Health Clinic.</p>
-            <p class="small text-muted mb-0">2026-03-31</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-check2-circle text-success"></i> Donación Entregada</p>
-            <p class="small text-muted mb-1">Entrega de ropa de invierno ha sido confirmada por la entidad: Homeless Shelter Alliance</p>
-            <p class="small text-muted mb-0">2026-03-30</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-trophy text-warning"></i> Misión Completada</p>
-            <p class="small text-muted mb-1">Ganaste la insignia "Community Hero" por 10 donaciones exitosas.</p>
-            <p class="small text-muted mb-0">2026-03-29</p>
-          </div>
+          <p class="small text-muted mb-0" th:if="${#lists.isEmpty(notificaciones)}">No tenés notificaciones.</p>
         </div>
       </div>
     </div>
