@@ -9,13 +9,6 @@ public class ViewRoutingConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/auth/login").setViewName("auth/login");
-        registry.addViewController("/auth/registrar").setViewName("auth/registrar");
-        registry.addViewController("/auth/registrar-donante").setViewName("auth/registrar-donante");
-        registry.addViewController("/auth/registrar-persona-fisica").setViewName("auth/registrar-persona-fisica");
-        registry.addViewController("/auth/registrar-persona-juridica").setViewName("auth/registrar-persona-juridica");
-        registry.addViewController("/auth/registrar-entidad").setViewName("auth/registrar-entidad");
-
         registry.addViewController("/admin/asignaciones").setViewName("admin/asignaciones");
         registry.addViewController("/admin/donaciones").setViewName("admin/donaciones");
         registry.addViewController("/admin/donantes").setViewName("admin/donantes");

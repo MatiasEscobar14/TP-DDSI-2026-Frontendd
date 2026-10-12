@@ -1,0 +1,138 @@
+package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
+
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroEntidadForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaFisicaForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaJuridicaForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Slf4j
+@Controller
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @GetMapping("/auth/login")
+    public String loginPage(Authentication authentication, Model model) {
+        if (authentication instanceof UsuarioAuthenticationToken userAuth && userAuth.isAuthenticated()) {
+            UsuarioAutenticado principal = userAuth.getPrincipal();
+            if (principal != null) {
+                return "redirect:" + authService.obtenerUrlRedireccionPorRol(principal.getRol());
+            }
+        }
+        return "auth/login";
+    }
+
+    @PostMapping("/auth/login")
+    public String procesarLogin(@RequestParam("username") String username,
+                                @RequestParam("password") String password,
+                                HttpServletRequest request,
+                                Model model) {
+        try {
+            String redirectUrl = authService.iniciarSesion(username, password, request);
+            return "redirect:" + redirectUrl;
+        } catch (Exception ex) {
+            log.warn("Fallo al iniciar sesión para el usuario {}: {}", username, ex.getMessage());
+            model.addAttribute("error", "Credenciales incorrectas o usuario no encontrado.");
+            model.addAttribute("usernamePrevio", username);
+            return "auth/login";
+        }
+    }
+
+    @GetMapping("/auth/logout")
+    public String procesarLogout(HttpServletRequest request) {
+        authService.cerrarSesion(request);
+        return "redirect:/auth/login?logout=true";
+    }
+
+    @GetMapping("/auth/registrar")
+    public String registrarHome() {
+        return "auth/registrar";
+    }
+
+    @GetMapping("/auth/registrar-donante")
+    public String registrarDonanteSelector() {
+        return "auth/registrar-donante";
+    }
+
+    @GetMapping("/auth/registrar-persona-fisica")
+    public String registroPersonaFisicaPage(Model model) {
+        if (!model.containsAttribute("form")) {
+            model.addAttribute("form", new RegistroPersonaFisicaForm());
+        }
+        return "auth/registrar-persona-fisica";
+    }
+
+    @PostMapping("/auth/registrar-persona-fisica")
+    public String procesarRegistroPersonaFisica(@ModelAttribute("form") RegistroPersonaFisicaForm form,
+                                                HttpServletRequest request,
+                                                Model model) {
+        try {
+            String redirectUrl = authService.registrarPersonaFisica(form, request);
+            return "redirect:" + redirectUrl;
+        } catch (Exception ex) {
+            log.error("Error al registrar persona física: {}", ex.getMessage());
+            model.addAttribute("error", "No se pudo completar el registro: " + ex.getMessage());
+            model.addAttribute("form", form);
+            return "auth/registrar-persona-fisica";
+        }
+    }
+
+    @GetMapping("/auth/registrar-persona-juridica")
+    public String registroPersonaJuridicaPage(Model model) {
+        if (!model.containsAttribute("form")) {
+            model.addAttribute("form", new RegistroPersonaJuridicaForm());
+        }
+        return "auth/registrar-persona-juridica";
+    }
+
+    @PostMapping("/auth/registrar-persona-juridica")
+    public String procesarRegistroPersonaJuridica(@ModelAttribute("form") RegistroPersonaJuridicaForm form,
+                                                  HttpServletRequest request,
+                                                  Model model) {
+        try {
+            String redirectUrl = authService.registrarPersonaJuridica(form, request);
+            return "redirect:" + redirectUrl;
+        } catch (Exception ex) {
+            log.error("Error al registrar persona jurídica: {}", ex.getMessage());
+            model.addAttribute("error", "No se pudo completar el registro: " + ex.getMessage());
+            model.addAttribute("form", form);
+            return "auth/registrar-persona-juridica";
+        }
+    }
+
+    @GetMapping("/auth/registrar-entidad")
+    public String registroEntidadPage(Model model) {
+        if (!model.containsAttribute("form")) {
+            model.addAttribute("form", new RegistroEntidadForm());
+        }
+        return "auth/registrar-entidad";
+    }
+
+    @PostMapping("/auth/registrar-entidad")
+    public String procesarRegistroEntidad(@ModelAttribute("form") RegistroEntidadForm form,
+                                          HttpServletRequest request,
+                                          Model model) {
+        try {
+            String redirectUrl = authService.registrarEntidad(form, request);
+            return "redirect:" + redirectUrl;
+        } catch (Exception ex) {
+            log.error("Error al registrar entidad beneficiaria: {}", ex.getMessage());
+            model.addAttribute("error", "No se pudo completar el registro: " + ex.getMessage());
+            model.addAttribute("form", form);
+            return "auth/registrar-entidad";
+        }
+    }
+}

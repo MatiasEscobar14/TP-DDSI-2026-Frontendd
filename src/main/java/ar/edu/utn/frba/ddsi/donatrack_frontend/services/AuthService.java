@@ -1,0 +1,395 @@
+package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
+
+import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.autenticacion.AutenticacionApiClient;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.PersonasApiClient;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.AuthResponseDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.LoginRequestDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RegistroUsuarioDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroEntidadForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaFisicaForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaJuridicaForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.ContactoDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.EntidadCreateDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaHumanaCreateDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaJuridicaCreateDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.UbicacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final AutenticacionApiClient autenticacionApiClient;
+    private final PersonasApiClient personasApiClient;
+
+    public String iniciarSesion(String username, String password, HttpServletRequest request) {
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new IllegalArgumentException("El usuario y la contraseña no pueden estar vacíos");
+        }
+
+        LoginRequestDTO peticion = LoginRequestDTO.builder()
+                .nombreDeUsuario(username.trim())
+                .contrasenia(password)
+                .build();
+
+        AuthResponseDTO respuesta = autenticacionApiClient.login(peticion);
+        establecerSesionSpringSecurity(respuesta, request);
+
+        return obtenerUrlRedireccionPorRol(respuesta.getRol());
+    }
+
+    public String registrarPersonaFisica(RegistroPersonaFisicaForm form, HttpServletRequest request) {
+        validarPasswords(form.getPassword(), form.getConfirmarPassword());
+        validarEmail(form.getEmail());
+
+        if (form.getNombre() == null || form.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre es obligatorio");
+        }
+        if (form.getApellido() == null || form.getApellido().isBlank()) {
+            throw new IllegalArgumentException("El apellido es obligatorio");
+        }
+        if (form.getFechaNacimiento() == null) {
+            throw new IllegalArgumentException("La fecha de nacimiento es obligatoria");
+        }
+        if (form.getDni() == null || form.getDni().isBlank()) {
+            throw new IllegalArgumentException("El número de documento es obligatorio");
+        }
+        if (form.getGenero() == null || form.getGenero().isBlank()) {
+            throw new IllegalArgumentException("El género es obligatorio");
+        }
+
+        String tipoDoc = form.getTipoDocumento() != null && !form.getTipoDocumento().isBlank()
+                ? form.getTipoDocumento().trim().toUpperCase()
+                : "DNI";
+
+        String generoNormalizado = normalizarGenero(form.getGenero());
+
+        List<ContactoDTO> contactos = new ArrayList<>();
+        boolean contactoSms = ("SMS".equalsIgnoreCase(form.getMetodoContacto()) || "TELEFONO".equalsIgnoreCase(form.getMetodoContacto()))
+                && form.getTelefono() != null && !form.getTelefono().isBlank();
+        boolean contactoWa = "WHATSAPP".equalsIgnoreCase(form.getMetodoContacto())
+                && form.getWhatsapp() != null && !form.getWhatsapp().isBlank();
+        boolean contactoCorreo = !contactoSms && !contactoWa;
+
+        contactos.add(new ContactoDTO(form.getEmail().trim(), "CORREO", contactoCorreo));
+        if (form.getTelefono() != null && !form.getTelefono().isBlank()) {
+            contactos.add(new ContactoDTO(form.getTelefono().trim(), "SMS", contactoSms));
+        }
+        if (form.getWhatsapp() != null && !form.getWhatsapp().isBlank()) {
+            contactos.add(new ContactoDTO(form.getWhatsapp().trim(), "WHATSAPP", contactoWa));
+        }
+
+        PersonaHumanaCreateDTO personaDTO = new PersonaHumanaCreateDTO(
+                form.getNombre().trim(),
+                form.getApellido().trim(),
+                form.getFechaNacimiento(),
+                tipoDoc,
+                form.getDni().trim(),
+                generoNormalizado,
+                contactos
+        );
+
+        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
+                .nombreDeUsuario(form.getEmail().trim())
+                .contrasenia(form.getPassword())
+                .rol(RolDTO.DONANTE_HUMANO)
+                .build();
+
+        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+
+        try {
+            personasApiClient.crearPersonaHumana(personaDTO);
+            log.info("Persona humana registrada en donaciones-service para {}", form.getEmail());
+        } catch (Exception ex) {
+            log.warn("No se pudo persistir PersonaHumana en donaciones-service: {}", ex.getMessage());
+        }
+
+        establecerSesionSpringSecurity(authRespuesta, request);
+        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
+    }
+
+    public String registrarPersonaJuridica(RegistroPersonaJuridicaForm form, HttpServletRequest request) {
+        validarPasswords(form.getPassword(), form.getConfirmarPassword());
+        validarEmail(form.getEmail());
+
+        if (form.getRazonSocial() == null || form.getRazonSocial().isBlank()) {
+            throw new IllegalArgumentException("La razón social es obligatoria");
+        }
+        if (form.getTipoOrganizacion() == null || form.getTipoOrganizacion().isBlank()) {
+            throw new IllegalArgumentException("El tipo de organización es obligatorio");
+        }
+        if (form.getRubro() == null || form.getRubro().isBlank()) {
+            throw new IllegalArgumentException("El rubro es obligatorio");
+        }
+        if (form.getNroDocumento() == null || form.getNroDocumento().isBlank()) {
+            throw new IllegalArgumentException("El número de documento (CUIT) es obligatorio");
+        }
+        if (form.getRepresentanteNombre() == null || form.getRepresentanteNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre del representante es obligatorio");
+        }
+        if (form.getRepresentanteApellido() == null || form.getRepresentanteApellido().isBlank()) {
+            throw new IllegalArgumentException("El apellido del representante es obligatorio");
+        }
+        if (form.getRepresentanteCargo() == null || form.getRepresentanteCargo().isBlank()) {
+            throw new IllegalArgumentException("El cargo del representante es obligatorio");
+        }
+        if (form.getRepresentanteTelefono() == null || form.getRepresentanteTelefono().isBlank()) {
+            throw new IllegalArgumentException("El teléfono del representante es obligatorio");
+        }
+
+        String tipoDoc = form.getTipoDocumento() != null && !form.getTipoDocumento().isBlank()
+                ? form.getTipoDocumento().trim().toUpperCase()
+                : "CUIT";
+
+        String tipoOrg = normalizarTipoOrg(form.getTipoOrganizacion());
+        String rubro = normalizarRubro(form.getRubro());
+
+        List<ContactoDTO> contactos = new ArrayList<>();
+        boolean contactoSms = ("SMS".equalsIgnoreCase(form.getMetodoContacto()) || "TELEFONO".equalsIgnoreCase(form.getMetodoContacto()))
+                && form.getTelefono() != null && !form.getTelefono().isBlank();
+        boolean contactoWa = "WHATSAPP".equalsIgnoreCase(form.getMetodoContacto())
+                && form.getWhatsapp() != null && !form.getWhatsapp().isBlank();
+        boolean contactoCorreo = !contactoSms && !contactoWa;
+
+        contactos.add(new ContactoDTO(form.getEmail().trim(), "CORREO", contactoCorreo));
+        if (form.getTelefono() != null && !form.getTelefono().isBlank()) {
+            contactos.add(new ContactoDTO(form.getTelefono().trim(), "SMS", contactoSms));
+        }
+        if (form.getWhatsapp() != null && !form.getWhatsapp().isBlank()) {
+            contactos.add(new ContactoDTO(form.getWhatsapp().trim(), "WHATSAPP", contactoWa));
+        }
+
+        RepresentanteDTO representante = new RepresentanteDTO(
+                form.getRepresentanteNombre().trim(),
+                form.getRepresentanteApellido().trim(),
+                form.getRepresentanteCargo().trim(),
+                form.getRepresentanteTelefono().trim()
+        );
+
+        PersonaJuridicaCreateDTO personaJuridicaDTO = new PersonaJuridicaCreateDTO(
+                form.getRazonSocial().trim(),
+                tipoOrg,
+                rubro,
+                tipoDoc,
+                form.getNroDocumento().trim(),
+                contactos,
+                List.of(representante)
+        );
+
+        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
+                .nombreDeUsuario(form.getEmail().trim())
+                .contrasenia(form.getPassword())
+                .rol(RolDTO.DONANTE_JURIDICO)
+                .build();
+
+        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+
+        try {
+            personasApiClient.crearPersonaJuridica(personaJuridicaDTO);
+            log.info("Persona jurídica registrada en donaciones-service para {}", form.getEmail());
+        } catch (Exception ex) {
+            log.warn("No se pudo persistir PersonaJuridica en donaciones-service: {}", ex.getMessage());
+        }
+
+        establecerSesionSpringSecurity(authRespuesta, request);
+        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
+    }
+
+    public String registrarEntidad(RegistroEntidadForm form, HttpServletRequest request) {
+        validarPasswords(form.getPassword(), form.getConfirmarPassword());
+        validarEmail(form.getEmail());
+
+        if (form.getNombreOrganizacion() == null || form.getNombreOrganizacion().isBlank()) {
+            throw new IllegalArgumentException("El nombre de la organización es obligatorio");
+        }
+        if (form.getPais() == null || form.getPais().isBlank()) {
+            throw new IllegalArgumentException("El país es obligatorio");
+        }
+        if (form.getProvincia() == null || form.getProvincia().isBlank()) {
+            throw new IllegalArgumentException("La provincia es obligatoria");
+        }
+        if (form.getCiudad() == null || form.getCiudad().isBlank()) {
+            throw new IllegalArgumentException("La ciudad es obligatoria");
+        }
+        if (form.getCodigoPostal() == null || form.getCodigoPostal().isBlank()) {
+            throw new IllegalArgumentException("El código postal es obligatorio");
+        }
+        if (form.getDireccion() == null || form.getDireccion().isBlank()) {
+            throw new IllegalArgumentException("La dirección es obligatoria");
+        }
+
+        UbicacionDTO ubicacion = new UbicacionDTO(
+                form.getPais().trim(),
+                form.getProvincia().trim(),
+                form.getCiudad().trim(),
+                form.getCodigoPostal().trim(),
+                form.getDireccion().trim(),
+                null,
+                null
+        );
+
+        List<ContactoDTO> contactos = new ArrayList<>();
+        contactos.add(new ContactoDTO(form.getEmail().trim(), "CORREO", true));
+        if (form.getSms() != null && !form.getSms().isBlank()) {
+            contactos.add(new ContactoDTO(form.getSms().trim(), "SMS", false));
+        }
+        if (form.getWhatsapp() != null && !form.getWhatsapp().isBlank()) {
+            contactos.add(new ContactoDTO(form.getWhatsapp().trim(), "WHATSAPP", false));
+        }
+
+        EntidadCreateDTO entidadDTO = new EntidadCreateDTO(
+                form.getNombreOrganizacion().trim(),
+                ubicacion,
+                contactos
+        );
+
+        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
+                .nombreDeUsuario(form.getEmail().trim())
+                .contrasenia(form.getPassword())
+                .rol(RolDTO.ENTIDAD_BENEFICIARIA)
+                .build();
+
+        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+
+        try {
+            personasApiClient.crearEntidadBeneficiaria(entidadDTO);
+            log.info("Entidad beneficiaria registrada en donaciones-service para {}", form.getEmail());
+        } catch (Exception ex) {
+            log.warn("No se pudo persistir EntidadBeneficiaria en donaciones-service: {}", ex.getMessage());
+        }
+
+        establecerSesionSpringSecurity(authRespuesta, request);
+        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
+    }
+
+    public void cerrarSesion(HttpServletRequest request) {
+        SecurityContextHolder.clearContext();
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+    }
+
+    public String obtenerUrlRedireccionPorRol(RolDTO rol) {
+        if (rol == null) {
+            return "/donante/donaciones";
+        }
+        return switch (rol) {
+            case ADMIN -> "/admin/donaciones";
+            case ENTIDAD_BENEFICIARIA -> "/entidad/donaciones-asignadas";
+            case DONANTE, DONANTE_HUMANO, DONANTE_JURIDICO -> "/donante/donaciones";
+        };
+    }
+
+    private void establecerSesionSpringSecurity(AuthResponseDTO respuesta, HttpServletRequest request) {
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+
+        if (respuesta.getRol() != null) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + respuesta.getRol().name()));
+            if (respuesta.getRol() == RolDTO.DONANTE_HUMANO || respuesta.getRol() == RolDTO.DONANTE_JURIDICO) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_DONANTE"));
+            }
+        } else {
+            authorities.add(new SimpleGrantedAuthority("ROLE_DONANTE"));
+        }
+
+        UsuarioAutenticado principal = UsuarioAutenticado.builder()
+                .usuarioId(respuesta.getUsuarioId())
+                .username(respuesta.getNombreDeUsuario())
+                .accessToken(respuesta.getAccessToken())
+                .refreshToken(respuesta.getRefreshToken())
+                .rol(respuesta.getRol())
+                .build();
+
+        UsuarioAuthenticationToken authToken = new UsuarioAuthenticationToken(
+                principal,
+                respuesta.getAccessToken(),
+                authorities
+        );
+
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authToken);
+        SecurityContextHolder.setContext(context);
+
+        HttpSession session = request.getSession(true);
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        session.setAttribute("usuarioAutenticado", principal);
+    }
+
+    private void validarPasswords(String p1, String p2) {
+        if (p1 == null || p1.isBlank()) {
+            throw new IllegalArgumentException("La contraseña no puede estar vacía");
+        }
+        if (p2 == null || !p1.equals(p2)) {
+            throw new IllegalArgumentException("Las contraseñas no coinciden");
+        }
+    }
+
+    private void validarEmail(String email) {
+        if (email == null || email.isBlank() || !email.contains("@")) {
+            throw new IllegalArgumentException("El formato del email es inválido");
+        }
+    }
+
+    private String normalizarGenero(String genero) {
+        if (genero == null) {
+            throw new IllegalArgumentException("El género es obligatorio");
+        }
+        return switch (genero.trim().toUpperCase()) {
+            case "FEMENINO" -> "FEMENINO";
+            case "MASCULINO" -> "MASCULINO";
+            case "X", "OTRO" -> "X";
+            default -> throw new IllegalArgumentException("El género seleccionado no es válido");
+        };
+    }
+
+    private String normalizarTipoOrg(String tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("El tipo de organización es obligatorio");
+        }
+        return switch (tipo.trim().toUpperCase()) {
+            case "EMPRESA" -> "EMPRESA";
+            case "GUBERNAMENTAL" -> "GUBERNAMENTAL";
+            case "INSTITUCION", "INSTITUCIÓN" -> "INSTITUCION";
+            case "ONG" -> "ONG";
+            default -> throw new IllegalArgumentException("El tipo de organización seleccionado no es válido");
+        };
+    }
+
+    private String normalizarRubro(String rubro) {
+        if (rubro == null) {
+            throw new IllegalArgumentException("El rubro es obligatorio");
+        }
+        return switch (rubro.trim().toUpperCase()) {
+            case "AGRICULTURA" -> "AGRICULTURA";
+            case "GANADERIA", "GANADERÍA" -> "GANADERIA";
+            case "CAZA" -> "CAZA";
+            case "PESCA" -> "PESCA";
+            case "MANUFACTURERIA", "MANUFACTURA" -> "MANUFACTURERIA";
+            case "SERVICIOS" -> "SERVICIOS";
+            case "CONSTRUCCION", "CONSTRUCCIÓN" -> "CONSTRUCCION";
+            case "TECNOLOGIA", "TECNOLOGÍA" -> "TECNOLOGIA";
+            case "TRANSPORTE" -> "TRANSPORTE";
+            case "TURISMO" -> "TURISMO";
+            case "INFORMACION_Y_COMUNICACIONES", "INFORMACIÓN Y COMUNICACIONES" -> "INFORMACION_Y_COMUNICACIONES";
+            case "INMOBILIARIO" -> "INMOBILIARIO";
+            default -> throw new IllegalArgumentException("El rubro seleccionado no es válido");
+        };
+    }
+}
