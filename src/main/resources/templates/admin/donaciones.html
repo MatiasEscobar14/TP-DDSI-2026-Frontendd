@@ -35,6 +35,7 @@
       </div>
     </div>
 
+    <!-- Actividad Mensual -->
     <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
@@ -159,7 +160,7 @@
             <h5 class="fw-bold mb-1">Gestión de donaciones</h5>
             <p class="text-muted small mb-0">Vista operativa para monitorear y gestionar todas las donaciones.</p>
           </div>
-          <span class="badge text-bg-light border">6 donaciones</span>
+          <span class="badge text-bg-light border" th:text="${donaciones != null ? donaciones.size() + ' donaciones' : '0 donaciones'}">6 donaciones</span>
         </div>
         <div class="row g-2 mb-3">
           <div class="col-md-3">
@@ -174,77 +175,104 @@
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
-              <tr class="text-muted small">
-                <th>ID</th>
-                <th>Título</th>
-                <th>Donante</th>
-                <th>Subcategoría</th>
-                <th>Cantidad</th>
-                <th>Estado</th>
-                <th>Creado</th>
-              </tr>
+            <tr class="text-muted small">
+              <th>ID</th>
+              <th>Título</th>
+              <th>Donante</th>
+              <th>Subcategoría</th>
+              <th>Cantidad</th>
+              <th>Estado</th>
+              <th>Creado</th>
+              <th>Acciones</th>
+            </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>#1</td>
-                <td>Paquetes de Alimento para 50 familias</td>
-                <td>Global Food Bank</td>
-                <td>Alimento</td>
-                <td>50 unidades</td>
-                <td><span class="dt-badge dt-badge-entregada">Entregada</span></td>
-                <td>27/3/2026</td>
-              </tr>
-              <tr>
-                <td>#2</td>
-                <td>Equipamiento Médico</td>
-                <td>HealthCare Foundation</td>
-                <td>Salud</td>
-                <td>25 unidades</td>
-                <td><span class="dt-badge dt-badge-en-traslado">En Traslado</span></td>
-                <td>29/3/2026</td>
-              </tr>
-              <tr>
-                <td>#3</td>
-                <td>Colección de Ropa de Invierno</td>
-                <td>Fashion for Good</td>
-                <td>Vestimenta</td>
-                <td>200 unidades</td>
-                <td><span class="dt-badge dt-badge-entregada">Entregada</span></td>
-                <td>24/3/2026</td>
-              </tr>
-              <tr>
-                <td>#4</td>
-                <td>Material educativo para 100 estudiantes</td>
-                <td>Education First Initiative</td>
-                <td>Educación</td>
-                <td>100 unidades</td>
-                <td><span class="dt-badge dt-badge-lista-para-entregar">Lista para Entregar</span></td>
-                <td>31/3/2026</td>
-              </tr>
-              <tr>
-                <td>#5</td>
-                <td>Programa de Almuerzo Comunitario</td>
-                <td>Fresh Start Foundation</td>
-                <td>Alimento</td>
-                <td>500 unidades</td>
-                <td><span class="dt-badge dt-badge-en-deposito">En Depósito</span></td>
-                <td>4/4/2026</td>
-              </tr>
-              <tr>
-                <td>#6</td>
-                <td>Suministros de Emergencia</td>
-                <td>Relief Now Organization</td>
-                <td>Emergencia</td>
-                <td>75 unidades</td>
-                <td><span class="dt-badge dt-badge-en-traslado">En Traslado</span></td>
-                <td>28/3/2026</td>
-              </tr>
+            <!-- Iteración dinámica de donaciones -->
+            <tr th:each="donacion : ${donaciones}">
+              <td th:text="'#' + ${donacion.id}">#1</td>
+              <td th:text="${donacion.descripcion}">Título</td>
+              <td th:text="${donacion.nombreDonante}">Donante</td>
+              <td th:text="${donacion.subCategoria != null ? donacion.subCategoria.nombre : 'N/A'}">Subcategoría</td>
+              <td>
+                <span th:text="${donacion.bienes != null ? donacion.bienes.size() + ' items' : '0'}">0 unidades</span>
+              </td>
+              <td>
+                <span class="dt-badge" th:text="${donacion.estado}">Estado</span>
+              </td>
+              <td th:text="${donacion.fechaCreacion != null ? #temporals.format(donacion.fechaCreacion, 'dd/MM/yyyy') : '-'}">27/3/2026</td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-primary"
+                        data-bs-toggle="modal" th:data-bs-target="'#modalDonacion' + ${donacion.id}">
+                  <i class="bi bi-eye"></i> Ver detalle
+                </button>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
   </main>
+
+  <!-- Modales Dinámicos asociados a cada donación -->
+  <div th:each="donacion : ${donaciones}" class="modal fade" th:id="'modalDonacion' + ${donacion.id}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" th:text="'Detalle de Donación #' + ${donacion.id}">Detalle de Donación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <p class="text-muted mb-1"><strong>Descripción:</strong> <span th:text="${donacion.descripcion}">Descripción</span></p>
+            <p class="text-muted mb-1"><strong>Donante:</strong> <span th:text="${donacion.nombreDonante}">Donante</span></p>
+            <p class="text-muted mb-1"><strong>Estado actual:</strong> <span class="badge bg-secondary" th:text="${donacion.estado}">Estado</span></p>
+          </div>
+
+          <hr>
+
+          <!-- Galería de fotos de los bienes -->
+          <h6 class="fw-semibold mb-3"><i class="bi bi-images"></i> Galería de Bienes de la Donación</h6>
+          <div class="row g-2 mb-4" th:if="${donacion.bienes != null and !donacion.bienes.empty}">
+            <div class="col-md-4" th:each="bien : ${donacion.bienes}">
+              <div class="card p-2 border">
+                <div th:if="${bien.foto != null}">
+                  <img th:src="${bien.foto}" alt="Foto del bien" class="img-fluid rounded mb-2" style="height: 120px; object-fit: cover; width: 100%;">
+                </div>
+                <div class="small fw-semibold" th:text="${bien.descripcion}">Descripción del bien</div>
+                <div class="text-muted small" th:text="'Cantidad: ' + ${bien.cantidad}">Cantidad: 0</div>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-secondary small" th:if="${donacion.bienes == null or donacion.bienes.empty}">
+            No hay bienes registrados con fotos en esta donación.
+          </div>
+
+          <hr>
+
+          <!-- Espacio para la foto de Confirmación de Recepción de la Entidad -->
+          <div class="mt-3">
+            <h6 class="fw-semibold mb-2 text-primary">
+              <i class="bi bi-check-circle-fill"></i> Foto de Confirmación de Recepción (Entidad Beneficiaria)
+            </h6>
+            <div class="border rounded p-3 bg-light text-center">
+              <div th:if="${donacion.fotoRecepcion != null}">
+                <img th:src="${donacion.fotoRecepcion}" alt="Confirmación de Recepción" class="img-fluid rounded shadow-sm" style="max-height: 200px;" />
+              </div>
+              <div th:if="${donacion.fotoRecepcion == null}" class="text-muted small py-3">
+                <i class="bi bi-hourglass-split fs-4 d-block mb-1"></i>
+                Pendiente de confirmación o recepción por parte de la entidad beneficiaria.
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </th:block>
 </html>
