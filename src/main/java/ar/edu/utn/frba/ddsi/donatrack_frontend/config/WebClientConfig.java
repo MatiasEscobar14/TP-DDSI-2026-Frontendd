@@ -20,4 +20,12 @@ public class WebClientConfig {
                 .baseUrl(baseUrl + "/donaciones-service")
                 .build();
     }
+
+    @Bean
+    public WebClient notificacionesWebClient(WebClient.Builder builder,
+                                             @Value("${service.notificaciones.url}") String baseUrl) {
+        return builder.clone()
+                .baseUrl(baseUrl + "/notificaciones-service")
+                .build();
+    }
 }

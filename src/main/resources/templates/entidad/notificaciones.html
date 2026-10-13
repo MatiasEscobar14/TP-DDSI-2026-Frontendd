@@ -11,19 +11,19 @@
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
+          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value" th:text="${#lists.size(notificaciones.?[tipoNotificacion?.name() == 'NUEVA_DONACION'])}">12</div></div>
           <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
+          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value" th:text="${#lists.size(notificaciones.?[tipoNotificacion?.name() == 'ENTREGADA'])}">8</div></div>
           <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
-          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
+          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value" th:text="${#lists.size(notificaciones.?[tipoNotificacion?.name() == 'EN_TRASLADO'])}">3</div></div>
           <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
         </div>
       </div>
@@ -41,21 +41,21 @@
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Notificaciones</h6>
         <div class="list-group list-group-flush">
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-bell text-primary"></i> Nueva Donación Recibida</p>
-            <p class="small text-muted mb-1">La entidad: Community Kitchen Network realizó una donación.</p>
-            <p class="small text-muted mb-0">2026-04-01</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-truck text-primary"></i> Donación En Traslado</p>
-            <p class="small text-muted mb-1">Una de tus donaciones está en camino.</p>
-            <p class="small text-muted mb-0">2026-03-31</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-check2-circle text-success"></i> Donación Entregada</p>
-            <p class="small text-muted mb-1">Tu donación fue entrega en destino.</p>
-            <p class="small text-muted mb-0">2026-03-30</p>
-          </div>
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3" th:each="notificacion : ${notificaciones}">
+            <div>
+              <p class="fw-semibold mb-1" th:switch="${notificacion.tipoNotificacion?.name()}">
+                <i th:case="'EN_TRASLADO'" class="bi bi-truck text-primary"></i>
+                <i th:case="'ENTREGADA'" class="bi bi-check2-circle text-success"></i>
+                <i th:case="'MISION_COMPLETADA'" class="bi bi-trophy text-warning"></i>
+                <i th:case="*" class="bi bi-bell text-primary"></i>
+                <span th:text="${notificacion.titulo}">Título</span>
+              </p>
+              <p class="small text-muted mb-1" th:text="${notificacion.mensaje}">Mensaje</p>
+              <p class="small text-muted mb-0" th:text="${notificacion.fecha}">2026-04-01</p>
+<!--            </div>-->
+<!--            <a class="btn btn-outline-primary btn-sm flex-shrink-0" th:href="@{/notificaciones/{id}(id=${notificacion.id})}">Ver detalle</a>-->
+<!--          </div>-->
+          <p class="small text-muted mb-0" th:if="${#lists.isEmpty(notificaciones)}">No tenés notificaciones.</p>
         </div>
       </div>
     </div>

@@ -1,6 +1,5 @@
-package ar.edu.utn.frba.ddsi.donatrack_frontend.models.dto;
+package ar.edu.utn.frba.ddsi.donatrack_frontend.dto.notificaciones;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.models.entities.TipoNotificacion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,5 +17,5 @@ public class NotificacionDTO {
     private String titulo;
     private String mensaje;
     private LocalDate fecha;
-    private String tipoNotificacionDescripcion;
+    private String destinatario;
 }
