@@ -3,7 +3,7 @@
  *
  * Los datos llegan como JSON en el atributo data-detalle del elemento que abre el modal:
  * {
- *   titulo, descripcion, categoria, subcategoria, estado, estadoClase, fechaRegistro,
+ *   titulo, descripcion, categoria, subcategoria, estado, estadoClase, fechaRegistro,   // titulo ya incluye subcategoria y vencimiento
  *   donante,                                    // se omite en vistas públicas
  *   bienes:    [{ descripcion, cantidad, detalle, foto }],   // foto: URL | null
  *   historial: [{ estado, fecha, observacion }],
@@ -91,7 +91,6 @@
   function renderDetalle(d) {
     $('detalleTitulo').textContent = d.titulo;
     $('detalleCategoria').textContent = d.categoria;
-    $('detalleSubcategoria').textContent = d.subcategoria;
 
     var estado = $('detalleEstado');
     estado.textContent = d.estado;
@@ -145,6 +144,26 @@
     renderDetalle(detalle);
     bootstrap.Modal.getOrCreateInstance(modal).show();
   };
+
+  // Filas de tabla (.dt-fila-clickable)
+  var filaOrigen = null;
+
+  document.addEventListener('click', function (event) {
+    var fila = event.target.closest && event.target.closest('.dt-fila-clickable[data-detalle]');
+    if (fila) {
+      filaOrigen = fila;
+      renderDetalle(JSON.parse(fila.dataset.detalle));
+      bootstrap.Modal.getOrCreateInstance(modal).show(fila);
+    }
+  });
+
+  // Al cerrar, el foco vuelve a la fila
+  modal.addEventListener('hidden.bs.modal', function () {
+    if (filaOrigen) {
+      filaOrigen.focus();
+      filaOrigen = null;
+    }
+  });
 
   // Visor de foto en grande
 
@@ -209,13 +228,13 @@
 
   modal.addEventListener('hidden.bs.modal', cerrarVisor);
 
-  // Cards clickeables
+  // Cards y filas de tabla clickeables
 
   document.addEventListener('keydown', function (event) {
-    var card = event.target;
-    if (card.matches && card.matches('.dt-donation-card--clickable') && (event.key === 'Enter' || event.key === ' ')) {
+    var origen = event.target;
+    if (origen.matches && origen.matches('.dt-donation-card--clickable, .dt-fila-clickable') && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
-      card.click();
+      origen.click();
     }
   });
 })();

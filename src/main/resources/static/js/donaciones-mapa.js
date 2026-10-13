@@ -26,9 +26,9 @@
   // Tarjeta que aparece al pasar el mouse por un marcador. Se arma con textContent
   // porque los textos vienen de datos cargados por usuarios
   function tooltipDeDonacion(detalle) {
+    // La subcategoria ya forma parte del titulo
     var chips = crear('div', 'dt-map-tooltip-chips');
-    chips.append(crear('span', 'dt-badge dt-badge-categoria', detalle.categoria),
-      crear('span', 'dt-badge dt-badge-categoria', detalle.subcategoria));
+    chips.append(crear('span', 'dt-badge dt-badge-categoria', detalle.categoria));
 
     var cantidadBienes = detalle.bienes.length === 1 ? '1 bien' : detalle.bienes.length + ' bienes';
     var tarjeta = crear('div', 'dt-map-tooltip-tarjeta');

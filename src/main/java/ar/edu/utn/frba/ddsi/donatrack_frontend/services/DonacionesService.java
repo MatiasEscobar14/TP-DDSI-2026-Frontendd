@@ -38,7 +38,13 @@ public class DonacionesService {
 
     public List<DetalleDonacionDTO> buscar(DonacionFiltroDTO filtro) {
         return donacionesApiClient.obtener(filtro).stream()
-                .map(this::aDetalle)
+                .map(donacion -> aDetalle(donacion, false))
+                .toList();
+    }
+
+    public List<DetalleDonacionDTO> buscarConDonante(DonacionFiltroDTO filtro) {
+        return donacionesApiClient.obtener(filtro).stream()
+                .map(donacion -> aDetalle(donacion, true))
                 .toList();
     }
 
@@ -51,18 +57,21 @@ public class DonacionesService {
         return categoriasApiClient.obtenerSubCategorias(categoriaId);
     }
 
-    private DetalleDonacionDTO aDetalle(DonacionDTO donacion) {
+    private DetalleDonacionDTO aDetalle(DonacionDTO donacion, boolean conDonante) {
         SubCategoriaDTO subCategoria = donacion.subCategoria();
         EstadoDonacion estado = donacion.estado();
         EntidadDetalleDTO entidad = aEntidadDetalle(donacion.entidadAsignada());
 
         return new DetalleDonacionDTO(
+                donacion.id(),
+                titulo(donacion),
                 donacion.descripcion(),
                 subCategoria != null ? subCategoria.categoriaNombre() : null,
                 subCategoria != null ? subCategoria.nombre() : null,
                 estado != null ? estado.getEtiqueta() : null,
                 estado != null ? estado.name().toLowerCase(Locale.ROOT).replace('_', '-') : null,
                 formatear(donacion.fechaCreacion()),
+                conDonante ? donacion.nombreDonante() : null,
                 listaOVacia(donacion.bienes()).stream().map(this::aBienDetalle).toList(),
                 listaOVacia(donacion.historialEstados()).stream()
                         .filter(paso -> paso.estadoNuevo() != null)
@@ -73,6 +82,21 @@ public class DonacionesService {
                 entidad,
                 estado == EstadoDonacion.ENTREGADA && tieneCoordenadas(entidad)
         );
+    }
+
+    // Formatea el titulo de las donaciones en caso de que una sola donación se segmente en varias distintas
+    private String titulo(DonacionDTO donacion) {
+        String subcategoria = donacion.subCategoria() != null ? donacion.subCategoria().nombre() : null;
+        String vencimiento = listaOVacia(donacion.bienes()).stream()
+                .map(BienDTO::fechaVencimiento)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .map(fecha -> "Vence " + formatear(fecha))
+                .orElse(null);
+
+        return Stream.of(donacion.descripcion(), subcategoria, vencimiento)
+                .filter(parte -> parte != null && !parte.isBlank())
+                .collect(Collectors.joining(" · "));
     }
 
     private EntidadDetalleDTO aEntidadDetalle(EntidadAsignadaDTO entidad) {

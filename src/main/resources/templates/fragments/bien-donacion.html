@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  bien   : BienForm | null (null -> tarjeta vacía, la usa el <template> que clona /js/admin-donaciones.js)
+  indice : posición en la lista. Los name/id quedan como bienes[N].campo / bien-N-campo y el JS los enumera
+           al agregar o quitar tarjetas.
+  Necesita en el modelo: categorias (con requiereEstado/perecedera) y unidades.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="bien(bien, indice)">
+  <fieldset class="dt-bien" data-bien>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <legend class="h6 fw-semibold mb-0 float-none w-auto">Bien <span data-bien-numero th:text="${indice + 1}">1</span></legend>
+      <button type="button" class="btn btn-outline-secondary dt-btn-tactil" data-quitar-bien
+              th:aria-label="|Quitar bien ${indice + 1}|">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label dt-required" th:for="|bien-${indice}-categoria|">Categoría</label>
+        <select class="form-select" required data-categoria
+                th:id="|bien-${indice}-categoria|" th:name="|bienes[${indice}].categoriaId|">
+          <option value="">Seleccioná una categoría</option>
+          <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}"
+                  th:selected="${bien != null and bien.categoriaId == categoria.id}"
+                  th:data-requiere-estado="${categoria.requiereEstado == true}"
+                  th:data-perecedera="${categoria.perecedera == true}">Mobiliario</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label dt-required" th:for="|bien-${indice}-subcategoria|">Subcategoría</label>
+        <!-- Las opciones las completa el JS según la categoría elegida -->
+        <select class="form-select" required disabled data-subcategoria
+                th:id="|bien-${indice}-subcategoria|" th:name="|bienes[${indice}].subCategoriaId|"
+                th:data-valor="${bien?.subCategoriaId}">
+          <option value="">Primero elegí una categoría</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label dt-required" th:for="|bien-${indice}-descripcion|">Descripción</label>
+        <input type="text" class="form-control" required maxlength="255" placeholder="Ej.: Silla de madera"
+               th:id="|bien-${indice}-descripcion|" th:name="|bienes[${indice}].descripcion|" th:value="${bien?.descripcion}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label dt-required" th:for="|bien-${indice}-cantidad|">Cantidad</label>
+        <div class="input-group">
+          <input type="number" class="form-control" required min="1" step="1" placeholder="0"
+                 th:id="|bien-${indice}-cantidad|" th:name="|bienes[${indice}].cantidad|" th:value="${bien?.cantidad}">
+          <select class="form-select dt-bien-unidad" required aria-label="Unidad de medida" th:name="|bienes[${indice}].unidad|">
+            <option th:each="unidad : ${unidades}" th:value="${unidad}" th:text="${unidad.etiqueta}"
+                    th:selected="${bien != null and bien.unidad == unidad}">Unidades</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Solo para categorías donde importa si el bien es nuevo o usado -->
+      <div class="col-md-6" data-solo="estado" hidden>
+        <span class="form-label d-block dt-required" th:id="|bien-${indice}-estado|">Estado</span>
+        <div class="d-flex gap-2" role="radiogroup" th:aria-labelledby="|bien-${indice}-estado|">
+          <label class="dt-opcion-tactil">
+            <input type="radio" class="form-check-input" value="false" required
+                   th:name="|bienes[${indice}].estaUsado|" th:checked="${bien != null and bien.estaUsado == false}"> Nuevo
+          </label>
+          <label class="dt-opcion-tactil">
+            <input type="radio" class="form-check-input" value="true" required
+                   th:name="|bienes[${indice}].estaUsado|" th:checked="${bien != null and bien.estaUsado == true}"> Usado
+          </label>
+        </div>
+      </div>
+      <!-- Solo para categorías perecederas -->
+      <div class="col-md-6" data-solo="vencimiento" hidden>
+        <label class="form-label dt-required" th:for="|bien-${indice}-vencimiento|">Fecha de vencimiento</label>
+        <input type="date" class="form-control" required
+               th:id="|bien-${indice}-vencimiento|" th:name="|bienes[${indice}].fechaVencimiento|"
+               th:value="${bien?.fechaVencimiento}">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" th:for="|bien-${indice}-foto|">Foto <span class="text-muted">(opcional)</span></label>
+        <div class="d-flex align-items-center gap-3">
+          <input type="file" class="form-control" accept="image/*" data-foto
+                 th:id="|bien-${indice}-foto|" th:name="|bienes[${indice}].foto|"
+                 th:aria-describedby="|bien-${indice}-foto-ayuda|">
+          <img class="dt-bien-foto-preview" alt="Vista previa de la foto del bien" data-foto-preview hidden>
+        </div>
+        <div class="form-text" th:id="|bien-${indice}-foto-ayuda|">Imagen de hasta 5 MB.</div>
+      </div>
+    </div>
+  </fieldset>
+</th:block>
+</body>
+</html>

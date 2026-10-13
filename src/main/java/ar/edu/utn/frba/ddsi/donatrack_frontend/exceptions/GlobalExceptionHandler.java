@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.reactive.function.client.WebClientException;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -31,6 +32,13 @@ public class GlobalExceptionHandler {
     public ModelAndView parametrosInvalidos() {
         return paginaDeError(HttpStatus.BAD_REQUEST, "Los filtros tienen valores inválidos",
                 "Revisá los filtros elegidos o volvé a cargar la página sin filtros.");
+    }
+
+    // Fotos que superan los limites configurados en el .properties
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ModelAndView archivoDemasiadoGrande() {
+        return paginaDeError(HttpStatus.BAD_REQUEST, "Las fotos son demasiado pesadas",
+                "Cada imagen puede pesar hasta 5 MB. Volvé atrás y elegí fotos más livianas.");
     }
 
     @ExceptionHandler(Exception.class)
