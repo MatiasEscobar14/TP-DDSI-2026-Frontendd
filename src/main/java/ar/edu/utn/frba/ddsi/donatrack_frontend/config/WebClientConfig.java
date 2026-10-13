@@ -1,20 +1,14 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.config;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.AccessTokenFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpHeaders;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.reactive.function.client.ClientRequest;
-import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
 import org.springframework.web.reactive.function.client.WebClient;
 
 /**
- * Un WebClient por servicio de backend.
- * Cuando exista el servicio de autenticacion, aca se registra el filtro que agrega
- * el header Authorization (builder.filter(...)).
+ * Un WebClient por servicio de backend. Los que llaman a servicios protegidos usan
+ * AccessTokenFilter, que manda el token del usuario logueado y lo renueva si venció.
  */
 @Configuration
 public class WebClientConfig {
@@ -29,26 +23,11 @@ public class WebClientConfig {
 
     @Bean
     public WebClient donacionesWebClient(WebClient.Builder builder,
-                                         @Value("${service.donaciones.url}") String baseUrl) {
+                                         @Value("${service.donaciones.url}") String baseUrl,
+                                         AccessTokenFilter accessTokenFilter) {
         return builder.clone()
                 .baseUrl(baseUrl + "/donaciones-service")
-                .filter(authHeaderFilter())
+                .filter(accessTokenFilter)
                 .build();
-    }
-
-    private ExchangeFilterFunction authHeaderFilter() {
-        return (request, next) -> {
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth instanceof UsuarioAuthenticationToken userAuth && userAuth.getPrincipal() != null) {
-                String token = userAuth.getPrincipal().getAccessToken();
-                if (token != null && !token.isBlank()) {
-                    ClientRequest filteredRequest = ClientRequest.from(request)
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                            .build();
-                    return next.exchange(filteredRequest);
-                }
-            }
-            return next.exchange(request);
-        };
     }
 }

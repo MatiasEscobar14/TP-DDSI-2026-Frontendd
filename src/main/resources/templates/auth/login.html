@@ -11,6 +11,7 @@
 
           <div th:if="${error}" class="alert alert-danger py-2 small mb-3" th:text="${error}"></div>
           <div th:if="${param.logout}" class="alert alert-info py-2 small mb-3">Has cerrado sesión correctamente.</div>
+          <div th:if="${param.expirada}" class="alert alert-warning py-2 small mb-3">Tu sesión venció. Iniciá sesión nuevamente.</div>
           <div th:if="${param.registrado}" class="alert alert-success py-2 small mb-3">¡Cuenta creada con éxito! Ya podés iniciar sesión.</div>
 
           <form method="post" th:action="@{/auth/login}">

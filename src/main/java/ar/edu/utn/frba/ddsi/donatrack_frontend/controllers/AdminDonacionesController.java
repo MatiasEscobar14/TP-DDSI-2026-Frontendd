@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminDonacionesService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonacionesService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +32,7 @@ public class AdminDonacionesController {
     private final DonacionesService donacionesService;
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public String listar(@ModelAttribute("filtro") DonacionFiltroDTO filtro, Model model) {
         prepararVista(model, filtro, new DonacionForm());
         return "admin/donaciones";
@@ -38,6 +40,7 @@ public class AdminDonacionesController {
 
     // Si el back rechaza la carga se vuelve a mostrar el formulario con lo ingresado (salvo las fotos)
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('REGISTRAR_DONACIONES_EN_DEPOSITO')")
     public String registrar(@ModelAttribute DonacionForm donacionForm, Model model, RedirectAttributes redirectAttributes) {
         try {
             RegistroDonacionDTO registro = adminDonacionesService.registrar(donacionForm);
@@ -54,6 +57,7 @@ public class AdminDonacionesController {
     }
 
     @PostMapping("/{id}/vencida")
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('ACTUALIZAR_ESTADO_DONACIONES')")
     public String marcarVencida(@PathVariable Long id, @RequestParam(required = false) String observacion,
                                 RedirectAttributes redirectAttributes) {
         try {

@@ -1,8 +1,12 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.exceptions;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.error.ErrorResponseDTO;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,6 +45,14 @@ public class GlobalExceptionHandler {
                 "Cada imagen puede pesar hasta 5 MB. Volvé atrás y elegí fotos más livianas.");
     }
 
+    // @PreAuthorize rechazado en un controller
+    @ExceptionHandler(AccessDeniedException.class)
+    public ModelAndView accesoDenegado() {
+        ModelAndView mav = new ModelAndView("error/403");
+        mav.setStatus(HttpStatus.FORBIDDEN);
+        return mav;
+    }
+
     @ExceptionHandler(Exception.class)
     public ModelAndView errorInesperado(Exception ex) {
         log.error("Error no controlado en el front", ex);
@@ -54,6 +66,22 @@ public class GlobalExceptionHandler {
     public ModelAndView recursoNoEncontrado() {
         return paginaDeError(HttpStatus.NOT_FOUND, TITULO_NO_ENCONTRADO,
                 "El recurso solicitado no existe o fue eliminado.");
+    }
+
+    @ExceptionHandler(WebClientResponseException.Unauthorized.class)
+    public String sesionVencida(HttpServletRequest request) {
+        SecurityContextHolder.clearContext();
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return "redirect:/auth/login?expirada=true";
+    }
+
+    @ExceptionHandler(WebClientResponseException.Forbidden.class)
+    public ModelAndView accesoDenegadoPorElBackend(WebClientResponseException.Forbidden ex) {
+        log.warn("El backend rechazó la operación por permisos: {}", ex.getResponseBodyAsString());
+        return accesoDenegado();
     }
 
     // El back rechazó la solicitud: se muestra su mensaje

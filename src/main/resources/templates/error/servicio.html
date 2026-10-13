@@ -6,6 +6,7 @@
     <div class="dt-error-card" th:switch="${status}">
 
       <span th:case="404" class="dt-error-icono dt-error-icono--info"><i class="bi bi-search"></i></span>
+      <span th:case="403" class="dt-error-icono dt-error-icono--alerta"><i class="bi bi-lock"></i></span>
       <span th:case="503" class="dt-error-icono dt-error-icono--alerta"><i class="bi bi-cloud-slash"></i></span>
       <span th:case="*" class="dt-error-icono dt-error-icono--error"><i class="bi bi-exclamation-triangle"></i></span>
 

@@ -15,6 +15,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaHu
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaJuridicaCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.UbicacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.JwtClaimsReader;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,6 +38,7 @@ public class AuthService {
 
     private final AutenticacionApiClient autenticacionApiClient;
     private final PersonasApiClient personasApiClient;
+    private final JwtClaimsReader jwtClaimsReader;
 
     public String iniciarSesion(String username, String password, HttpServletRequest request) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
@@ -309,12 +311,19 @@ public class AuthService {
             authorities.add(new SimpleGrantedAuthority("ROLE_DONANTE"));
         }
 
+        // Los permisos viajan en el access token: cada uno queda como authority para usarlo en @PreAuthorize
+        List<?> claimPermisos = jwtClaimsReader.leerClaims(respuesta.getAccessToken())
+                .get(JwtClaimsReader.CLAIM_PERMISOS, List.class);
+        List<String> permisos = claimPermisos == null ? List.of() : claimPermisos.stream().map(String::valueOf).toList();
+        permisos.forEach(permiso -> authorities.add(new SimpleGrantedAuthority(permiso)));
+
         UsuarioAutenticado principal = UsuarioAutenticado.builder()
                 .usuarioId(respuesta.getUsuarioId())
                 .username(respuesta.getNombreDeUsuario())
                 .accessToken(respuesta.getAccessToken())
                 .refreshToken(respuesta.getRefreshToken())
                 .rol(respuesta.getRol())
+                .permisos(permisos)
                 .build();
 
         UsuarioAuthenticationToken authToken = new UsuarioAuthenticationToken(

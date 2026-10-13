@@ -3,10 +3,12 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.autenticacion;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.AuthResponseDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.LoginRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RegistroUsuarioDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.TokenResponseDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
 import java.util.Map;
 
@@ -39,13 +41,13 @@ public class AutenticacionApiClient {
                 .block();
     }
 
-    public Map<String, Object> refresh(String refreshToken) {
+    // Devuelve un Mono porque lo usa AccessTokenFilter en medio de otra llamada, donde no se puede bloquear
+    public Mono<TokenResponseDTO> refrescar(String refreshToken) {
         return webClient.post()
                 .uri("/api/auth/refresh")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of("refreshToken", refreshToken))
                 .retrieve()
-                .bodyToMono(Map.class)
-                .block();
+                .bodyToMono(TokenResponseDTO.class);
     }
 }

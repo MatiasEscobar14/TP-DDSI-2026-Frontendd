@@ -1,0 +1,6 @@
+<th:block xmlns:th="http://www.thymeleaf.org"
+          th:with="status=403,
+                   tituloError='No tenés acceso a esta sección',
+                   mensajeError='Tu usuario no tiene los permisos necesarios para ver esta página o realizar esta acción.'">
+  <th:block th:replace="~{error/servicio}"></th:block>
+</th:block>
