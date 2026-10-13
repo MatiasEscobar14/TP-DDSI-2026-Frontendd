@@ -9,23 +9,27 @@
           <h4 class="fw-bold mb-1">Bienvenido</h4>
           <p class="text-muted mb-4">Inicia Sesión en tu cuenta</p>
 
-          <form>
+          <div th:if="${error}" class="alert alert-danger py-2 small mb-3" th:text="${error}"></div>
+          <div th:if="${param.logout}" class="alert alert-info py-2 small mb-3">Has cerrado sesión correctamente.</div>
+          <div th:if="${param.registrado}" class="alert alert-success py-2 small mb-3">¡Cuenta creada con éxito! Ya podés iniciar sesión.</div>
+
+          <form method="post" th:action="@{/auth/login}">
             <div class="mb-3">
-              <label class="form-label dt-required">Email</label>
-              <input type="email" class="form-control" placeholder="you@example.com">
+              <label class="form-label dt-required" for="username">Email</label>
+              <input type="email" class="form-control" id="username" name="username" placeholder="you@example.com" th:value="${usernamePrevio}" required autofocus>
             </div>
             <div class="mb-2">
-              <label class="form-label dt-required">Contraseña</label>
-              <input type="password" class="form-control" placeholder="••••••••">
+              <label class="form-label dt-required" for="password">Contraseña</label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-3">
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="recordarme">
+                <input class="form-check-input" type="checkbox" id="recordarme" name="recordarme">
                 <label class="form-check-label small" for="recordarme">Recordarme</label>
               </div>
               <a href="#" class="small">¿Olvidaste la contraseña?</a>
             </div>
-            <button type="button" class="btn btn-primary w-100 mb-3" disabled>Login</button>
+            <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
           </form>
           <p class="text-center small mt-4 mb-0">¿No tenés cuenta? <a th:href="@{/auth/registrar}">Registrate</a></p>
         </div>

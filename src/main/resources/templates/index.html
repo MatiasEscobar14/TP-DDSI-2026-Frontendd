@@ -79,7 +79,7 @@
         <div class="dt-donation-card">
           <div class="dt-donation-body">
             <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria" th:if="${donacion.categoria}" th:text="${donacion.categoria}">Alimentos</span>
+              <span class="dt-badge dt-badge-categoria" th:if="${donacion.subCategoria}" th:text="${donacion.subCategoria.categoriaNombre}">Alimentos</span>
             </div>
             <p class="mb-0 fw-semibold" th:text="${donacion.descripcion}">Paquetes de alimentos para 50 familias</p>
           </div>

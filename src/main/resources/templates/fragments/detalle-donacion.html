@@ -4,10 +4,11 @@
     <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
 
   publico : true  -> vista sin login (/donaciones): no muestra el nombre del donante
-            false -> vistas autenticadas (/donante/donaciones)
+            false -> vistas autenticadas (/donante/donaciones, /admin/donaciones)
 
-  Se abre con cualquier elemento que tenga data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-  y los datos de la donación en data-detalle (JSON). Ver /js/detalle-donacion.js.
+  Se abre con cualquier elemento que tenga data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion",
+  o con una fila de tabla con class="dt-fila-clickable", y los datos de la donación en data-detalle (JSON).
+  Ver /js/detalle-donacion.js.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -22,7 +23,6 @@
             <h5 class="modal-title fw-bold mb-2" id="detalleTitulo"></h5>
             <div class="d-flex flex-wrap gap-2">
               <span class="dt-badge dt-badge-categoria" id="detalleCategoria"></span>
-              <span class="dt-badge dt-badge-categoria" id="detalleSubcategoria"></span>
               <span class="dt-badge" id="detalleEstado"></span>
             </div>
           </div>
@@ -61,7 +61,7 @@
             <div class="dt-galeria" id="detalleFotosRecepcion"></div>
           </div>
           <p class="text-muted small mb-0" id="detalleSinRecepcion">
-            <i class="bi bi-hourglass-split"></i> Todavía no confirmada por la entidad beneficiaria.
+            <i class="bi bi-hourglass-split"></i> <span id="detalleSinRecepcionTexto">Todavía no confirmada por la entidad beneficiaria.</span>
           </p>
 
           <h6 class="fw-semibold mt-4 mb-2">Entidad destino</h6>

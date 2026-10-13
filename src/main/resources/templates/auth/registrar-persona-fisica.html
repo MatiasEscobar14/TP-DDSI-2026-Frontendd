@@ -20,37 +20,48 @@
           <h5 class="fw-bold mb-1">Registro de donantes individuales</h5>
           <p class="text-muted small mb-4">Completá todos los campos obligatorios marcados con *</p>
 
-          <form>
+          <div th:if="${error}" class="alert alert-danger py-2 small mb-3" th:text="${error}"></div>
+
+          <form method="post" th:action="@{/auth/registrar-persona-fisica}" th:object="${form}">
             <h6 class="fw-semibold mb-3">Información Personal</h6>
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label dt-required" for="nombre">Nombre</label>
-                <input type="text" class="form-control" id="nombre" placeholder="Ingresa tu Nombre">
+                <input type="text" class="form-control" id="nombre" th:field="*{nombre}" placeholder="Ingresa tu Nombre" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="apellido">Apellido</label>
-                <input type="text" class="form-control" id="apellido" placeholder="Ingresa tu Apellido">
+                <input type="text" class="form-control" id="apellido" th:field="*{apellido}" placeholder="Ingresa tu Apellido" required>
               </div>
-              <div class="col-md-4">
-                <label class="form-label dt-required" for="edad">Edad</label>
-                <input type="number" class="form-control" id="edad" placeholder="18">
+              <div class="col-md-6">
+                <label class="form-label dt-required" for="fechaNacimiento">Fecha de Nacimiento</label>
+                <input type="date" class="form-control" id="fechaNacimiento" th:field="*{fechaNacimiento}" required>
               </div>
-              <div class="col-md-4">
-                <label class="form-label dt-required" for="dni">DNI</label>
-                <input type="text" class="form-control" id="dni" placeholder="12345678">
-              </div>
-              <div class="col-md-4">
+              <div class="col-md-6">
                 <label class="form-label dt-required" for="genero">Género</label>
-                <select class="form-select" id="genero">
-                  <option selected disabled>Selecciona tu género</option>
-                  <option>Femenino</option>
-                  <option>Masculino</option>
-                  <option>Otro</option>
+                <select class="form-select" id="genero" th:field="*{genero}" required>
+                  <option value="" disabled selected>Selecciona tu género</option>
+                  <option value="FEMENINO">Femenino</option>
+                  <option value="MASCULINO">Masculino</option>
+                  <option value="X">Otro</option>
                 </select>
               </div>
+              <div class="col-md-4">
+                <label class="form-label dt-required" for="tipoDocumento">Tipo de Documento</label>
+                <select class="form-select" id="tipoDocumento" th:field="*{tipoDocumento}" required>
+                  <option value="DNI">DNI</option>
+                  <option value="PASAPORTE">Pasaporte</option>
+                  <option value="CUIT">CUIT</option>
+                  <option value="CEDULA">Cédula</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label dt-required" for="dni">Número de Documento</label>
+                <input type="text" class="form-control" id="dni" th:field="*{dni}" placeholder="12345678" required>
+              </div>
               <div class="col-12">
-                <label class="form-label dt-required" for="direccion">Dirección</label>
-                <input type="text" class="form-control" id="direccion" placeholder="Ingresa tu dirección">
+                <label class="form-label" for="direccion">Dirección</label>
+                <input type="text" class="form-control" id="direccion" th:field="*{direccion}" placeholder="Ingresa tu dirección">
               </div>
             </div>
 
@@ -58,25 +69,25 @@
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label dt-required" for="email">Email</label>
-                <input type="email" class="form-control" id="email" placeholder="email@example.com">
+                <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="email@example.com" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="telefono">Teléfono</label>
-                <input type="tel" class="form-control" id="telefono" placeholder="+1 234 567 8900"
+                <input type="tel" class="form-control" id="telefono" th:field="*{telefono}" placeholder="+1 234 567 8900"
                        pattern="[0-9+()\s-]{6,20}" title="Solo números, espacios y + ( ) -">
               </div>
               <div class="col-md-6">
-                <label class="form-label dt-required" for="whatsapp">WhatsApp</label>
-                <input type="tel" class="form-control" id="whatsapp" placeholder="+1 234 567 8900" required
+                <label class="form-label" for="whatsapp">WhatsApp</label>
+                <input type="tel" class="form-control" id="whatsapp" th:field="*{whatsapp}" placeholder="+1 234 567 8900"
                        pattern="[0-9+()\s-]{6,20}" title="Solo números, espacios y + ( ) -">
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="metodoContacto">Método de Contacto Preferido</label>
-                <select class="form-select" id="metodoContacto">
-                  <option selected disabled>Seleccionar Método de Contacto</option>
-                  <option>Email</option>
-                  <option>SMS</option>
-                  <option>WhatsApp</option>
+                <select class="form-select" id="metodoContacto" th:field="*{metodoContacto}">
+                  <option value="" disabled selected>Seleccionar Método de Contacto</option>
+                  <option value="CORREO">Email</option>
+                  <option value="SMS">SMS</option>
+                  <option value="WHATSAPP">WhatsApp</option>
                 </select>
               </div>
             </div>
@@ -85,22 +96,22 @@
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label dt-required" for="password">Contraseña</label>
-                <input type="password" class="form-control" id="password" placeholder="••••••••">
+                <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="••••••••" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="confirmarPassword">Confirmar Contraseña</label>
-                <input type="password" class="form-control" id="confirmarPassword" placeholder="••••••••">
+                <input type="password" class="form-control" id="confirmarPassword" th:field="*{confirmarPassword}" placeholder="••••••••" required>
               </div>
             </div>
 
             <div class="form-check mb-4">
-              <input class="form-check-input" type="checkbox" id="terminos">
+              <input class="form-check-input" type="checkbox" id="terminos" th:field="*{terminos}" required>
               <label class="form-check-label small" for="terminos">
                 Acepto los <a href="#">Términos de Servicios</a> y las <a href="#">Políticas de Privacidad</a>
               </label>
             </div>
 
-            <button type="button" class="btn btn-primary w-100">Crear Cuenta</button>
+            <button type="submit" class="btn btn-primary w-100">Crear Cuenta</button>
           </form>
         </div>
       </div>

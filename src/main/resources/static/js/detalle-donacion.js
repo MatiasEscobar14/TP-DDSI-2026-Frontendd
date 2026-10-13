@@ -3,7 +3,7 @@
  *
  * Los datos llegan como JSON en el atributo data-detalle del elemento que abre el modal:
  * {
- *   titulo, descripcion, categoria, subcategoria, estado, estadoClase, fechaRegistro,
+ *   titulo, descripcion, categoria, subcategoria, estado, estadoClase, fechaRegistro,   // titulo ya incluye subcategoria y vencimiento
  *   donante,                                    // se omite en vistas públicas
  *   bienes:    [{ descripcion, cantidad, detalle, foto }],   // foto: URL | null
  *   historial: [{ estado, fecha, observacion }],
@@ -91,7 +91,6 @@
   function renderDetalle(d) {
     $('detalleTitulo').textContent = d.titulo;
     $('detalleCategoria').textContent = d.categoria;
-    $('detalleSubcategoria').textContent = d.subcategoria;
 
     var estado = $('detalleEstado');
     estado.textContent = d.estado;
@@ -119,6 +118,10 @@
     var recepcion = d.recepcion;
     mostrar($('detalleRecepcion'), !!recepcion);
     mostrar($('detalleSinRecepcion'), !recepcion);
+    // Una donación entregada sí fue recibida, pueden existir sin confirmacion de entrega
+    $('detalleSinRecepcionTexto').textContent = d.estadoClase === 'entregada'
+      ? 'Sin fotos de recepción cargadas.'
+      : 'Todavía no confirmada por la entidad beneficiaria.';
     if (recepcion) {
       $('detalleFechaRecepcion').textContent = recepcion.fecha;
       renderGaleria($('detalleFotosRecepcion'), recepcion.fotos);
@@ -133,6 +136,32 @@
     var origen = event.relatedTarget;
     if (origen && origen.dataset.detalle) {
       renderDetalle(JSON.parse(origen.dataset.detalle));
+    }
+  });
+
+  // Para abrir el detalle-donacion desde componente que no es un elemento con data-bs-toggle (ej. un marcador del mapa)
+  window.abrirDetalleDonacion = function (detalle) {
+    renderDetalle(detalle);
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+  };
+
+  // Filas de tabla (.dt-fila-clickable)
+  var filaOrigen = null;
+
+  document.addEventListener('click', function (event) {
+    var fila = event.target.closest && event.target.closest('.dt-fila-clickable[data-detalle]');
+    if (fila) {
+      filaOrigen = fila;
+      renderDetalle(JSON.parse(fila.dataset.detalle));
+      bootstrap.Modal.getOrCreateInstance(modal).show(fila);
+    }
+  });
+
+  // Al cerrar, el foco vuelve a la fila
+  modal.addEventListener('hidden.bs.modal', function () {
+    if (filaOrigen) {
+      filaOrigen.focus();
+      filaOrigen = null;
     }
   });
 
@@ -188,7 +217,7 @@
 
   visor.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
-      event.stopPropagation(); // que el Esc cierre solo el visor y no el modal
+      event.stopPropagation(); // Esc cierra solo el visor y no el modal
       cerrarVisor();
     } else if (event.key === 'ArrowLeft') {
       moverVisor(-1);
@@ -199,13 +228,13 @@
 
   modal.addEventListener('hidden.bs.modal', cerrarVisor);
 
-  // Cards clickeables
+  // Cards y filas de tabla clickeables
 
   document.addEventListener('keydown', function (event) {
-    var card = event.target;
-    if (card.matches && card.matches('.dt-donation-card--clickable') && (event.key === 'Enter' || event.key === ' ')) {
+    var origen = event.target;
+    if (origen.matches && origen.matches('.dt-donation-card--clickable, .dt-fila-clickable') && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
-      card.click();
+      origen.click();
     }
   });
 })();

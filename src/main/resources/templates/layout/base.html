@@ -29,14 +29,15 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="dtNav">
-      <ul class="navbar-nav ms-auto align-items-md-center gap-2">
+      <ul class="navbar-nav ms-auto align-items-md-center gap-2" th:with="estaLogueado=${#authorization.expression('isAuthenticated()') or (autenticado != null and autenticado == true)}">
         <li class="nav-item">
           <a class="nav-link" th:classappend="${navActiva == 'donaciones'} ? ' active'" th:href="@{/donaciones}">Donaciones</a>
         </li>
-        <li class="nav-item" th:if="${autenticado}">
-          <a class="btn btn-outline-secondary btn-sm" th:href="@{/auth/login}">Cerrar Sesión</a>
+        <li class="nav-item" th:if="${estaLogueado}">
+          <span class="navbar-text small text-muted me-2" th:if="${session.usuarioAutenticado != null}" th:text="${session.usuarioAutenticado.username}"></span>
+          <a class="btn btn-outline-secondary btn-sm" th:href="@{/auth/logout}">Cerrar Sesión</a>
         </li>
-        <th:block th:unless="${autenticado}">
+        <th:block th:unless="${estaLogueado}">
           <li class="nav-item" th:unless="${ocultarNav == 'login'}">
             <a class="btn btn-outline-primary btn-sm" th:href="@{/auth/login}">Iniciar Sesión</a>
           </li>

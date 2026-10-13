@@ -3,10 +3,7 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard Administrador</h1>
-      <p class="text-muted mb-0">Gestiona donaciones, donantes y logística.</p>
-    </div>
+    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, activo='donaciones')}"></div>
 
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
@@ -35,120 +32,80 @@
       </div>
     </div>
 
-    <!-- Actividad Mensual -->
     <div class="card shadow-sm mb-4">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
-        <div class="d-flex align-items-end gap-4 border-bottom pb-2" style="height: 160px;">
-          <div class="d-flex flex-column align-items-center">
-            <div class="d-flex align-items-end gap-1" style="height:140px;">
-              <div style="width:14px;height:88px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-              <div style="width:14px;height:79px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-            </div>
-            <span class="small text-muted mt-1">Enero</span>
-          </div>
-          <div class="d-flex flex-column align-items-center">
-            <div class="d-flex align-items-end gap-1" style="height:140px;">
-              <div style="width:14px;height:102px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-              <div style="width:14px;height:91px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-            </div>
-            <span class="small text-muted mt-1">Febrero</span>
-          </div>
-          <div class="d-flex flex-column align-items-center">
-            <div class="d-flex align-items-end gap-1" style="height:140px;">
-              <div style="width:14px;height:119px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-              <div style="width:14px;height:108px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-            </div>
-            <span class="small text-muted mt-1">Marzo</span>
-          </div>
-          <div class="d-flex flex-column align-items-center">
-            <div class="d-flex align-items-end gap-1" style="height:140px;">
-              <div style="width:14px;height:94px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-              <div style="width:14px;height:84px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-            </div>
-            <span class="small text-muted mt-1">Abril</span>
-          </div>
-        </div>
-        <div class="d-flex gap-3 small text-muted mt-2">
-          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-blue)"></span> Donaciones Total</span>
-          <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-green)"></span> Entregadas</span>
-        </div>
-      </div>
-    </div>
+        <h2 class="h5 fw-bold mb-1">Registrar Donación</h2>
+        <p class="text-muted small mb-4">Cargá en una sola vez todos los bienes que trajo la persona donante.</p>
 
-    <div th:replace="~{layout/tabbar :: admin(activo='donaciones')}"></div>
-
-    <!-- Registrar Donación -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h5 class="fw-bold mb-1">Registrar Donación</h5>
-        <p class="text-muted small mb-4">Agregá items para crear una donación. Cada item va a ser segmentado automáticamente por subcategoría.</p>
-
-        <h6 class="fw-semibold mb-3">Información General</h6>
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <label class="form-label dt-required">Donante</label>
-            <select class="form-select">
-              <option selected disabled>Selecciona el Donante</option>
-              <option>Global Food Bank</option>
-              <option>HealthCare Foundation</option>
-            </select>
+        <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorRegistro}" data-enfocar>
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <div>
+            <strong>No pudimos registrar la donación.</strong> <span th:text="${errorRegistro}">Mensaje del back.</span>
+            <div class="small">Revisá los datos y volvé a elegir las fotos.</div>
           </div>
-          <div class="col-md-6">
-            <label class="form-label">Descripción General</label>
-            <input type="text" class="form-control" placeholder="Ingresa una Descripción de la Donación">
-          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
 
-        <h6 class="fw-semibold mb-3">Agregar Item</h6>
-        <div class="row g-3 align-items-end mb-3">
-          <div class="col-md-3">
-            <label class="form-label dt-required">Categoría</label>
-            <select class="form-select" id="bienCategoria">
-              <option selected disabled>Selecciona Categoría</option>
-              <option>Vestimenta</option>
-              <option>Alimento</option>
-              <option>Salud</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label dt-required">Subcategoría</label>
-            <select class="form-select" id="bienSubcategoria">
-              <option selected disabled>Selecciona Subcategoría</option>
-              <option>Hombre</option>
-              <option>Mujer</option>
-              <option>Niños</option>
-            </select>
-          </div>
-          <div class="col-md-2">
-            <label class="form-label dt-required">Cantidad</label>
-            <div class="input-group">
-              <input type="number" class="form-control" id="bienCantidad" placeholder="0">
-              <span class="input-group-text">unidades</span>
+        <form method="post" enctype="multipart/form-data" th:action="@{/admin/donaciones}" th:object="${donacionForm}"
+              id="formRegistroDonacion" data-dt-enviando
+              th:data-subcategorias="${@jacksonJsonMapper.writeValueAsString(subcategorias)}">
+
+          <h3 class="h6 fw-semibold mb-3">Información General</h3>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label dt-required" for="donante">Donante</label>
+              <select class="form-select" id="donante" th:field="*{donante}" required aria-describedby="donanteAyuda">
+                <option value="">Seleccioná la persona donante</option>
+                <optgroup label="Personas humanas" th:unless="${#lists.isEmpty(donantesHumanos)}">
+                  <option th:each="opcion : ${donantesHumanos}" th:value="${opcion.valor}" th:text="${opcion.nombre}">Ana Pérez</option>
+                </optgroup>
+                <optgroup label="Personas jurídicas" th:unless="${#lists.isEmpty(donantesJuridicos)}">
+                  <option th:each="opcion : ${donantesJuridicos}" th:value="${opcion.valor}" th:text="${opcion.nombre}">Arcos Plateados S.A.</option>
+                </optgroup>
+              </select>
+              <div class="form-text" id="donanteAyuda">
+                ¿No está registrada? Registrala primero en <a th:href="@{/admin/donantes}">Donantes</a>.
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label dt-required" for="descripcion">Descripción General</label>
+              <input type="text" class="form-control" id="descripcion" th:field="*{descripcion}" required maxlength="255"
+                     placeholder="Ej.: Mudanza de la oficina de Arcos Plateados">
             </div>
           </div>
-          <div class="col-md-3">
-            <label class="form-label">Foto (Opcional)</label>
-            <input type="file" class="form-control" id="bienFoto">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h6 fw-semibold mb-0">Bienes (<span data-cantidad-bienes>1</span>)</h3>
           </div>
-          <div class="col-md-1">
-            <button type="button" class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i></button>
+
+          <div class="d-flex flex-column gap-3 mb-3" data-lista-bienes>
+            <th:block th:if="*{#lists.isEmpty(bienes)}">
+              <div th:replace="~{fragments/bien-donacion :: bien(bien=null, indice=0)}"></div>
+            </th:block>
+            <th:block th:each="bien, iter : *{bienes}">
+              <div th:replace="~{fragments/bien-donacion :: bien(bien=${bien}, indice=${iter.index})}"></div>
+            </th:block>
           </div>
-        </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-semibold mb-0">Items Agregados 0</h6>
-          <button type="button" class="btn btn-link btn-sm text-decoration-none">Limpiar</button>
-        </div>
-        <p class="text-muted small mb-2">Hacé click en un chip para volver a cargar sus datos en el formulario, o en la &times; para eliminarlo.</p>
-        <div class="d-flex flex-wrap gap-2 mb-3"></div>
+          <template id="plantillaBien">
+            <div th:replace="~{fragments/bien-donacion :: bien(bien=null, indice=0)}"></div>
+          </template>
 
-        <div class="alert alert-light border small mb-3">
-          <i class="bi bi-info-circle"></i>
-          <strong>Segmentación Automática:</strong> Se van a generar donaciones a partir de los bienes cargados, agrupados por subcategoría.
-        </div>
+          <button type="button" class="btn btn-outline-primary dt-btn-tactil mb-4" data-agregar-bien>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar otro bien
+          </button>
 
-        <button type="button" class="btn btn-primary">Crear Donación (0 items)</button>
+          <div class="alert alert-light border small mb-3">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <strong>Segmentación automática:</strong> se van a generar donaciones separadas por subcategoría
+            y, en los bienes perecederos, por fecha de vencimiento.
+          </div>
+
+          <button type="submit" class="btn btn-primary dt-btn-tactil">
+            <span class="spinner-border spinner-border-sm d-none" aria-hidden="true" data-spinner></span>
+            Registrar donación (<span data-cantidad-bienes>1</span> <span data-texto-bienes>bien</span>)
+          </button>
+        </form>
       </div>
     </div>
 
@@ -157,56 +114,74 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
           <div>
-            <h5 class="fw-bold mb-1">Gestión de donaciones</h5>
-            <p class="text-muted small mb-0">Vista operativa para monitorear y gestionar todas las donaciones.</p>
+            <h2 class="h5 fw-bold mb-1">Gestión de donaciones</h2>
+            <p class="text-muted small mb-0">Vista operativa para monitorear y gestionar todas las donaciones. Hacé clic en una fila para ver su detalle.</p>
           </div>
-          <span class="badge text-bg-light border" th:text="${donaciones != null ? donaciones.size() + ' donaciones' : '0 donaciones'}">6 donaciones</span>
+          <span class="badge text-bg-light border"
+                th:text="${#lists.size(donaciones)} == 1 ? '1 donación' : |${#lists.size(donaciones)} donaciones|">6 donaciones</span>
         </div>
-        <div class="row g-2 mb-3">
-          <div class="col-md-3">
-            <select class="form-select form-select-sm">
-              <option selected>Todos los Estados</option>
+
+        <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorGestion}" data-enfocar>
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <div><strong>No pudimos actualizar la donación.</strong> <span th:text="${errorGestion}">Mensaje del back.</span></div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+
+        <form class="row g-2 mb-3" method="get" th:action="@{/admin/donaciones}" th:object="${filtro}">
+          <div class="col-12 col-md-3">
+            <select class="form-select" th:field="*{estado}" aria-label="Estado">
+              <option value="">Todos los estados</option>
+              <option th:each="estado : ${estados}" th:value="${estado}" th:text="${estado.etiqueta}">En Depósito</option>
             </select>
           </div>
-          <div class="col-md-4">
-            <input type="search" class="form-control form-control-sm" placeholder="Buscar por título o Donante">
+          <div class="col-12 col-md-4">
+            <input type="search" class="form-control" th:field="*{texto}" placeholder="Buscá por título" aria-label="Buscá por título">
           </div>
-        </div>
+          <div class="col-12 col-md-auto">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+          </div>
+          <div class="col-12 col-md-auto d-flex align-items-center"
+               th:if="${filtro.estado != null or !#strings.isEmpty(filtro.texto)}">
+            <a th:href="@{/admin/donaciones}" class="small">Limpiar filtros</a>
+          </div>
+        </form>
+
         <div class="table-responsive">
-          <table class="table table-hover align-middle">
+          <table class="table table-hover align-middle mb-0">
             <thead>
-            <tr class="text-muted small">
-              <th>ID</th>
-              <th>Título</th>
-              <th>Donante</th>
-              <th>Subcategoría</th>
-              <th>Cantidad</th>
-              <th>Estado</th>
-              <th>Creado</th>
-              <th>Acciones</th>
-            </tr>
+              <tr class="text-muted small">
+                <th scope="col">ID</th>
+                <th scope="col">Título</th>
+                <th scope="col">Donante</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Creado</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
             </thead>
             <tbody>
-            <!-- Iteración dinámica de donaciones -->
-            <tr th:each="donacion : ${donaciones}">
-              <td th:text="'#' + ${donacion.id}">#1</td>
-              <td th:text="${donacion.descripcion}">Título</td>
-              <td th:text="${donacion.nombreDonante}">Donante</td>
-              <td th:text="${donacion.subCategoria != null ? donacion.subCategoria.nombre : 'N/A'}">Subcategoría</td>
-              <td>
-                <span th:text="${donacion.bienes != null ? donacion.bienes.size() + ' items' : '0'}">0 unidades</span>
-              </td>
-              <td>
-                <span class="dt-badge" th:text="${donacion.estado}">Estado</span>
-              </td>
-              <td th:text="${donacion.fechaCreacion != null ? #temporals.format(donacion.fechaCreacion, 'dd/MM/yyyy') : '-'}">27/3/2026</td>
-              <td>
-                <button type="button" class="btn btn-sm btn-outline-primary"
-                        data-bs-toggle="modal" th:data-bs-target="'#modalDonacion' + ${donacion.id}">
-                  <i class="bi bi-eye"></i> Ver detalle
-                </button>
-              </td>
-            </tr>
+              <tr th:each="donacion : ${donaciones}" class="dt-fila-clickable" tabindex="0"
+                  th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
+                <td th:text="|#${donacion.id}|">#1</td>
+                <td th:text="${donacion.titulo}">Paquetes de Alimento · Fideos</td>
+                <td th:text="${donacion.donante} ?: '—'">Global Food Bank</td>
+                <td th:text="${donacion.categoria}">Alimento</td>
+                <td th:text="${#lists.size(donacion.bienes) == 1} ? ${donacion.bienes[0].cantidad} : |${#lists.size(donacion.bienes)} bienes|">50 unidades</td>
+                <td><span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">Entregada</span></td>
+                <td th:text="${donacion.fechaRegistro}">27/3/2026</td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-outline-danger btn-sm dt-btn-tactil text-nowrap" data-marcar-vencida
+                          th:if="${donacion.estadoClase == 'en-deposito'}"
+                          th:data-url="@{/admin/donaciones/{id}/vencida(id=${donacion.id})}"
+                          th:data-titulo="${donacion.titulo}">
+                    <i class="bi bi-calendar-x" aria-hidden="true"></i> Marcar como vencida
+                  </button>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(donaciones)}">
+                <td colspan="8" class="text-muted text-center py-4">No encontramos donaciones con esos filtros.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -214,65 +189,34 @@
     </div>
   </main>
 
-  <!-- Modales Dinámicos asociados a cada donación -->
-  <div th:each="donacion : ${donaciones}" class="modal fade" th:id="'modalDonacion' + ${donacion.id}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content">
+  <!-- Confirmación para marcar una donación como vencida -->
+  <div class="modal fade" id="modalVencida" tabindex="-1" aria-hidden="true" aria-labelledby="modalVencidaTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="post" data-dt-enviando>
         <div class="modal-header">
-          <h5 class="modal-title fw-bold" th:text="'Detalle de Donación #' + ${donacion.id}">Detalle de Donación</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h2 class="modal-title h5 fw-bold" id="modalVencidaTitulo">Marcar donación como vencida</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-          <div class="mb-3">
-            <p class="text-muted mb-1"><strong>Descripción:</strong> <span th:text="${donacion.descripcion}">Descripción</span></p>
-            <p class="text-muted mb-1"><strong>Donante:</strong> <span th:text="${donacion.nombreDonante}">Donante</span></p>
-            <p class="text-muted mb-1"><strong>Estado actual:</strong> <span class="badge bg-secondary" th:text="${donacion.estado}">Estado</span></p>
-          </div>
-
-          <hr>
-
-          <!-- Galería de fotos de los bienes -->
-          <h6 class="fw-semibold mb-3"><i class="bi bi-images"></i> Galería de Bienes de la Donación</h6>
-          <div class="row g-2 mb-4" th:if="${donacion.bienes != null and !donacion.bienes.empty}">
-            <div class="col-md-4" th:each="bien : ${donacion.bienes}">
-              <div class="card p-2 border">
-                <div th:if="${bien.foto != null}">
-                  <img th:src="${bien.foto}" alt="Foto del bien" class="img-fluid rounded mb-2" style="height: 120px; object-fit: cover; width: 100%;">
-                </div>
-                <div class="small fw-semibold" th:text="${bien.descripcion}">Descripción del bien</div>
-                <div class="text-muted small" th:text="'Cantidad: ' + ${bien.cantidad}">Cantidad: 0</div>
-              </div>
-            </div>
-          </div>
-          <div class="alert alert-secondary small" th:if="${donacion.bienes == null or donacion.bienes.empty}">
-            No hay bienes registrados con fotos en esta donación.
-          </div>
-
-          <hr>
-
-          <!-- Espacio para la foto de Confirmación de Recepción de la Entidad -->
-          <div class="mt-3">
-            <h6 class="fw-semibold mb-2 text-primary">
-              <i class="bi bi-check-circle-fill"></i> Foto de Confirmación de Recepción (Entidad Beneficiaria)
-            </h6>
-            <div class="border rounded p-3 bg-light text-center">
-              <div th:if="${donacion.fotoRecepcion != null}">
-                <img th:src="${donacion.fotoRecepcion}" alt="Confirmación de Recepción" class="img-fluid rounded shadow-sm" style="max-height: 200px;" />
-              </div>
-              <div th:if="${donacion.fotoRecepcion == null}" class="text-muted small py-3">
-                <i class="bi bi-hourglass-split fs-4 d-block mb-1"></i>
-                Pendiente de confirmación o recepción por parte de la entidad beneficiaria.
-              </div>
-            </div>
-          </div>
-
+          <p class="mb-3">Vas a marcar como vencida <strong data-vencida-titulo></strong>. Esta acción no se puede deshacer.</p>
+          <label class="form-label" for="observacionVencida">Observación <span class="text-muted">(opcional)</span></label>
+          <textarea class="form-control" id="observacionVencida" name="observacion" rows="3" maxlength="255"
+                    placeholder="Ej.: Los alimentos vencieron antes de poder asignarse"></textarea>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-outline-secondary dt-btn-tactil" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger dt-btn-tactil">
+            <span class="spinner-border spinner-border-sm d-none" aria-hidden="true" data-spinner></span>
+            Marcar como vencida
+          </button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
+  <div th:replace="~{fragments/detalle-donacion :: modal(publico=false)}"></div>
+  <div th:replace="~{fragments/toast :: exito(mensaje=${exito})}"></div>
+
+  <script th:src="@{/js/admin-donaciones.js}"></script>
 </th:block>
 </html>

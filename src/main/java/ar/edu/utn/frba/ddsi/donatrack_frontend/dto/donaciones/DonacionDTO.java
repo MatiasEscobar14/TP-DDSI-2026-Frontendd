@@ -12,5 +12,6 @@ public record DonacionDTO(
         EstadoDonacion estado,
         LocalDateTime fechaCreacion,
         LocalDateTime fechaUltimaModificacion,
-        String fotoRecepcion
+        List<HistorialEstadoDonacionDTO> historialEstados,
+        EntidadAsignadaDTO entidadAsignada
 ) {}

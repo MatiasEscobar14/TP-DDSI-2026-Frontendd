@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas;
 
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadisticasDTO;
 
 import java.util.List;
@@ -11,5 +12,5 @@ import java.util.List;
 public record ResumenLandingDTO(
         boolean disponible,
         EstadisticasDTO estadisticas,
-        List<DonacionDestacadaDTO> destacadas
+        List<DonacionDTO> destacadas
 ) {}

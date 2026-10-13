@@ -4,7 +4,7 @@
 
   <main class="container py-4">
     <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
+      <h1 class="h3 fw-bold mb-1">Dashboard <span th:text="${session.usuarioAutenticado != null ? session.usuarioAutenticado.username : 'Community Kitchen Network'}">Community Kitchen Network</span></h1>
       <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
     </div>
 

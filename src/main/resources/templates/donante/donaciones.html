@@ -4,7 +4,7 @@
 
   <main class="container py-4">
     <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard Pepito Gómez <span class="fw-normal text-muted">&middot; Transformador</span></h1>
+      <h1 class="h3 fw-bold mb-1">Dashboard <span th:text="${session.usuarioAutenticado != null ? session.usuarioAutenticado.username : 'Pepito Gómez'}">Pepito Gómez</span> <span class="fw-normal text-muted">&middot; Transformador</span></h1>
       <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
     </div>
 

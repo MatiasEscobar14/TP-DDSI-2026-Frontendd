@@ -20,32 +20,55 @@
           <h5 class="fw-bold mb-1">Registro de donantes de organizaciones</h5>
           <p class="text-muted small mb-4">Completá todos los campos obligatorios marcados con *</p>
 
-          <form>
+          <div th:if="${error}" class="alert alert-danger py-2 small mb-3" th:text="${error}"></div>
+
+          <form method="post" th:action="@{/auth/registrar-persona-juridica}" th:object="${form}">
             <h6 class="fw-semibold mb-3">Información de la Organización</h6>
             <div class="row g-3 mb-4">
               <div class="col-12">
                 <label class="form-label dt-required" for="razonSocial">Razón Social</label>
-                <input type="text" class="form-control" id="razonSocial" placeholder="Ingresa Nombre de la Organización">
+                <input type="text" class="form-control" id="razonSocial" th:field="*{razonSocial}" placeholder="Ingresa Nombre de la Organización" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="tipoOrganizacion">Tipo de Organización</label>
-                <select class="form-select" id="tipoOrganizacion">
-                  <option selected disabled>Selecciona tipo de organización</option>
-                  <option>Fundación</option>
-                  <option>Asociación Civil</option>
-                  <option>Empresa</option>
+                <select class="form-select" id="tipoOrganizacion" th:field="*{tipoOrganizacion}" required>
+                  <option value="" disabled selected>Selecciona tipo de organización</option>
+                  <option value="ONG">Fundación / Asociación Civil (ONG)</option>
+                  <option value="EMPRESA">Empresa</option>
+                  <option value="INSTITUCION">Institución</option>
+                  <option value="GUBERNAMENTAL">Gubernamental</option>
                 </select>
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="rubro">Rubro</label>
-                <select class="form-select" id="rubro">
-                  <option selected disabled>Selecciona Rubro</option>
-                  <option>Agricultura</option>
-                  <option>Transporte</option>
-                  <option>Tecnología</option>
-                  <option>Servicios</option>
-                  <option>Turismo</option>
+                <select class="form-select" id="rubro" th:field="*{rubro}" required>
+                  <option value="" disabled selected>Selecciona Rubro</option>
+                  <option value="AGRICULTURA">Agricultura</option>
+                  <option value="GANADERIA">Ganadería</option>
+                  <option value="CAZA">Caza</option>
+                  <option value="PESCA">Pesca</option>
+                  <option value="MANUFACTURERIA">Manufactura</option>
+                  <option value="SERVICIOS">Servicios</option>
+                  <option value="CONSTRUCCION">Construcción</option>
+                  <option value="TECNOLOGIA">Tecnología</option>
+                  <option value="TRANSPORTE">Transporte</option>
+                  <option value="TURISMO">Turismo</option>
+                  <option value="INFORMACION_Y_COMUNICACIONES">Información y Comunicaciones</option>
+                  <option value="INMOBILIARIO">Inmobiliario</option>
                 </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label dt-required" for="tipoDocumento">Tipo de Documento</label>
+                <select class="form-select" id="tipoDocumento" th:field="*{tipoDocumento}" required>
+                  <option value="CUIT">CUIT</option>
+                  <option value="DNI">DNI</option>
+                  <option value="PASAPORTE">Pasaporte</option>
+                  <option value="CEDULA">Cédula</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label dt-required" for="nroDocumento">Número de Documento (CUIT)</label>
+                <input type="text" class="form-control" id="nroDocumento" th:field="*{nroDocumento}" placeholder="30-12345678-9" required>
               </div>
             </div>
 
@@ -53,68 +76,71 @@
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label dt-required" for="email">Email</label>
-                <input type="email" class="form-control" id="email" placeholder="email@example.com">
+                <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="email@example.com" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="telefono">Teléfono</label>
-                <input type="tel" class="form-control" id="telefono" placeholder="+1 234 567 8900"
+                <input type="tel" class="form-control" id="telefono" th:field="*{telefono}" placeholder="+1 234 567 8900"
                        pattern="[0-9+()\s-]{6,20}" title="Solo números, espacios y + ( ) -">
               </div>
               <div class="col-md-6">
-                <label class="form-label dt-required" for="whatsapp">WhatsApp</label>
-                <input type="tel" class="form-control" id="whatsapp" placeholder="+1 234 567 8900" required
+                <label class="form-label" for="whatsapp">WhatsApp</label>
+                <input type="tel" class="form-control" id="whatsapp" th:field="*{whatsapp}" placeholder="+1 234 567 8900"
                        pattern="[0-9+()\s-]{6,20}" title="Solo números, espacios y + ( ) -">
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="metodoContacto">Método de Contacto Preferido</label>
-                <select class="form-select" id="metodoContacto">
-                  <option selected disabled>Selecciona Método de Contacto</option>
-                  <option>Email</option>
-                  <option>SMS</option>
-                  <option>WhatsApp</option>
+                <select class="form-select" id="metodoContacto" th:field="*{metodoContacto}">
+                  <option value="" disabled selected>Selecciona Método de Contacto</option>
+                  <option value="CORREO">Email</option>
+                  <option value="SMS">SMS</option>
+                  <option value="WHATSAPP">WhatsApp</option>
                 </select>
               </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h6 class="fw-semibold mb-0">Representantes</h6>
-              <button type="button" class="btn btn-outline-primary btn-sm" id="agregarRepresentanteBtn"><i class="bi bi-plus-lg"></i> Agregar Representante</button>
-            </div>
-            <div class="border rounded-3 p-3 mb-3">
+            <h6 class="fw-semibold mb-3">Datos del Representante</h6>
+            <div class="border rounded-3 p-3 mb-4">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label class="form-label" for="representanteNombre">Nombre Completo</label>
-                  <input type="text" class="form-control" id="representanteNombre">
+                  <label class="form-label dt-required" for="representanteNombre">Nombre</label>
+                  <input type="text" class="form-control" id="representanteNombre" th:field="*{representanteNombre}" placeholder="Nombre del representante" required>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label" for="representanteEmail">Email</label>
-                  <input type="email" class="form-control" id="representanteEmail">
+                  <label class="form-label dt-required" for="representanteApellido">Apellido</label>
+                  <input type="text" class="form-control" id="representanteApellido" th:field="*{representanteApellido}" placeholder="Apellido del representante" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label dt-required" for="representanteCargo">Cargo</label>
+                  <input type="text" class="form-control" id="representanteCargo" th:field="*{representanteCargo}" placeholder="ej. Presidente, Apoderado" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label dt-required" for="representanteTelefono">Teléfono</label>
+                  <input type="tel" class="form-control" id="representanteTelefono" th:field="*{representanteTelefono}" placeholder="+1 234 567 8900" required>
                 </div>
               </div>
             </div>
-            <p class="text-muted small mb-2">Hacé click en un chip para volver a cargar sus datos en el formulario, o en la &times; para eliminarlo.</p>
-            <div id="representantesChips" class="d-flex flex-wrap gap-2 mb-4"></div>
 
             <h6 class="fw-semibold mb-3">Contraseña</h6>
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label dt-required" for="password">Contraseña</label>
-                <input type="password" class="form-control" id="password" placeholder="••••••••">
+                <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="••••••••" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label dt-required" for="confirmarPassword">Confirmar Contraseña</label>
-                <input type="password" class="form-control" id="confirmarPassword" placeholder="••••••••">
+                <input type="password" class="form-control" id="confirmarPassword" th:field="*{confirmarPassword}" placeholder="••••••••" required>
               </div>
             </div>
 
             <div class="form-check mb-4">
-              <input class="form-check-input" type="checkbox" id="terminos">
+              <input class="form-check-input" type="checkbox" id="terminos" th:field="*{terminos}" required>
               <label class="form-check-label small" for="terminos">
                 Acepto los <a href="#">Términos de Servicios</a> y las <a href="#">Políticas de Privacidad</a>
               </label>
             </div>
 
-            <button type="button" class="btn btn-primary w-100">Crear Cuenta</button>
+            <button type="submit" class="btn btn-primary w-100">Crear Cuenta</button>
           </form>
         </div>
       </div>
