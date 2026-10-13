@@ -26,6 +26,13 @@ public class GlobalExceptionHandler {
                 "La página que buscás no existe.");
     }
 
+    // El back respondió sin contenido para un recurso pedido por id
+    @ExceptionHandler(NotFoundException.class)
+    public ModelAndView recursoInexistente() {
+        return paginaDeError(HttpStatus.NOT_FOUND, TITULO_NO_ENCONTRADO,
+                "El recurso solicitado no existe o fue eliminado.");
+    }
+
     // Parámetros de la URL que no se pueden convertir
     @ExceptionHandler(BindException.class)
     public ModelAndView parametrosInvalidos() {

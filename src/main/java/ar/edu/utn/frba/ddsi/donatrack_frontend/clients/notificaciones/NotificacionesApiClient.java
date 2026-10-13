@@ -16,10 +16,11 @@ public class NotificacionesApiClient {
         this.webClient = webClient;
     }
 
-    public List<NotificacionDTO> obtener() {
+    public List<NotificacionDTO> obtener(String contacto) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/notificaciones")
+                        .queryParam("contacto", contacto)
                         .build())
                 .retrieve()
                 .bodyToFlux(NotificacionDTO.class)

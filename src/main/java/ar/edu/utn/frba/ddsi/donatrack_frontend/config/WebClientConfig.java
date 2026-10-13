@@ -25,7 +25,7 @@ public class WebClientConfig {
     public WebClient notificacionesWebClient(WebClient.Builder builder,
                                              @Value("${service.notificaciones.url}") String baseUrl) {
         return builder.clone()
-                .baseUrl(baseUrl + "/notificaciones-service")
+                .baseUrl(baseUrl)
                 .build();
     }
 }

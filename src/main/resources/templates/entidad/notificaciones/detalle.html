@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Entidad - Detalle de Notificación', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido">
+
+  <main class="container py-4">
+    <div class="mb-4">
+      <a th:href="@{/entidad/notificaciones}" class="btn btn-outline-primary btn-sm mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a notificaciones
+      </a>
+      <h1 class="h3 fw-bold mb-1" th:text="${titulo}">Detalle de la Notificación</h1>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-semibold mb-3" th:switch="${notificacion.tipoNotificacion?.name()}">
+          <i th:case="'EN_TRASLADO'" class="bi bi-truck text-primary"></i>
+          <i th:case="'ENTREGADA'" class="bi bi-check2-circle text-success"></i>
+          <i th:case="'MISION_COMPLETADA'" class="bi bi-trophy text-warning"></i>
+          <i th:case="*" class="bi bi-bell text-primary"></i>
+          <span th:text="${notificacion.titulo} ?: 'Notificación'">Título</span>
+        </h5>
+        <p class="mb-3" th:text="${notificacion.mensaje}">Mensaje</p>
+        <p class="small text-muted mb-1" th:if="${notificacion.fecha != null}" th:text="|Fecha: ${notificacion.fecha}|">Fecha: 2026-04-01</p>
+        <p class="small text-muted mb-0" th:if="${notificacion.destinatario != null}" th:text="|Destinatario: ${notificacion.destinatario}|">Destinatario</p>
+      </div>
+    </div>
+  </main>
+
+</th:block>
+</html>

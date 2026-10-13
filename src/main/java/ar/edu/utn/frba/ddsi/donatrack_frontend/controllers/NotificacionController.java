@@ -22,14 +22,14 @@ public class NotificacionController {
         return "entidad/notificaciones";
     }
 
-    @GetMapping("/notificaciones/{id}")
+    @GetMapping("/entidad/notificaciones/{id}")
     public String verDetalleNotificacion(@PathVariable Long id, Model model) {
         NotificacionDTO notificacion = notificacionService.obtenerNotificacionPorId(id);
 
         model.addAttribute("notificacion", notificacion);
         model.addAttribute("titulo", "Detalle de la Notificación");
 
-        return "notificaciones/detalle";
+        return "entidad/notificaciones/detalle";
     }
 
 }
