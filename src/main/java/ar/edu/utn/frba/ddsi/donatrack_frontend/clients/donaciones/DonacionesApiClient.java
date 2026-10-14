@@ -29,16 +29,29 @@ public class DonacionesApiClient {
      * Donaciones ordenadas de la mas reciente a la mas antigua. Los filtros nulos no se envian.
      */
     public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
+        return buscar("/donaciones", filtro);
+    }
+
+    // Solo la propia persona o un ADMIN: el back controla que sea dueña
+    public List<DonacionDTO> obtenerDePersonaHumana(Long idPersona, DonacionFiltroDTO filtro) {
+        return buscar("/personas-humanas/{id}/donaciones", filtro, idPersona);
+    }
+
+    public List<DonacionDTO> obtenerDePersonaJuridica(Long idPersona, DonacionFiltroDTO filtro) {
+        return buscar("/personas-juridicas/{id}/donaciones", filtro, idPersona);
+    }
+
+    private List<DonacionDTO> buscar(String ruta, DonacionFiltroDTO filtro, Object... variables) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/donaciones")
+                        .path(ruta)
                         .queryParamIfPresent("estado", Optional.ofNullable(filtro.estado()))
                         .queryParamIfPresent("desde", Optional.ofNullable(filtro.desde()))
                         .queryParamIfPresent("limite", Optional.ofNullable(filtro.limite()))
                         .queryParamIfPresent("categoriaId", Optional.ofNullable(filtro.categoriaId()))
                         .queryParamIfPresent("subcategoriaId", Optional.ofNullable(filtro.subcategoriaId()))
                         .queryParamIfPresent("texto", Optional.ofNullable(filtro.texto()).filter(texto -> !texto.isBlank()))
-                        .build())
+                        .build(variables))
                 .retrieve()
                 .bodyToFlux(DonacionDTO.class)
                 .collectList()

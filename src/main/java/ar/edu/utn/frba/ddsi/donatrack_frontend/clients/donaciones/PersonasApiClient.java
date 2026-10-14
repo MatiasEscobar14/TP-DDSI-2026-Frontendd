@@ -39,6 +39,22 @@ public class PersonasApiClient {
                 .block();
     }
 
+    public PersonaHumanaDTO obtenerPersonaHumana(Long id) {
+        return webClient.get()
+                .uri("/personas-humanas/{id}", id)
+                .retrieve()
+                .bodyToMono(PersonaHumanaDTO.class)
+                .block();
+    }
+
+    public PersonaJuridicaDTO obtenerPersonaJuridica(Long id) {
+        return webClient.get()
+                .uri("/personas-juridicas/{id}", id)
+                .retrieve()
+                .bodyToMono(PersonaJuridicaDTO.class)
+                .block();
+    }
+
     public List<PersonaHumanaDTO> obtenerPersonasHumanasDelUsuario(Long usuarioId, String accessToken) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/personas-humanas").queryParam("usuarioId", usuarioId).build())

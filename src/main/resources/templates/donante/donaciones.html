@@ -3,166 +3,88 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard <span th:text="${session.usuarioAutenticado != null ? session.usuarioAutenticado.username : 'Pepito Gómez'}">Pepito Gómez</span> <span class="fw-normal text-muted">&middot; Transformador</span></h1>
-      <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
-    </div>
+    <div th:replace="~{fragments/donante-encabezado :: encabezado(encabezado=${encabezado}, activo='donaciones')}"></div>
 
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">24</div></div>
-          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+    <th:block th:unless="${perfilFaltante}">
+      <form class="row g-2 mb-4" method="get" th:action="@{/donante/donaciones}" th:object="${filtro}">
+        <div class="col-12 col-md">
+          <select class="form-select" th:field="*{estado}" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            <option th:each="estado : ${estados}" th:value="${estado}" th:text="${estado.etiqueta}">En Depósito</option>
+          </select>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Entregadas</div><div class="dt-metric-value">18</div></div>
-          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        <div class="col-12 col-md">
+          <!-- Único filtro que al modificarlo recarga la pagina -->
+          <select class="form-select" th:field="*{categoriaId}" aria-label="Categoría"
+            onchange="this.form.subcategoriaId.value = ''; this.form.submit()">
+            <option value="">Todas las categorías</option>
+            <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}">Alimento</option>
+          </select>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">4</div></div>
-          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        <div class="col-12 col-md">
+          <select class="form-select" th:field="*{subcategoriaId}" aria-label="Subcategoría">
+            <option value="">Todas las subcategorías</option>
+            <option th:each="subcategoria : ${subcategorias}" th:value="${subcategoria.id}" th:text="${subcategoria.nombre}">Conservas</option>
+          </select>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Puntaje</div><div class="dt-metric-value">856</div></div>
-          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-star-fill"></i></span>
+        <div class="col-12 col-md">
+          <input type="search" class="form-control" th:field="*{texto}" placeholder="Buscar donaciones" aria-label="Buscar donaciones">
         </div>
-      </div>
-    </div>
+        <div class="col-12 col-md-auto">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+        </div>
+        <div class="col-12 text-end"
+          th:if="${filtro.estado != null or filtro.categoriaId != null or filtro.subcategoriaId != null or !#strings.isEmpty(filtro.texto)}">
+          <a th:href="@{/donante/donaciones}" class="small">Limpiar filtros</a>
+        </div>
+      </form>
 
-    <div th:replace="~{layout/tabbar :: donante(activo='donaciones')}"></div>
-
-    <div class="row g-2 mb-4">
-      <div class="col-md-3">
-        <select class="form-select form-select-sm">
-          <option selected>Todos los estados</option>
-        </select>
-      </div>
-      <div class="col-md-3">
-        <select class="form-select form-select-sm">
-          <option selected>Todas las categorías</option>
-        </select>
-      </div>
-      <div class="col-md-3">
-        <select class="form-select form-select-sm">
-          <option selected>Todas las subcategorías</option>
-        </select>
-      </div>
-      <div class="col-md-3">
-        <input type="search" class="form-control form-control-sm" placeholder="Buscar donaciones">
-      </div>
-    </div>
-
-    <div class="row g-4 mb-5">
-      <div class="col-md-3">
-        <div class="dt-donation-card">
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Alimento</span>
-              <span class="dt-badge dt-badge-entregada">Entregada</span>
+      <div class="row g-4 mb-5" th:unless="${#lists.isEmpty(donaciones)}">
+        <div class="col-md-6 col-lg-4" th:each="donacion : ${donaciones}">
+          <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+            data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+            th:aria-label="|Ver detalle de ${donacion.titulo}|"
+            th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
+            <div class="dt-donation-body">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="dt-badge dt-badge-categoria" th:text="${donacion.categoria}">Alimento</span>
+                <span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">Entregada</span>
+              </div>
+              <h2 class="h6 fw-semibold mb-1" th:text="${donacion.titulo}">Paquetes de Alimento para 50 familias</h2>
+              <th:block th:if="${donacion.entidad}">
+                <p class="small mb-1"><i class="bi bi-building" aria-hidden="true"></i> <span th:text="${donacion.entidad.nombre}">Comedor Los Pibes</span></p>
+                <p class="small mb-1" th:unless="${#strings.isEmpty(donacion.entidad.ubicacion)}">
+                  <i class="bi bi-geo-alt" aria-hidden="true"></i> <span th:text="${donacion.entidad.ubicacion}">CABA, Buenos Aires</span>
+                </p>
+              </th:block>
+              <p class="small text-muted mb-1" th:unless="${donacion.entidad}"><i class="bi bi-building" aria-hidden="true"></i> Entidad beneficiaria todavía sin asignar</p>
+              <p class="small mb-1"><i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span th:text="${#lists.size(donacion.bienes)} == 1 ? '1 bien' : |${#lists.size(donacion.bienes)} bienes|">2 bienes</span>
+              </p>
+              <p class="small mb-0"><i class="bi bi-calendar3" aria-hidden="true"></i> <span th:text="${donacion.fechaRegistro}">27/3/2026</span></p>
             </div>
-            <h6 class="fw-semibold mb-1">Paquetes de Alimento para 50 familias</h6>
-            <p class="small text-muted mb-1">50 unidades &middot; New York, NY</p>
-            <p class="small text-muted mb-2">Community Kitchen Network</p>
-            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
-              data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-detalle='{"titulo":"Paquetes de Alimento para 50 familias","descripcion":"Alimentos no perecederos esenciales para familias con necesidades","categoria":"Alimento","subcategoria":"Conservas","estado":"Entregada","estadoClase":"entregada","fechaRegistro":"20/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Latas de arvejas","cantidad":"30 unidades","detalle":"Vence 01/01/2027","foto":"/img/ejemplos/bien-arvejas.svg"},{"descripcion":"Latas de tomate","cantidad":"20 unidades","detalle":"Vence 01/03/2027","foto":"/img/ejemplos/bien-tomate.svg"}],"historial":[{"estado":"En Depósito","fecha":"20/3/2026"},{"estado":"Asignación Realizada","fecha":"22/3/2026"},{"estado":"Lista para Entregar","fecha":"24/3/2026"},{"estado":"En Traslado","fecha":"26/3/2026"},{"estado":"Entregada","fecha":"27/3/2026"}],"recepcion":{"fecha":"27/3/2026","fotos":[{"url":"/img/ejemplos/recepcion-comedor-1.svg","descripcion":"Descarga en el comedor"},{"url":"/img/ejemplos/recepcion-comedor-2.svg","descripcion":"Mercadería en el depósito del comedor"}]},"entidad":{"nombre":"Community Kitchen Network","ubicacion":"New York, NY"}}'>
-              Ver Detalles
-            </button>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
-        <div class="dt-donation-card">
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Salud</span>
-              <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Equipamiento Médico</h6>
-            <p class="small text-muted mb-1">25 unidades &middot; Los Angeles, CA</p>
-            <p class="small text-muted mb-2">Rural Health Clinic</p>
-            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
-              data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-detalle='{"titulo":"Equipamiento Médico","descripcion":"Equipamiento médico esencial para la comunidad sanitaria","categoria":"Salud","subcategoria":"Equipamiento","estado":"En Traslado","estadoClase":"en-traslado","fechaRegistro":"25/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Tensiómetros digitales","cantidad":"25 unidades","detalle":"Nuevo","foto":"/img/ejemplos/bien-tensiometros.svg"}],"historial":[{"estado":"En Depósito","fecha":"25/3/2026"},{"estado":"Asignación Realizada","fecha":"27/3/2026"},{"estado":"Lista para Entregar","fecha":"28/3/2026"},{"estado":"En Traslado","fecha":"29/3/2026"}],"recepcion":null,"entidad":{"nombre":"Rural Health Clinic","ubicacion":"Los Angeles, CA"}}'>
-              Ver Detalles
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="dt-donation-card">
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Vestimenta</span>
-              <span class="dt-badge dt-badge-entregada">Entregada</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Colección de Ropa de Invierno</h6>
-            <p class="small text-muted mb-1">200 unidades &middot; Chicago, IL</p>
-            <p class="small text-muted mb-2">Homeless Shelter Alliance</p>
-            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
-              data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-detalle='{"titulo":"Colección de Ropa de Invierno","descripcion":"Ropa abrigada para temporada de invierno","categoria":"Vestimenta","subcategoria":"Camperas de abrigo","estado":"Entregada","estadoClase":"entregada","fechaRegistro":"18/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Camperas de abrigo talle adulto","cantidad":"200 unidades","detalle":"Usado","foto":null}],"historial":[{"estado":"En Depósito","fecha":"18/3/2026"},{"estado":"Asignación Realizada","fecha":"20/3/2026"},{"estado":"Lista para Entregar","fecha":"22/3/2026"},{"estado":"En Traslado","fecha":"23/3/2026"},{"estado":"Entregada","fecha":"24/3/2026"}],"recepcion":{"fecha":"24/3/2026","fotos":[{"url":"/img/ejemplos/recepcion-ropa.svg","descripcion":"Camperas recibidas en el refugio"}]},"entidad":{"nombre":"Homeless Shelter Alliance","ubicacion":"Chicago, IL"}}'>
-              Ver Detalles
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="dt-donation-card">
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Educación</span>
-              <span class="dt-badge dt-badge-lista-para-entregar">Lista para Entregar</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Material educativo para 100 estudiantes</h6>
-            <p class="small text-muted mb-1">100 unidades &middot; Houston, TX</p>
-            <p class="small text-muted mb-2">Bright Future School</p>
-            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto"
-              data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-              data-detalle='{"titulo":"Material educativo para 100 estudiantes","descripcion":"Kits escolares completos para estudiantes","categoria":"Educación","subcategoria":"Útiles escolares","estado":"Lista para Entregar","estadoClase":"lista-para-entregar","fechaRegistro":"28/3/2026","donante":"Pepito Gómez","bienes":[{"descripcion":"Kits escolares (cuadernos, lápices y regla)","cantidad":"100 unidades","detalle":"Nuevo","foto":null}],"historial":[{"estado":"En Depósito","fecha":"28/3/2026"},{"estado":"Asignación Realizada","fecha":"30/3/2026"},{"estado":"Lista para Entregar","fecha":"31/3/2026"}],"recepcion":null,"entidad":{"nombre":"Bright Future School","ubicacion":"Houston, TX"}}'>
-              Ver Detalles
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <div class="card shadow-sm">
+      <p class="text-muted text-center py-5 mb-0" th:if="${#lists.isEmpty(donaciones)}"
+         th:text="${filtro.estado != null or filtro.categoriaId != null or filtro.subcategoriaId != null or !#strings.isEmpty(filtro.texto)}
+                  ? 'No encontramos donaciones tuyas con esos filtros.'
+                  : 'Todavía no registraste donaciones. Cuando dejes una en el depósito la vas a ver acá.'">
+        No encontramos donaciones tuyas con esos filtros.
+      </p>
+    </th:block>
+
+    <!-- Las notificaciones las va a proveer el servicio de notificaciones -->
+    <div class="card shadow-sm" title="Pendiente: lo provee el servicio de notificaciones">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3">Notificaciones Recientes</h6>
-        <div class="list-group list-group-flush">
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-bell text-primary"></i> Nueva Donación Asignada</p>
-            <p class="small text-muted mb-1">Se han asignado paquetes de alimentos a la entidad: Community Kitchen Network.</p>
-            <p class="small text-muted mb-0">2026-04-01</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-truck text-primary"></i> Donación En Traslado</p>
-            <p class="small text-muted mb-1">Los suministros médicos están en camino a la entidad: Rural Health Clinic.</p>
-            <p class="small text-muted mb-0">2026-03-31</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-check2-circle text-success"></i> Donación Entregada</p>
-            <p class="small text-muted mb-1">Entrega de ropa de invierno ha sido confirmada por la entidad: Homeless Shelter Alliance</p>
-            <p class="small text-muted mb-0">2026-03-30</p>
-          </div>
-          <div class="list-group-item px-0">
-            <p class="fw-semibold mb-1"><i class="bi bi-trophy text-warning"></i> Misión Completada</p>
-            <p class="small text-muted mb-1">Ganaste la insignia "Community Hero" por 10 donaciones exitosas.</p>
-            <p class="small text-muted mb-0">2026-03-29</p>
-          </div>
-        </div>
+        <h2 class="h6 fw-semibold mb-3">Notificaciones Recientes</h2>
+        <p class="text-muted mb-0">—</p>
       </div>
     </div>
   </main>
 
-
-  <div th:replace="~{fragments/detalle-donacion :: modal(publico=false)}"></div>
+  <!-- publico=true oculta la fila "Donante": acá siempre es el propio usuario -->
+  <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
 </th:block>
 </html>

@@ -1,0 +1,56 @@
+package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
+
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonacionesService;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonanteService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/donante")
+@RequiredArgsConstructor
+public class DonanteController {
+
+    private final DonanteService donanteService;
+    private final DonacionesService donacionesService;
+
+    @GetMapping("/donaciones")
+    @PreAuthorize("hasAnyRole('DONANTE_HUMANO', 'DONANTE_JURIDICO') and hasAuthority('FILTRAR_DONACIONES_PROPIAS')")
+    public String misDonaciones(@ModelAttribute("filtro") DonacionFiltroDTO filtro,
+                                @AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
+        if (prepararEncabezado(usuario, model)) {
+            model.addAttribute("donaciones",
+                    donacionesService.buscarDelDonante(usuario.getRol(), usuario.getDonanteId(), filtro));
+            model.addAttribute("estados", EstadoDonacion.values());
+            model.addAttribute("categorias", donacionesService.obtenerCategorias());
+            model.addAttribute("subcategorias", donacionesService.obtenerSubCategorias(filtro.categoriaId()));
+        }
+        return "donante/donaciones";
+    }
+
+    @GetMapping("/organizaciones")
+    @PreAuthorize("hasAnyRole('DONANTE_HUMANO', 'DONANTE_JURIDICO') and hasAuthority('VER_ENTIDADES_BENEFICIARIAS')")
+    public String organizaciones(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
+        if (prepararEncabezado(usuario, model)) {
+            model.addAttribute("organizaciones", donanteService.obtenerOrganizaciones());
+        }
+        return "donante/organizaciones";
+    }
+
+    private boolean prepararEncabezado(UsuarioAutenticado usuario, Model model) {
+        if (usuario.getDonanteId() == null) {
+            model.addAttribute("perfilFaltante", true);
+            return false;
+        }
+        model.addAttribute("encabezado", donanteService.obtenerEncabezado(usuario.getRol(), usuario.getDonanteId()));
+        return true;
+    }
+}

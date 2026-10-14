@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  Encabezado compartido de las vistas del donante: título, métricas y tabbar.
+  encabezado : EncabezadoDonanteDTO | null (sin donante asociado se muestra solo el tabbar)
+  activo     : tab resaltado, ver layout/tabbar :: donante
+  La categoría y el puntaje los provee incentivos
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="encabezado(encabezado, activo)">
+
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">
+      Dashboard <span th:text="${encabezado?.nombre}">Juan Pérez</span>
+      <span class="fw-normal text-muted" title="Categoría pendiente">&middot; —</span>
+    </h1>
+    <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="dt-metric-card">
+        <div>
+          <div class="dt-metric-label">Donaciones Totales</div>
+          <div class="dt-metric-value" th:text="${encabezado?.donacionesTotales} ?: '—'">24</div>
+        </div>
+        <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="dt-metric-card">
+        <div>
+          <div class="dt-metric-label">Entregadas</div>
+          <div class="dt-metric-value" th:text="${encabezado?.entregadas} ?: '—'">18</div>
+        </div>
+        <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="dt-metric-card">
+        <div>
+          <div class="dt-metric-label">En Traslado</div>
+          <div class="dt-metric-value" th:text="${encabezado?.enTraslado} ?: '—'">4</div>
+        </div>
+        <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck" aria-hidden="true"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="dt-metric-card" title="Pendiente: lo provee el servicio de incentivos">
+        <div>
+          <div class="dt-metric-label">Puntaje</div>
+          <div class="dt-metric-value">—</div>
+        </div>
+        <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-warning d-flex gap-2" role="alert" th:if="${encabezado == null}">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    <div>No encontramos el perfil de donante asociado a tu usuario. Cerrá sesión y volvé a ingresar; si el problema sigue, contactá a la administración.</div>
+  </div>
+
+  <div th:replace="~{layout/tabbar :: donante(activo=${activo})}"></div>
+
+</th:block>
+</body>
+</html>

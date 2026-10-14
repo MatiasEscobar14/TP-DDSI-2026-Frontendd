@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.CategoriasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.DonacionesApiClient;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.BienDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
@@ -46,6 +47,19 @@ public class DonacionesService {
         return donacionesApiClient.obtener(filtro).stream()
                 .map(donacion -> aDetalle(donacion, true))
                 .toList();
+    }
+
+    public List<DetalleDonacionDTO> buscarDelDonante(RolDTO rol, Long donanteId, DonacionFiltroDTO filtro) {
+        return obtenerDelDonante(rol, donanteId, filtro).stream()
+                .map(donacion -> aDetalle(donacion, false))
+                .toList();
+    }
+
+    // El id del donante corresponde a una persona humana o jurídica según el rol
+    public List<DonacionDTO> obtenerDelDonante(RolDTO rol, Long donanteId, DonacionFiltroDTO filtro) {
+        return rol == RolDTO.DONANTE_JURIDICO
+                ? donacionesApiClient.obtenerDePersonaJuridica(donanteId, filtro)
+                : donacionesApiClient.obtenerDePersonaHumana(donanteId, filtro);
     }
 
     public List<CategoriaDTO> obtenerCategorias() {
