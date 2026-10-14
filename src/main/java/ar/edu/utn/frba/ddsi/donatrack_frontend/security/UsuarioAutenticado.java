@@ -22,4 +22,6 @@ public class UsuarioAutenticado implements Serializable {
     private String refreshToken;
     private RolDTO rol;
     private List<String> permisos;
+    private Long donanteId;
+    private Long entidadId;
 }

@@ -41,6 +41,15 @@ public class AutenticacionApiClient {
                 .block();
     }
 
+    public void eliminarUsuario(Long usuarioId, String accessToken) {
+        webClient.delete()
+                .uri("/api/auth/usuarios/{id}", usuarioId)
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+
     // Devuelve un Mono porque lo usa AccessTokenFilter en medio de otra llamada, donde no se puede bloquear
     public Mono<TokenResponseDTO> refrescar(String refreshToken) {
         return webClient.post()

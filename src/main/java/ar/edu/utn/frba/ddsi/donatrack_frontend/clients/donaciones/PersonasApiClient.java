@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones;
 
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.PersonaHumanaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.PersonaJuridicaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.EntidadCreateDTO;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
-import java.util.Map;
 
 @Component
 public class PersonasApiClient {
@@ -39,33 +39,66 @@ public class PersonasApiClient {
                 .block();
     }
 
-    public Map<String, Object> crearPersonaHumana(PersonaHumanaCreateDTO dto) {
+    public List<PersonaHumanaDTO> obtenerPersonasHumanasDelUsuario(Long usuarioId, String accessToken) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/personas-humanas").queryParam("usuarioId", usuarioId).build())
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .retrieve()
+                .bodyToFlux(PersonaHumanaDTO.class)
+                .collectList()
+                .block();
+    }
+
+    public List<PersonaJuridicaDTO> obtenerPersonasJuridicasDelUsuario(Long usuarioId, String accessToken) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/personas-juridicas").queryParam("usuarioId", usuarioId).build())
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .retrieve()
+                .bodyToFlux(PersonaJuridicaDTO.class)
+                .collectList()
+                .block();
+    }
+
+    public List<EntidadBeneficiariaDTO> obtenerEntidadesDelUsuario(Long usuarioId, String accessToken) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/entidades-beneficiarias").queryParam("usuarioId", usuarioId).build())
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .retrieve()
+                .bodyToFlux(EntidadBeneficiariaDTO.class)
+                .collectList()
+                .block();
+    }
+
+    public PersonaHumanaDTO crearPersonaHumana(PersonaHumanaCreateDTO dto, String accessToken) {
         return webClient.post()
                 .uri("/personas-humanas")
+                .headers(headers -> headers.setBearerAuth(accessToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(dto)
                 .retrieve()
-                .bodyToMono(Map.class)
+                .bodyToMono(PersonaHumanaDTO.class)
                 .block();
     }
 
-    public Map<String, Object> crearPersonaJuridica(PersonaJuridicaCreateDTO dto) {
+    public PersonaJuridicaDTO crearPersonaJuridica(PersonaJuridicaCreateDTO dto, String accessToken) {
         return webClient.post()
                 .uri("/personas-juridicas")
+                .headers(headers -> headers.setBearerAuth(accessToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(dto)
                 .retrieve()
-                .bodyToMono(Map.class)
+                .bodyToMono(PersonaJuridicaDTO.class)
                 .block();
     }
 
-    public Map<String, Object> crearEntidadBeneficiaria(EntidadCreateDTO dto) {
+    public EntidadBeneficiariaDTO crearEntidadBeneficiaria(EntidadCreateDTO dto, String accessToken) {
         return webClient.post()
                 .uri("/entidades-beneficiarias")
+                .headers(headers -> headers.setBearerAuth(accessToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(dto)
                 .retrieve()
-                .bodyToMono(Map.class)
+                .bodyToMono(EntidadBeneficiariaDTO.class)
                 .block();
     }
 }

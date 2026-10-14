@@ -9,12 +9,16 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroEntidadForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaFisicaForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaJuridicaForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.PersonaHumanaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.PersonaJuridicaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.ContactoDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.EntidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaHumanaCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaJuridicaCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.UbicacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.error.ErrorResponseDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.JwtClaimsReader;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
@@ -27,9 +31,13 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClientException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 @Slf4j
 @Service
@@ -51,7 +59,7 @@ public class AuthService {
                 .build();
 
         AuthResponseDTO respuesta = autenticacionApiClient.login(peticion);
-        establecerSesionSpringSecurity(respuesta, request);
+        establecerSesionSpringSecurity(respuesta, buscarIdPerfil(respuesta), request);
 
         return obtenerUrlRedireccionPorRol(respuesta.getRol());
     }
@@ -114,15 +122,10 @@ public class AuthService {
                 .build();
 
         AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+        PersonaHumanaDTO persona = crearPerfilODeshacer(authRespuesta,
+                () -> personasApiClient.crearPersonaHumana(personaDTO, authRespuesta.getAccessToken()));
 
-        try {
-            personasApiClient.crearPersonaHumana(personaDTO);
-            log.info("Persona humana registrada en donaciones-service para {}", form.getEmail());
-        } catch (Exception ex) {
-            log.warn("No se pudo persistir PersonaHumana en donaciones-service: {}", ex.getMessage());
-        }
-
-        establecerSesionSpringSecurity(authRespuesta, request);
+        establecerSesionSpringSecurity(authRespuesta, persona.id(), request);
         return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
     }
 
@@ -201,15 +204,10 @@ public class AuthService {
                 .build();
 
         AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+        PersonaJuridicaDTO persona = crearPerfilODeshacer(authRespuesta,
+                () -> personasApiClient.crearPersonaJuridica(personaJuridicaDTO, authRespuesta.getAccessToken()));
 
-        try {
-            personasApiClient.crearPersonaJuridica(personaJuridicaDTO);
-            log.info("Persona jurídica registrada en donaciones-service para {}", form.getEmail());
-        } catch (Exception ex) {
-            log.warn("No se pudo persistir PersonaJuridica en donaciones-service: {}", ex.getMessage());
-        }
-
-        establecerSesionSpringSecurity(authRespuesta, request);
+        establecerSesionSpringSecurity(authRespuesta, persona.id(), request);
         return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
     }
 
@@ -268,15 +266,10 @@ public class AuthService {
                 .build();
 
         AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+        EntidadBeneficiariaDTO entidad = crearPerfilODeshacer(authRespuesta,
+                () -> personasApiClient.crearEntidadBeneficiaria(entidadDTO, authRespuesta.getAccessToken()));
 
-        try {
-            personasApiClient.crearEntidadBeneficiaria(entidadDTO);
-            log.info("Entidad beneficiaria registrada en donaciones-service para {}", form.getEmail());
-        } catch (Exception ex) {
-            log.warn("No se pudo persistir EntidadBeneficiaria en donaciones-service: {}", ex.getMessage());
-        }
-
-        establecerSesionSpringSecurity(authRespuesta, request);
+        establecerSesionSpringSecurity(authRespuesta, entidad.id(), request);
         return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
     }
 
@@ -299,7 +292,60 @@ public class AuthService {
         };
     }
 
-    private void establecerSesionSpringSecurity(AuthResponseDTO respuesta, HttpServletRequest request) {
+    private <T> T crearPerfilODeshacer(AuthResponseDTO usuario, Supplier<T> alta) {
+        try {
+            return alta.get();
+        } catch (RuntimeException ex) {
+            log.warn("Falló el alta en donaciones-service para {}: {}", usuario.getNombreDeUsuario(), ex.getMessage());
+            try {
+                autenticacionApiClient.eliminarUsuario(usuario.getUsuarioId(), usuario.getAccessToken());
+            } catch (RuntimeException errorAlDeshacer) {
+                log.error("No se pudo eliminar el usuario {} tras el alta fallida", usuario.getNombreDeUsuario(), errorAlDeshacer);
+            }
+            throw new IllegalStateException(mensajeDelAlta(ex), ex);
+        }
+    }
+
+    private String mensajeDelAlta(RuntimeException ex) {
+        if (ex instanceof WebClientResponseException.BadRequest badRequest) {
+            try {
+                ErrorResponseDTO error = badRequest.getResponseBodyAs(ErrorResponseDTO.class);
+                if (error != null && error.message() != null && !error.message().isBlank()) {
+                    return error.message();
+                }
+            } catch (RuntimeException e) {
+                log.debug("No se pudo leer el cuerpo de error del backend", e);
+            }
+        }
+        return "No pudimos guardar tus datos. Intentá nuevamente en unos minutos.";
+    }
+
+    // Id de la persona o entidad del usuario en donaciones-service. Si no se puede obtener queda null
+    // y el login sigue: las vistas que lo necesitan lo informan
+    private Long buscarIdPerfil(AuthResponseDTO respuesta) {
+        if (respuesta.getRol() == null) {
+            return null;
+        }
+        Long usuarioId = respuesta.getUsuarioId();
+        String token = respuesta.getAccessToken();
+        try {
+            return switch (respuesta.getRol()) {
+                case DONANTE_HUMANO -> primerId(personasApiClient.obtenerPersonasHumanasDelUsuario(usuarioId, token), PersonaHumanaDTO::id);
+                case DONANTE_JURIDICO -> primerId(personasApiClient.obtenerPersonasJuridicasDelUsuario(usuarioId, token), PersonaJuridicaDTO::id);
+                case ENTIDAD_BENEFICIARIA -> primerId(personasApiClient.obtenerEntidadesDelUsuario(usuarioId, token), EntidadBeneficiariaDTO::id);
+                case ADMIN, DONANTE -> null;
+            };
+        } catch (WebClientException ex) {
+            log.warn("No se pudo obtener la persona o entidad de {}: {}", respuesta.getNombreDeUsuario(), ex.getMessage());
+            return null;
+        }
+    }
+
+    private <T> Long primerId(List<T> resultados, Function<T, Long> id) {
+        return resultados == null || resultados.isEmpty() ? null : id.apply(resultados.get(0));
+    }
+
+    private void establecerSesionSpringSecurity(AuthResponseDTO respuesta, Long idPerfil, HttpServletRequest request) {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
         if (respuesta.getRol() != null) {
@@ -324,6 +370,8 @@ public class AuthService {
                 .refreshToken(respuesta.getRefreshToken())
                 .rol(respuesta.getRol())
                 .permisos(permisos)
+                .donanteId(respuesta.getRol() == RolDTO.ENTIDAD_BENEFICIARIA ? null : idPerfil)
+                .entidadId(respuesta.getRol() == RolDTO.ENTIDAD_BENEFICIARIA ? idPerfil : null)
                 .build();
 
         UsuarioAuthenticationToken authToken = new UsuarioAuthenticationToken(

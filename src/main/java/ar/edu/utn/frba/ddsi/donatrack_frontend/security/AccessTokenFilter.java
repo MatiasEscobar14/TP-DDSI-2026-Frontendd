@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.security;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.autenticacion.AutenticacionApiClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -28,7 +29,9 @@ public class AccessTokenFilter implements ExchangeFilterFunction {
     @Override
     public Mono<ClientResponse> filter(ClientRequest request, ExchangeFunction next) {
         UsuarioAutenticado usuario = usuarioLogueado();
-        if (usuario == null || usuario.getAccessToken() == null || usuario.getAccessToken().isBlank()) {
+        // Si la llamada ya trae su token (registro y login, antes de armar la sesion) se respeta
+        if (request.headers().containsHeader(HttpHeaders.AUTHORIZATION)
+                || usuario == null || usuario.getAccessToken() == null || usuario.getAccessToken().isBlank()) {
             return next.exchange(request);
         }
 
