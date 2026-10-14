@@ -36,6 +36,15 @@ public class WebClientConfig {
                 .build();
     }
 
+    @Bean
+    public WebClient geocodificacionWebClient(WebClient.Builder constructorWebClient,
+                                              @Value("${service.geocodificacion.url}") String urlBase) {
+        return constructorWebClient.clone()
+                .baseUrl(urlBase)
+                .defaultHeader(HttpHeaders.USER_AGENT, "DonaTrack/1.0")
+                .build();
+    }
+
     private ExchangeFilterFunction authHeaderFilter() {
         return (request, next) -> {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -51,4 +60,4 @@ public class WebClientConfig {
             return next.exchange(request);
         };
     }
-}
+}
