@@ -55,7 +55,12 @@ public class DonacionesService {
                 .toList();
     }
 
-    // El id del donante corresponde a una persona humana o jurídica según el rol
+    public List<DetalleDonacionDTO> buscarDeEntidad(Long entidadId, DonacionFiltroDTO filtro) {
+        return donacionesApiClient.obtenerDeEntidad(entidadId, filtro).stream()
+                .map(donacion -> aDetalle(donacion, false))
+                .toList();
+    }
+
     public List<DonacionDTO> obtenerDelDonante(RolDTO rol, Long donanteId, DonacionFiltroDTO filtro) {
         return rol == RolDTO.DONANTE_JURIDICO
                 ? donacionesApiClient.obtenerDePersonaJuridica(donanteId, filtro)

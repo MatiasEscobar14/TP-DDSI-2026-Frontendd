@@ -24,4 +24,12 @@ public class EntidadesApiClient {
                 .collectList()
                 .block();
     }
+
+    public EntidadDTO obtenerEntidad(Long idEntidad) {
+        return webClient.get()
+                .uri("/entidades-beneficiarias/{id}", idEntidad)
+                .retrieve()
+                .bodyToMono(EntidadDTO.class)
+                .block();
+    }
 }

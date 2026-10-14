@@ -41,6 +41,10 @@ public class DonacionesApiClient {
         return buscar("/personas-juridicas/{id}/donaciones", filtro, idPersona);
     }
 
+    public List<DonacionDTO> obtenerDeEntidad(Long idEntidad, DonacionFiltroDTO filtro) {
+        return buscar("/entidades-beneficiarias/{id}/donaciones", filtro, idEntidad);
+    }
+
     private List<DonacionDTO> buscar(String ruta, DonacionFiltroDTO filtro, Object... variables) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder

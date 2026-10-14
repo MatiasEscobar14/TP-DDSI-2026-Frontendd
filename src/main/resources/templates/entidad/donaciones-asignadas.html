@@ -3,113 +3,72 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard <span th:text="${session.usuarioAutenticado != null ? session.usuarioAutenticado.username : 'Community Kitchen Network'}">Community Kitchen Network</span></h1>
-      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
-    </div>
+    <div th:replace="~{fragments/entidad-encabezado :: encabezado(encabezado=${encabezado}, activo='donaciones-asignadas')}"></div>
 
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
-          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
+    <th:block th:unless="${perfilFaltante}">
+      <form class="row g-2 mb-4" method="get" th:action="@{/entidad/donaciones-asignadas}" th:object="${filtro}">
+        <div class="col-12 col-md">
+          <select class="form-select" th:field="*{estado}" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            <option th:each="estado : ${estados}" th:value="${estado}" th:text="${estado.etiqueta}">En Traslado</option>
+          </select>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
-          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
+        <div class="col-12 col-md">
+          <select class="form-select" th:field="*{categoriaId}" aria-label="Categoría"
+            onchange="this.form.subcategoriaId.value = ''; this.form.submit()">
+            <option value="">Todas las categorías</option>
+            <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}">Alimento</option>
+          </select>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
-          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
+        <div class="col-12 col-md">
+          <select class="form-select" th:field="*{subcategoriaId}" aria-label="Subcategoría">
+            <option value="">Todas las subcategorías</option>
+            <option th:each="subcategoria : ${subcategorias}" th:value="${subcategoria.id}" th:text="${subcategoria.nombre}">Arroz</option>
+          </select>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
-          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
+        <div class="col-12 col-md">
+          <input type="search" class="form-control" th:field="*{texto}" placeholder="Buscar donaciones" aria-label="Buscar donaciones">
         </div>
-      </div>
-    </div>
+        <div class="col-12 col-md-auto">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+        </div>
+        <div class="col-12 text-end"
+          th:if="${filtro.estado != null or filtro.categoriaId != null or filtro.subcategoriaId != null or !#strings.isEmpty(filtro.texto)}">
+          <a th:href="@{/entidad/donaciones-asignadas}" class="small">Limpiar filtros</a>
+        </div>
+      </form>
 
-    <div th:replace="~{layout/tabbar :: entidad(activo='donaciones-asignadas')}"></div>
-
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-basket2"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Alimento</span>
-                <span class="dt-badge dt-badge-entregada">Entregada</span>
+      <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}">
+        <div class="col-md-6 col-lg-4" th:each="donacion : ${donaciones}">
+          <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
+            data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+            th:aria-label="|Ver detalle de ${donacion.titulo}|"
+            th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
+            <div class="dt-donation-body">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="dt-badge dt-badge-categoria" th:text="${donacion.categoria}">Alimento</span>
+                <span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">En Traslado</span>
+              </div>
+              <h2 class="h6 fw-semibold mb-1" th:text="${donacion.titulo}">Arroz para el comedor · Arroz</h2>
+              <p class="small mb-1"><i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span th:text="${#lists.size(donacion.bienes)} == 1 ? '1 bien' : |${#lists.size(donacion.bienes)} bienes|">2 bienes</span>
+              </p>
+              <p class="small mb-0"><i class="bi bi-calendar3" aria-hidden="true"></i> <span th:text="${donacion.fechaRegistro}">27/3/2026</span></p>
             </div>
-            <h6 class="fw-semibold mb-1">Paquetes de Alimento para 50 familias</h6>
-            <p class="text-muted small mb-2">Alimentos perecederos esenciales para familias con necesidades</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 50 unidades</p>
-            <p class="small mb-3"><i class="bi bi-geo-alt"></i> New York, NY</p>
-            <button type="button" class="btn btn-primary btn-sm w-100 mt-auto" data-bs-toggle="modal" data-bs-target="#modalConfirmar">
-              <i class="bi bi-camera"></i> Confirmar Recepción
-            </button>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-heart-pulse"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Salud</span>
-              <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Equipamiento Médico</h6>
-            <p class="text-muted small mb-2">Equipamiento médico esencial para la comunidad sanitaria</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 25 unidades</p>
-            <p class="small mb-3"><i class="bi bi-geo-alt"></i> Los Angeles, CA</p>
-            <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-auto" disabled>En Traslado</button>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dt-donation-card">
-          <div class="dt-donation-photo"><i class="bi bi-cup-hot"></i></div>
-          <div class="dt-donation-body">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="dt-badge dt-badge-categoria">Alimento</span>
-              <span class="dt-badge dt-badge-en-deposito">En Depósito</span>
-            </div>
-            <h6 class="fw-semibold mb-1">Community Meal Program</h6>
-            <p class="text-muted small mb-2">Programa de Almuerzo Comunitario</p>
-            <p class="small mb-1"><i class="bi bi-box-seam"></i> 500 unidades</p>
-            <p class="small mb-3"><i class="bi bi-geo-alt"></i> Philadelphia, PA</p>
-            <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-auto" disabled>En Depósito</button>
-          </div>
-        </div>
-      </div>
-    </div>
+
+      <p class="text-muted text-center py-5 mb-0" th:if="${#lists.isEmpty(donaciones)}"
+         th:text="${filtro.estado != null or filtro.categoriaId != null or filtro.subcategoriaId != null or !#strings.isEmpty(filtro.texto)}
+                  ? 'No encontramos donaciones asignadas con esos filtros.'
+                  : 'Todavía no tenés donaciones asignadas. Cuando se te asigne una la vas a ver acá.'">
+        No encontramos donaciones asignadas con esos filtros.
+      </p>
+    </th:block>
   </main>
 
-  <!-- Modal Confirmar Recepción -->
-  <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold">Confirmar Recepción de Donación</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <p class="text-muted small">Subí una foto para confirmar la recepción de: Paquetes de Alimento para 50 familias.</p>
-          <label class="form-label">Subir Foto</label>
-          <input type="file" class="form-control" accept="image/*">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary w-100">Confirmar Recepción</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- publico=true oculta la fila "Donante" -->
+  <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
 </th:block>
 </html>
