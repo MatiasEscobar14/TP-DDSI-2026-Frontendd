@@ -20,4 +20,12 @@ public class WebClientConfig {
                 .baseUrl(baseUrl + "/donaciones-service")
                 .build();
     }
+
+    @Bean
+    public WebClient incentivosWebClient(WebClient.Builder builder,
+                                         @Value("${service.incentivos.url}") String baseUrl) {
+        return builder.clone()
+                .baseUrl(baseUrl + "/api/incentivos")
+                .build();
+    }
 }
