@@ -50,4 +50,12 @@ public class WebClientConfig {
                 .defaultHeader(HttpHeaders.USER_AGENT, "DonaTrack/1.0")
                 .build();
     }
+
+    @Bean
+    public WebClient notificacionesWebClient(WebClient.Builder builder,
+                                             @Value("${service.notificaciones.url}") String baseUrl) {
+        return builder.clone()
+                .baseUrl(baseUrl)
+                .build();
+    }
 }
