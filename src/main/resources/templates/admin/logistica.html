@@ -77,7 +77,8 @@
 
     <div th:replace="~{layout/tabbar :: admin(activo='logistica')}"></div>
 
-    <div class="card shadow-sm">
+    <!-- Gestión de camiones y logística -->
+    <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3"><i class="bi bi-truck"></i> Gestión de camiones y logística</h6>
 
@@ -105,69 +106,48 @@
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
-              <tr class="text-muted small">
-                <th>ID Camión</th>
-                <th>Conductor</th>
-                <th>Donación</th>
-                <th>Estado</th>
-                <th>ETA</th>
-                <th>Acciones</th>
-              </tr>
+            <tr class="text-muted small">
+              <th>ID Camión</th>
+              <th>Conductor</th>
+              <th>Donación</th>
+              <th>Estado</th>
+              <th>ETA</th>
+              <th>Acciones</th>
+            </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>TRK-001</td>
-                <td>John Smith</td>
-                <td>Equipamiento Médico</td>
-                <td><span class="dt-badge dt-badge-en-traslado">En Traslado</span></td>
-                <td>Apr 2, 14:30</td>
-                <td>
-                  <button type="button" class="btn btn-outline-primary btn-sm"
-                    data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
-                    data-camion="TRK-001" data-donacion="Equipamiento Médico"
-                    data-entidad="Rural Health Clinic" data-conductor="John Smith" data-eta="Apr 2, 14:30"
-                    data-lat="34.0522" data-lng="-118.2437">
-                    Seguimiento
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td>TRK-002</td>
-                <td>Maria Garcia</td>
-                <td>Suministros de Emergencia</td>
-                <td><span class="dt-badge dt-badge-en-traslado">En Traslado</span></td>
-                <td>Apr 2, 16:00</td>
-                <td>
-                  <button type="button" class="btn btn-outline-primary btn-sm"
-                    data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
-                    data-camion="TRK-002" data-donacion="Suministros de Emergencia"
-                    data-entidad="Disaster Response Team" data-conductor="Maria Garcia" data-eta="Apr 2, 16:00"
-                    data-lat="33.4484" data-lng="-112.0740">
-                    Seguimiento
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td>TRK-003</td>
-                <td>-</td>
-                <td>Material educativo para 100 estudiantes</td>
-                <td><span class="dt-badge dt-badge-lista-para-entregar">Lista para Entregar</span></td>
-                <td>-</td>
-                <td>
-                  <button type="button" class="btn btn-outline-secondary btn-sm"
-                    data-bs-toggle="modal" data-bs-target="#modalAsignarCamion">
-                    Asignar Camión
-                  </button>
-                </td>
-              </tr>
+            <tr th:each="camion : ${camiones}">
+              <td th:text="${camion.patente}">TRK-001</td>
+              <td th:text="${camion.conductor != null ? camion.conductor : '-'}">Conductor</td>
+              <td th:text="${camion.descripcionDonacion != null ? camion.descripcionDonacion : 'Sin asignar'}">Donación</td>
+              <td>
+                <span class="dt-badge dt-badge-en-traslado"
+                      th:text="${camion.estado != null ? camion.estado : 'En Traslado'}">En Traslado</span>
+              </td>
+              <td th:text="${camion.eta != null ? camion.eta : '-'}">-</td>
+              <td>
+                <button type="button" class="btn btn-outline-primary btn-sm"
+                        data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
+                        th:attr="data-camion=${camion.patente},
+                           data-donacion=${camion.descripcionDonacion},
+                           data-entidad=${camion.entidadDestino},
+                           data-conductor=${camion.conductor},
+                           data-eta=${camion.eta},
+                           data-lat=${camion.latitud},
+                           data-lng=${camion.longitud}">
+                  Seguimiento
+                </button>
+              </td>
+            </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
+
   </main>
 
-  <!-- Modal Seguimiento (compartido entre las filas En Traslado) -->
+  <!-- Modal Seguimiento -->
   <div class="modal fade" id="modalSeguimiento" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content">
@@ -184,18 +164,18 @@
           <div id="dt-map-seguimiento" class="mb-3" style="height: 420px; border-radius: 0.75rem; overflow: hidden;"></div>
           <table class="table table-borderless table-sm mb-0">
             <tbody>
-              <tr>
-                <td class="text-muted small">Donación</td>
-                <td class="text-end small" id="seguimientoDonacion"></td>
-              </tr>
-              <tr>
-                <td class="text-muted small">Entidad destino</td>
-                <td class="text-end small" id="seguimientoEntidad"></td>
-              </tr>
-              <tr>
-                <td class="text-muted small">ETA</td>
-                <td class="text-end small" id="seguimientoEta"></td>
-              </tr>
+            <tr>
+              <td class="text-muted small">Donación</td>
+              <td class="text-end small" id="seguimientoDonacion"></td>
+            </tr>
+            <tr>
+              <td class="text-muted small">Entidad destino</td>
+              <td class="text-end small" id="seguimientoEntidad"></td>
+            </tr>
+            <tr>
+              <td class="text-muted small">ETA</td>
+              <td class="text-end small" id="seguimientoEta"></td>
+            </tr>
             </tbody>
           </table>
         </div>

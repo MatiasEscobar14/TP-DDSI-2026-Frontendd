@@ -31,6 +31,15 @@ public class WebClientConfig {
                 .filter(accessTokenFilter)
                 .build();
     }
+    @Bean
+    public WebClient logisticaWebClient(WebClient.Builder builder,
+                                        @Value("${service.logistica.url}") String baseUrl,
+                                        AccessTokenFilter accessTokenFilter) {
+        return builder.clone()
+                .baseUrl(baseUrl + "/logistica-service")
+                .filter(accessTokenFilter)
+                .build();
+    }
 
     // Servicio externo: va sin AccessTokenFilter para no mandarle el token del usuario
     @Bean
