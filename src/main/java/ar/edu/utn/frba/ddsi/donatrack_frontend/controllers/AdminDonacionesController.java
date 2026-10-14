@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.Unidad;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.forms.DonacionForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.error.ErrorResponseDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminDonacionesService;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonacionesService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminDonacionesController {
 
     private final AdminDonacionesService adminDonacionesService;
+    private final AdminEncabezadoService adminEncabezadoService;
     private final DonacionesService donacionesService;
 
     @GetMapping
@@ -85,7 +87,8 @@ public class AdminDonacionesController {
     private void prepararVista(Model model, DonacionFiltroDTO filtro, DonacionForm donacionForm) {
         model.addAttribute("filtro", filtro);
         model.addAttribute("donacionForm", donacionForm);
-        model.addAttribute("estadisticas", adminDonacionesService.obtenerEstadisticas());
+        model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
+        model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
         model.addAttribute("donaciones", donacionesService.buscarConDonante(filtro));
         model.addAttribute("estados", EstadoDonacion.values());
         model.addAttribute("categorias", donacionesService.obtenerCategorias());

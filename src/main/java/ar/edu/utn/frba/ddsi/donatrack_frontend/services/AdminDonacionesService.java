@@ -1,12 +1,10 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.DonacionesApiClient;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.EstadisticasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.PersonasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.BienCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionCreateDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadisticasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.RegistroDonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.forms.BienForm;
@@ -30,12 +28,7 @@ public class AdminDonacionesService {
     private static final String PREFIJO_JURIDICA = "juridica-";
 
     private final DonacionesApiClient donacionesApiClient;
-    private final EstadisticasApiClient estadisticasApiClient;
     private final PersonasApiClient personasApiClient;
-
-    public EstadisticasDTO obtenerEstadisticas() {
-        return estadisticasApiClient.obtenerEstadisticas();
-    }
 
     public List<OpcionDonanteDTO> obtenerDonantesHumanos() {
         return personasApiClient.obtenerPersonasHumanas().stream()

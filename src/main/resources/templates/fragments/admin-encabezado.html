@@ -3,6 +3,7 @@
   Encabezado compartido de las vistas de administrador: título, métricas, gráfico mensual y tabbar.
   estadisticas : EstadisticasDTO | null (si la vista todavía no lo carga, las métricas muestran "—")
   activo       : tab resaltado, ver layout/tabbar :: admin
+  El gráfico lee "actividadMensual" (List<BarraMensualDTO>) del modelo.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -45,41 +46,45 @@
 
   <div class="card shadow-sm mb-4">
     <div class="card-body">
-      <h6 class="fw-semibold mb-3"><i class="bi bi-graph-up"></i> Actividad de Donación Mensual</h6>
-      <div class="d-flex align-items-end gap-4 border-bottom pb-2" style="height: 160px;">
-        <div class="d-flex flex-column align-items-center">
-          <div class="d-flex align-items-end gap-1" style="height:140px;">
-            <div style="width:14px;height:88px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-            <div style="width:14px;height:79px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
+      <h2 class="h6 fw-semibold mb-3"><i class="bi bi-graph-up" aria-hidden="true"></i> Actividad de Donación Mensual</h2>
+
+      <th:block th:if="${!#lists.isEmpty(actividadMensual)}">
+        <div class="dt-grafico-mensual" aria-hidden="true">
+          <div class="dt-grafico-mes" th:each="barra : ${actividadMensual}">
+            <div class="dt-grafico-barras">
+              <div class="dt-grafico-barra dt-grafico-barra-total"
+                   th:style="'height:' + ${barra.altoDonaciones} + '%'"
+                   th:title="|${barra.mesConAnio}: ${barra.donaciones} donaciones|"></div>
+              <div class="dt-grafico-barra dt-grafico-barra-entregadas"
+                   th:style="'height:' + ${barra.altoEntregadas} + '%'"
+                   th:title="|${barra.mesConAnio}: ${barra.entregadas} entregadas|"></div>
+            </div>
+            <span class="small text-muted mt-1" th:text="${barra.mes}">Enero</span>
           </div>
-          <span class="small text-muted mt-1">Enero</span>
         </div>
-        <div class="d-flex flex-column align-items-center">
-          <div class="d-flex align-items-end gap-1" style="height:140px;">
-            <div style="width:14px;height:102px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-            <div style="width:14px;height:91px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-          </div>
-          <span class="small text-muted mt-1">Febrero</span>
+        <div class="d-flex gap-3 small text-muted mt-2" aria-hidden="true">
+          <span><span class="dt-grafico-referencia dt-grafico-barra-total"></span> Donaciones Total</span>
+          <span><span class="dt-grafico-referencia dt-grafico-barra-entregadas"></span> Entregadas</span>
         </div>
-        <div class="d-flex flex-column align-items-center">
-          <div class="d-flex align-items-end gap-1" style="height:140px;">
-            <div style="width:14px;height:119px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-            <div style="width:14px;height:108px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-          </div>
-          <span class="small text-muted mt-1">Marzo</span>
-        </div>
-        <div class="d-flex flex-column align-items-center">
-          <div class="d-flex align-items-end gap-1" style="height:140px;">
-            <div style="width:14px;height:94px;background:var(--dt-blue);border-radius:3px 3px 0 0;"></div>
-            <div style="width:14px;height:84px;background:var(--dt-green);border-radius:3px 3px 0 0;"></div>
-          </div>
-          <span class="small text-muted mt-1">Abril</span>
-        </div>
-      </div>
-      <div class="d-flex gap-3 small text-muted mt-2">
-        <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-blue)"></span> Donaciones Total</span>
-        <span><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:var(--dt-green)"></span> Entregadas</span>
-      </div>
+
+        <table class="visually-hidden">
+          <caption>Donaciones registradas y entregadas por mes</caption>
+          <thead>
+            <tr><th scope="col">Mes</th><th scope="col">Donaciones</th><th scope="col">Entregadas</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="barra : ${actividadMensual}">
+              <th scope="row" th:text="${barra.mesConAnio}">Enero 2026</th>
+              <td th:text="${barra.donaciones}">0</td>
+              <td th:text="${barra.entregadas}">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </th:block>
+
+      <p class="text-muted small mb-0" th:if="${#lists.isEmpty(actividadMensual)}">
+        Todavía no hay datos de actividad para mostrar.
+      </p>
     </div>
   </div>
 
