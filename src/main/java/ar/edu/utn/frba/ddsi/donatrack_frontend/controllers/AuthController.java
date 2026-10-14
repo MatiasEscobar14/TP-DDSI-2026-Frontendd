@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +34,11 @@ public class AuthController {
             }
         }
         return "auth/login";
+    }
+
+    @GetMapping("/panel")
+    public String irAlPanel(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return "redirect:" + authService.obtenerUrlRedireccionPorRol(usuario.getRol());
     }
 
     @PostMapping("/auth/login")
