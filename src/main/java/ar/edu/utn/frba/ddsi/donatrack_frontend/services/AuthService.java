@@ -19,9 +19,11 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaJu
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.error.ErrorResponseDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.geocodificacion.CoordenadasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.JwtClaimsReader;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.GeocodificacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +49,7 @@ public class AuthService {
     private final AutenticacionApiClient autenticacionApiClient;
     private final PersonasApiClient personasApiClient;
     private final JwtClaimsReader jwtClaimsReader;
+    private final GeocodificacionService geocodificacionService;
 
     public String iniciarSesion(String username, String password, HttpServletRequest request) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
@@ -234,14 +237,21 @@ public class AuthService {
             throw new IllegalArgumentException("La dirección es obligatoria");
         }
 
+        CoordenadasDTO coordenadasObtenidas = geocodificacionService.obtenerCoordenadas(
+                form.getDireccion(),
+                form.getCiudad(),
+                form.getProvincia(),
+                form.getPais()
+        );
+
         UbicacionDTO ubicacion = new UbicacionDTO(
                 form.getPais().trim(),
                 form.getProvincia().trim(),
                 form.getCiudad().trim(),
                 form.getCodigoPostal().trim(),
                 form.getDireccion().trim(),
-                null,
-                null
+                coordenadasObtenidas.latitud(),
+                coordenadasObtenidas.longitud()
         );
 
         List<ContactoDTO> contactos = new ArrayList<>();

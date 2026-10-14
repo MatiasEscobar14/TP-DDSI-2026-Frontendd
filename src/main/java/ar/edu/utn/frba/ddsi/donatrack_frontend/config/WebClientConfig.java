@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.security.AccessTokenFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.reactive.function.client.WebClient;
 
 /**
@@ -30,4 +31,14 @@ public class WebClientConfig {
                 .filter(accessTokenFilter)
                 .build();
     }
-}
+
+    // Servicio externo: va sin AccessTokenFilter para no mandarle el token del usuario
+    @Bean
+    public WebClient geocodificacionWebClient(WebClient.Builder constructorWebClient,
+                                              @Value("${service.geocodificacion.url}") String urlBase) {
+        return constructorWebClient.clone()
+                .baseUrl(urlBase)
+                .defaultHeader(HttpHeaders.USER_AGENT, "DonaTrack/1.0")
+                .build();
+    }
+}
