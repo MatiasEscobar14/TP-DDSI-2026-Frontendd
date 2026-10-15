@@ -53,9 +53,11 @@ public class WebClientConfig {
 
     @Bean
     public WebClient notificacionesWebClient(WebClient.Builder builder,
-                                             @Value("${service.notificaciones.url}") String baseUrl) {
+                                             @Value("${service.notificaciones.url}") String baseUrl,
+                                             AccessTokenFilter accessTokenFilter) {
         return builder.clone()
                 .baseUrl(baseUrl)
+                .filter(accessTokenFilter)
                 .build();
     }
 }

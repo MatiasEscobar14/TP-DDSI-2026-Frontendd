@@ -4,8 +4,8 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.notificaciones.Notificaci
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.notificaciones.NotificacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.exceptions.NotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
 
@@ -15,22 +15,22 @@ public class NotificacionService {
 
     private final NotificacionesApiClient notificacionesApiClient;
 
-    // Temporal: cuando exista el login, el contacto sale del usuario autenticado
-    @Value("${notificaciones.contacto-demo}")
-    private String contactoDemo;
-
     public List<NotificacionDTO> obtenerTodasLasNotificaciones() {
-        return notificacionesApiClient.obtener(contactoDemo);
+        return notificacionesApiClient.obtener();
     }
 
     /**
-     * El back responde 200 sin cuerpo cuando el id no existe, por eso se valida el null.
+     * El back responde 404 si no existe o es de otro usuario.
      */
     public NotificacionDTO obtenerNotificacionPorId(Long id) {
-        NotificacionDTO notificacion = notificacionesApiClient.obtenerPorId(id);
-        if (notificacion == null) {
+        try {
+            NotificacionDTO notificacion = notificacionesApiClient.obtenerPorId(id);
+            if (notificacion == null) {
+                throw new NotFoundException("Notificacion", id.toString());
+            }
+            return notificacion;
+        } catch (WebClientResponseException.NotFound ex) {
             throw new NotFoundException("Notificacion", id.toString());
         }
-        return notificacion;
     }
 }

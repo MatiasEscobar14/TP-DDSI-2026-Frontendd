@@ -16,12 +16,10 @@ public class NotificacionesApiClient {
         this.webClient = webClient;
     }
 
-    public List<NotificacionDTO> obtener(String contacto) {
+    // El back identifica al usuario por el token que agrega AccessTokenFilter
+    public List<NotificacionDTO> obtener() {
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/notificaciones")
-                        .queryParam("contacto", contacto)
-                        .build())
+                .uri("/notificaciones")
                 .retrieve()
                 .bodyToFlux(NotificacionDTO.class)
                 .collectList()
