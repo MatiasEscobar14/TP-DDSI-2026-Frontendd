@@ -8,7 +8,10 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaHu
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.registro.PersonaJuridicaCreateDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
@@ -115,6 +118,22 @@ public class PersonasApiClient {
                 .bodyValue(dto)
                 .retrieve()
                 .bodyToMono(EntidadBeneficiariaDTO.class)
+                .block();
+    }
+
+    public void importarDonantesCsv(MultipartFile archivoCsv) {
+        MultipartBodyBuilder constructorCuerpoMultipart = new MultipartBodyBuilder();
+        var parteArchivoCsv = constructorCuerpoMultipart.part("archivo", archivoCsv.getResource());
+        if (archivoCsv.getContentType() != null && !archivoCsv.getContentType().isBlank()) {
+            parteArchivoCsv.contentType(MediaType.parseMediaType(archivoCsv.getContentType()));
+        }
+
+        webClient.post()
+                .uri("/donantes/importacion")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(constructorCuerpoMultipart.build()))
+                .retrieve()
+                .toBodilessEntity()
                 .block();
     }
 }
