@@ -34,6 +34,7 @@ public class SecurityConfig {
                         .requestMatchers("/donante/**").hasAnyRole("DONANTE", "DONANTE_HUMANO", "DONANTE_JURIDICO")
                         .requestMatchers("/entidad/notificaciones/**").authenticated()
                         .requestMatchers("/entidad/**").hasRole("ENTIDAD_BENEFICIARIA")
+                        .requestMatchers("/chofer/**").hasRole("CHOFER")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
