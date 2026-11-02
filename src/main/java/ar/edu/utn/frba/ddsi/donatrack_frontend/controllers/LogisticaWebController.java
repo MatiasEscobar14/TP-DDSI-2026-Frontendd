@@ -18,9 +18,28 @@ public class LogisticaWebController {
 
     @GetMapping
     public String verLogistica(Model model) {
-        model.addAttribute("camiones", logisticaService.obtenerCamiones());
-        model.addAttribute("entregas", logisticaService.obtenerEntregas());
-        return "admin/logistica"; 
+        var camiones = logisticaService.obtenerCamiones();
+        var entregas = logisticaService.obtenerEntregas();
+
+        // 1. Calculamos los totales de forma dinámica
+        long totalCamiones = camiones.size();
+
+        long camionesDisponibles = camiones.stream()
+                .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
+                .count();
+
+        long entregasActivas = entregas.stream()
+                .filter(e -> "EN_TRASLADO".equals(e.getEstado())) // Ajusta según tu tipo de EstadoEntrega
+                .count();
+
+        // 2. Los pasamos al modelo para que la vista los lea
+        model.addAttribute("camiones", camiones);
+        model.addAttribute("entregas", entregas);
+        model.addAttribute("totalCamiones", totalCamiones);
+        model.addAttribute("camionesDisponibles", camionesDisponibles);
+        model.addAttribute("entregasActivas", entregasActivas);
+
+        return "admin/logistica";
     }
     @PostMapping("/camiones")
     public String registrarCamion(@ModelAttribute CamionCreateDTO camionDTO) {
@@ -31,5 +50,13 @@ public class LogisticaWebController {
         }
         return "redirect:/admin/logistica";
     }
-
+    @PostMapping("/camiones/eliminar/{patente}")
+    public String eliminarCamion(@PathVariable String patente) {
+        try {
+            logisticaService.eliminarCamion(patente);
+        } catch (Exception e) {
+            log.error("Error al eliminar camión {}: {}", patente, e.getMessage());
+        }
+        return "redirect:/admin/logistica";
+    }
 }

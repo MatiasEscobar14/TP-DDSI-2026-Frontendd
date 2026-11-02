@@ -44,5 +44,12 @@ public class LogisticaService {
             throw e;
         }
     }
-
+    public void eliminarCamion(String patente) {
+        try {
+            camionesApiClient.eliminarCamion(patente); 
+        } catch (WebClientException e) {
+            log.error("No se pudo eliminar el camión con patente {}: {}", patente, e.getMessage());
+            throw e;
+        }
+    }
 }

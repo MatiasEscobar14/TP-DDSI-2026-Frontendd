@@ -35,4 +35,11 @@ public class CamionesApiClient {
                 .toBodilessEntity()
                 .block();
     }
+    public void eliminarCamion(String patente) {
+        webClient.post()
+                .uri("/camiones/eliminar/{patente}", patente)
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
 }

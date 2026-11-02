@@ -14,13 +14,7 @@ public class EntregaDTO {
 
     @JsonAlias({"idEntrega", "_id"})
     public void setIdEntrega(String idEntrega) {
-        System.out.println(">>> ID RECIBIDO DEL BACKEND: " + idEntrega);
         this.id = idEntrega;
-    }
-
-    // Método getter opcional por si alguna parte de tu código sigue pidiendo idEntrega
-    public String getIdEntrega() {
-        return this.id;
     }
 
     private String estado;

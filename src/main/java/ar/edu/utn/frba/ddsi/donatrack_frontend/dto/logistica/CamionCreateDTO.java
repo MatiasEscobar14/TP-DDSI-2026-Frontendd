@@ -5,8 +5,7 @@ import lombok.Data;
 @Data
 public class CamionCreateDTO {
     private String patente;
-    private Double capacidadKilos;
-    private Double volumenM3;
-    private Double alturaM;
-
+    private Double capacidadCarga;
+    private Double capacidadVolumen;
+    private Double altura;
 }
