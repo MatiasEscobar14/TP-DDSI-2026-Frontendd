@@ -36,12 +36,24 @@
         <li class="nav-item" th:if="${#authorization.expression('isAuthenticated()')}">
           <a class="nav-link" th:href="@{/panel}"><i aria-hidden="true"></i> Mi Panel</a>
         </li>
-        <li class="nav-item d-flex align-items-center gap-2" th:if="${estaLogueado}">
-          <span class="navbar-text small text-muted" th:if="${session.usuarioAutenticado != null}" th:text="${session.usuarioAutenticado.username}"></span>
-          <a class="btn btn-outline-primary btn-sm" th:href="@{/auth/cambiar-contrasenia}" title="Cambiar Contraseña">
-            <i class="bi bi-key me-1" aria-hidden="true"></i>Cambiar Contraseña
+        <li class="nav-item dropdown" th:if="${estaLogueado}">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="perfilDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+            <span class="small text-muted" th:if="${session.usuarioAutenticado != null}" th:text="${session.usuarioAutenticado.username}"></span>
           </a>
-          <a class="btn btn-outline-secondary btn-sm" th:href="@{/auth/logout}">Cerrar Sesión</a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="perfilDropdown">
+            <li>
+              <a class="dropdown-item" th:href="@{/auth/cambiar-contrasenia}">
+                <i class="bi bi-key me-2" aria-hidden="true"></i>Cambiar Contraseña
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item text-danger" th:href="@{/auth/logout}">
+                <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar Sesión
+              </a>
+            </li>
+          </ul>
         </li>
         <th:block th:unless="${estaLogueado}">
           <li class="nav-item" th:unless="${ocultarNav == 'login'}">
