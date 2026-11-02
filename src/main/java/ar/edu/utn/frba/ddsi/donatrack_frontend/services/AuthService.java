@@ -3,9 +3,11 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.autenticacion.AutenticacionApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.PersonasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.AuthResponseDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.CambioContraseniaRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.LoginRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RegistroUsuarioDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.CambioContraseniaForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroEntidadForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaFisicaForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaJuridicaForm;
@@ -23,7 +25,6 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.geocodificacion.CoordenadasDT
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.JwtClaimsReader;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.services.GeocodificacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -283,6 +285,36 @@ public class AuthService {
         return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
     }
 
+    public void cambiarContrasenia(CambioContraseniaForm form, UsuarioAutenticado usuario) {
+        if (usuario == null || usuario.getAccessToken() == null || usuario.getAccessToken().isBlank()) {
+            throw new IllegalArgumentException("Tu sesión expiró. Por favor, volvé a iniciar sesión.");
+        }
+        if (form.getContraseniaActual() == null || form.getContraseniaActual().isBlank()) {
+            throw new IllegalArgumentException("La contraseña actual es obligatoria");
+        }
+
+        validarPasswords(form.getNuevaContrasenia(), form.getConfirmarNuevaContrasenia());
+
+        if (form.getContraseniaActual().equals(form.getNuevaContrasenia())) {
+            throw new IllegalArgumentException("La nueva contraseña debe ser distinta a la actual");
+        }
+
+        CambioContraseniaRequestDTO peticion = CambioContraseniaRequestDTO.builder()
+                .contraseniaActual(form.getContraseniaActual())
+                .nuevaContrasenia(form.getNuevaContrasenia())
+                .build();
+
+        try {
+            autenticacionApiClient.cambiarContrasenia(peticion, usuario.getAccessToken());
+        } catch (WebClientResponseException.Unauthorized ex) {
+            throw new IllegalArgumentException("La contraseña actual ingresada es incorrecta");
+        } catch (WebClientResponseException.BadRequest ex) {
+            throw new IllegalArgumentException(extraerMensajeErrorAuth(ex, "Los datos ingresados no son válidos"));
+        } catch (WebClientException ex) {
+            throw new IllegalStateException("No pudimos actualizar tu contraseña en este momento. Intentá nuevamente.", ex);
+        }
+    }
+
     public void cerrarSesion(HttpServletRequest request) {
         SecurityContextHolder.clearContext();
         HttpSession session = request.getSession(false);
@@ -300,6 +332,17 @@ public class AuthService {
             case ENTIDAD_BENEFICIARIA -> "/entidad/donaciones-asignadas";
             case DONANTE, DONANTE_HUMANO, DONANTE_JURIDICO -> "/donante/donaciones";
         };
+    }
+
+    private String extraerMensajeErrorAuth(WebClientResponseException ex, String porDefecto) {
+        try {
+            Map<?, ?> body = ex.getResponseBodyAs(Map.class);
+            if (body != null && body.get("error") instanceof String errorMsg && !errorMsg.isBlank()) {
+                return errorMsg;
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return porDefecto;
     }
 
     private <T> T crearPerfilODeshacer(AuthResponseDTO usuario, Supplier<T> alta) {

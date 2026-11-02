@@ -36,8 +36,11 @@
         <li class="nav-item" th:if="${#authorization.expression('isAuthenticated()')}">
           <a class="nav-link" th:href="@{/panel}"><i aria-hidden="true"></i> Mi Panel</a>
         </li>
-        <li class="nav-item" th:if="${estaLogueado}">
-          <span class="navbar-text small text-muted me-2" th:if="${session.usuarioAutenticado != null}" th:text="${session.usuarioAutenticado.username}"></span>
+        <li class="nav-item d-flex align-items-center gap-2" th:if="${estaLogueado}">
+          <span class="navbar-text small text-muted" th:if="${session.usuarioAutenticado != null}" th:text="${session.usuarioAutenticado.username}"></span>
+          <a class="btn btn-outline-primary btn-sm" th:href="@{/auth/cambiar-contrasenia}" title="Cambiar Contraseña">
+            <i class="bi bi-key me-1" aria-hidden="true"></i>Cambiar Contraseña
+          </a>
           <a class="btn btn-outline-secondary btn-sm" th:href="@{/auth/logout}">Cerrar Sesión</a>
         </li>
         <th:block th:unless="${estaLogueado}">
@@ -58,6 +61,7 @@
 <script th:src="@{/js/mapa.js}"></script>
 
 <div th:replace="~{${contenido} :: contenido}"></div>
+<div th:replace="~{fragments/toast :: exito(mensaje=${exitoContrasenia})}"></div>
 
 <footer th:if="${footer == 'full'}" class="dt-footer py-5">
   <div class="container">

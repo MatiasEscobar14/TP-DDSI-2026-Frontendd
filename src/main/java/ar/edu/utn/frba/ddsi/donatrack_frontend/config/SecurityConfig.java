@@ -20,6 +20,7 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/cambiar-contrasenia").authenticated()
                         .requestMatchers(
                                 "/",
                                 "/donaciones/**",
@@ -52,4 +53,3 @@ public class SecurityConfig {
         return http.build();
     }
 }
-
