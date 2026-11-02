@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.CambioContraseniaForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroEntidadForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaFisicaForm;
@@ -111,9 +112,16 @@ public class AuthController {
 
     @PostMapping("/auth/registrar-persona-fisica")
     public String procesarRegistroPersonaFisica(@ModelAttribute("form") RegistroPersonaFisicaForm form,
+                                                @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
                                                 HttpServletRequest request,
+                                                RedirectAttributes redirectAttributes,
                                                 Model model) {
         try {
+            if (esAdministrador(usuarioAutenticado)) {
+                authService.registrarPersonaFisicaPresencialmente(form);
+                redirectAttributes.addFlashAttribute("exito", "El donante se registró correctamente y se enviaron sus credenciales de acceso.");
+                return "redirect:/admin/donantes";
+            }
             String redirectUrl = authService.registrarPersonaFisica(form, request);
             return "redirect:" + redirectUrl;
         } catch (Exception ex) {
@@ -134,9 +142,16 @@ public class AuthController {
 
     @PostMapping("/auth/registrar-persona-juridica")
     public String procesarRegistroPersonaJuridica(@ModelAttribute("form") RegistroPersonaJuridicaForm form,
+                                                  @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
                                                   HttpServletRequest request,
+                                                  RedirectAttributes redirectAttributes,
                                                   Model model) {
         try {
+            if (esAdministrador(usuarioAutenticado)) {
+                authService.registrarPersonaJuridicaPresencialmente(form);
+                redirectAttributes.addFlashAttribute("exito", "El donante se registró correctamente y se enviaron sus credenciales de acceso.");
+                return "redirect:/admin/donantes";
+            }
             String redirectUrl = authService.registrarPersonaJuridica(form, request);
             return "redirect:" + redirectUrl;
         } catch (Exception ex) {
@@ -168,5 +183,9 @@ public class AuthController {
             model.addAttribute("form", form);
             return "auth/registrar-entidad";
         }
+    }
+
+    private boolean esAdministrador(UsuarioAutenticado usuarioAutenticado) {
+        return usuarioAutenticado != null && usuarioAutenticado.getRol() == RolDTO.ADMIN;
     }
 }

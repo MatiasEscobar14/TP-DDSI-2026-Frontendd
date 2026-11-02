@@ -99,10 +99,30 @@ public class PersonasApiClient {
                 .block();
     }
 
+    public PersonaHumanaDTO registrarPersonaHumanaPresencialmente(PersonaHumanaCreateDTO dto) {
+        return webClient.post()
+                .uri("/personas-humanas/registro-presencial")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(dto)
+                .retrieve()
+                .bodyToMono(PersonaHumanaDTO.class)
+                .block();
+    }
+
     public PersonaJuridicaDTO crearPersonaJuridica(PersonaJuridicaCreateDTO dto, String accessToken) {
         return webClient.post()
                 .uri("/personas-juridicas")
                 .headers(headers -> headers.setBearerAuth(accessToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(dto)
+                .retrieve()
+                .bodyToMono(PersonaJuridicaDTO.class)
+                .block();
+    }
+
+    public PersonaJuridicaDTO registrarPersonaJuridicaPresencialmente(PersonaJuridicaCreateDTO dto) {
+        return webClient.post()
+                .uri("/personas-juridicas/registro-presencial")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(dto)
                 .retrieve()
