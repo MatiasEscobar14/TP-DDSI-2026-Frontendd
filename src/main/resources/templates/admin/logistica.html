@@ -8,6 +8,7 @@
       <p class="text-muted mb-0">Gestiona donaciones, donantes y logística.</p>
     </div>
 
+    <!-- KPIs Superiores -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
@@ -29,7 +30,7 @@
       </div>
       <div class="col-6 col-md-3">
         <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value">12</div></div>
+          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value" th:text="${totalCamiones != null ? totalCamiones : 0}">0</div></div>
           <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
         </div>
       </div>
@@ -80,25 +81,30 @@
     <!-- Gestión de camiones y logística -->
     <div class="card shadow-sm mb-4">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3"><i class="bi bi-truck"></i> Gestión de camiones y logística</h6>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-truck"></i> Gestión de camiones y logística</h6>
+          <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoCamion">
+            <i class="bi bi-plus-lg"></i> Registrar Camión
+          </button>
+        </div>
 
         <div class="row g-3 mb-4">
           <div class="col-md-4">
             <div class="rounded-3 p-3" style="background:#eff6ff;">
               <p class="small text-primary mb-1">Total Camiones</p>
-              <p class="h4 fw-bold mb-0">12</p>
+              <p class="h4 fw-bold mb-0" th:text="${totalCamiones != null ? totalCamiones : 0}">0</p>
             </div>
           </div>
           <div class="col-md-4">
             <div class="rounded-3 p-3" style="background:#ecfdf5;">
               <p class="small mb-1" style="color:var(--dt-green)">Entregas Activas</p>
-              <p class="h4 fw-bold mb-0">7</p>
+              <p class="h4 fw-bold mb-0" th:text="${entregasActivas != null ? entregasActivas : 0}">0</p>
             </div>
           </div>
           <div class="col-md-4">
             <div class="rounded-3 p-3" style="background:#f5f3ff;">
               <p class="small mb-1" style="color:var(--dt-purple)">Camiones Disponibles</p>
-              <p class="h4 fw-bold mb-0">5</p>
+              <p class="h4 fw-bold mb-0" th:text="${camionesDisponibles != null ? camionesDisponibles : 0}">0</p>
             </div>
           </div>
         </div>
@@ -121,22 +127,63 @@
               <td th:text="${camion.conductor != null ? camion.conductor : '-'}">Conductor</td>
               <td th:text="${camion.descripcionDonacion != null ? camion.descripcionDonacion : 'Sin asignar'}">Donación</td>
               <td>
-                <span class="dt-badge dt-badge-en-traslado"
-                      th:text="${camion.estado != null ? camion.estado : 'En Traslado'}">En Traslado</span>
+                <span class="dt-badge"
+                      th:classappend="${camion.estaEnDeposito} ? 'dt-badge-en-deposito' : 'dt-badge-en-traslado'"
+                      th:text="${camion.estaEnDeposito} ? 'En Depósito' : 'En Traslado'">En Traslado</span>
               </td>
               <td th:text="${camion.eta != null ? camion.eta : '-'}">-</td>
               <td>
-                <button type="button" class="btn btn-outline-primary btn-sm"
-                        data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
-                        th:attr="data-camion=${camion.patente},
-                           data-donacion=${camion.descripcionDonacion},
-                           data-entidad=${camion.entidadDestino},
-                           data-conductor=${camion.conductor},
-                           data-eta=${camion.eta},
-                           data-lat=${camion.latitud},
-                           data-lng=${camion.longitud}">
-                  Seguimiento
-                </button>
+                <div class="d-flex gap-2">
+                  <!-- Botón de Seguimiento -->
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
+                          th:attr="data-camion=${camion.patente},
+                             data-donacion=${camion.descripcionDonacion},
+                             data-entidad=${camion.entidadDestino},
+                             data-conductor=${camion.conductor},
+                             data-eta=${camion.eta},
+                             data-lat=${camion.latitud},
+                             data-lng=${camion.longitud}">
+                    Seguimiento
+                  </button>
+
+                  <!-- Botón de Dar de baja -->
+                  <form th:action="@{/admin/logistica/camiones/eliminar/{patente}(patente=${camion.patente})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Estás seguro de dar de baja este camión?');">
+                      Dar de baja
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trazabilidad de Entregas -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3"><i class="bi bi-box-seam"></i> Trazabilidad de Entregas</h6>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+            <tr class="text-muted small">
+              <th>ID Entrega</th>
+              <th>Descripción Donación</th>
+              <th>Camión Asignado</th>
+              <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entrega : ${entregas}">
+              <td th:text="${entrega.id != null ? entrega.id : 'Sin ID'}">ID</td>
+              <td th:text="${entrega.descripcionDonacion != null ? entrega.descripcionDonacion : 'Sin descripción'}">-</td>
+              <td th:text="${entrega.camionPatente != null ? entrega.camionPatente : 'Sin asignar'}">-</td>
+              <td>
+                <span class="badge bg-secondary" th:text="${entrega.estado}">ESTADO</span>
               </td>
             </tr>
             </tbody>
@@ -183,26 +230,40 @@
     </div>
   </div>
 
-  <!-- Modal Asignar Camión -->
-  <div class="modal fade" id="modalAsignarCamion" tabindex="-1" aria-hidden="true">
+  <!-- Modal Registrar Camión (Sin campo código) -->
+  <div class="modal fade" id="modalNuevoCamion" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold">Asignar camión &middot; TRK-003</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <p class="text-muted small mb-1">Donación pendiente de entrega</p>
-          <p class="fw-semibold mb-3">Material educativo para 100 estudiantes</p>
-          <label class="form-label dt-required">Camión</label>
-          <select class="form-select mb-3">
-            <option>TRK-003</option>
-          </select>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-primary">Asignar</button>
-        </div>
+        <form th:action="@{/admin/logistica/camiones}" method="post">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Registrar Nuevo Camión</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Patente</label>
+              <input type="text" class="form-control" name="patente" required placeholder="Ej: AA123BB">
+            </div>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Capacidad (kg)</label>
+                <input type="number" step="0.01" class="form-control" name="capacidadCarga" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Volumen (m³)</label>
+                <input type="number" step="0.01" class="form-control" name="capacidadVolumen" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Altura (m)</label>
+                <input type="number" step="0.01" class="form-control" name="altura" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Camión</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

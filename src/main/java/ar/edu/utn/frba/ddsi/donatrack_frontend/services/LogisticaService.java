@@ -36,4 +36,20 @@ public class LogisticaService {
             return List.of();
         }
     }
+    public void crearCamion(ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO camionDTO) {
+        try {
+            camionesApiClient.crearCamion(camionDTO);
+        } catch (WebClientException e) {
+            log.error("No se pudo registrar el camión en logistica-service: {}", e.getMessage());
+            throw e;
+        }
+    }
+    public void eliminarCamion(String patente) {
+        try {
+            camionesApiClient.eliminarCamion(patente); 
+        } catch (WebClientException e) {
+            log.error("No se pudo eliminar el camión con patente {}: {}", patente, e.getMessage());
+            throw e;
+        }
+    }
 }
