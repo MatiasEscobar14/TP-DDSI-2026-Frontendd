@@ -30,6 +30,7 @@ public class AsignacionesController {
     public String verAsignaciones(Model model) {
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
+        model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
         model.addAttribute("donaciones", asignacionesService.obtenerPendientes());
         return "admin/asignaciones";
     }

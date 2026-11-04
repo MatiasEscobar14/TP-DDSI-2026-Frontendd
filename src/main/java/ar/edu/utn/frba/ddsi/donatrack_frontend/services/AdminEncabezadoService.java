@@ -24,9 +24,14 @@ public class AdminEncabezadoService {
     private static final Locale ES_AR = Locale.forLanguageTag("es-AR");
 
     private final EstadisticasApiClient estadisticasApiClient;
+    private final LogisticaService logisticaService;
 
     public EstadisticasDTO obtenerEstadisticas() {
         return estadisticasApiClient.obtenerEstadisticas();
+    }
+
+    public long obtenerCamionesActivos() {
+        return logisticaService.obtenerCamiones().size();
     }
 
     public List<BarraMensualDTO> obtenerActividadMensual() {

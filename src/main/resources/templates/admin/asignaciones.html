@@ -3,7 +3,7 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, activo='asignaciones')}"></div>
+    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, camionesActivos=${camionesActivos}, activo='asignaciones')}"></div>
 
     <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorGestion}">
       <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>

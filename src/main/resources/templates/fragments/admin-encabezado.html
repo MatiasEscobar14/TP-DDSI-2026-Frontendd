@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <!--
   Encabezado compartido de las vistas de administrador: título, métricas, gráfico mensual y tabbar.
-  estadisticas : EstadisticasDTO | null (si la vista todavía no lo carga, las métricas muestran "—")
-  activo       : tab resaltado, ver layout/tabbar :: admin
+  estadisticas     : EstadisticasDTO | null (si la vista todavía no lo carga, las métricas muestran "—")
+  camionesActivos  : Long | null
+  activo           : tab resaltado, ver layout/tabbar :: admin
   El gráfico lee "actividadMensual" (List<BarraMensualDTO>) del modelo.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<th:block th:fragment="encabezado(estadisticas, activo)">
+<th:block th:fragment="encabezado(estadisticas, camionesActivos, activo)">
 
   <div class="mb-4">
     <h1 class="h3 fw-bold mb-1">Dashboard Administrador</h1>
@@ -15,7 +16,7 @@
   </div>
 
   <div class="row g-3 mb-4">
-    <div class="col-12 col-sm-4">
+    <div class="col-6 col-md-3">
       <div class="dt-metric-card">
         <div>
           <div class="dt-metric-label">Donaciones Totales</div>
@@ -24,7 +25,7 @@
         <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
       </div>
     </div>
-    <div class="col-12 col-sm-4">
+    <div class="col-6 col-md-3">
       <div class="dt-metric-card">
         <div>
           <div class="dt-metric-label">Donantes</div>
@@ -33,13 +34,22 @@
         <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
       </div>
     </div>
-    <div class="col-12 col-sm-4">
+    <div class="col-6 col-md-3">
       <div class="dt-metric-card">
         <div>
           <div class="dt-metric-label">Entidades Beneficiarias</div>
           <div class="dt-metric-value" th:text="${estadisticas?.entidadesBeneficiarias} ?: '—'">42</div>
         </div>
         <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="dt-metric-card">
+        <div>
+          <div class="dt-metric-label">Camiones Activos</div>
+          <div class="dt-metric-value" th:text="${camionesActivos} ?: '—'">12</div>
+        </div>
+        <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
       </div>
     </div>
   </div>

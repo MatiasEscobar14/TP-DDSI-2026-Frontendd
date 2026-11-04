@@ -69,5 +69,6 @@ public class AdminDonantesController {
     private void prepararVista(Model model) {
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
+        model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
     }
 }
