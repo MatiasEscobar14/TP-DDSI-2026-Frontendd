@@ -17,6 +17,7 @@ public record DetalleDonacionDTO(
         String estado,
         String estadoClase,
         String fechaRegistro,
+        String registradoPor,
         String donante,
         List<BienDetalleDTO> bienes,
         List<PasoHistorialDTO> historial,
