@@ -75,7 +75,8 @@
         <label class="form-label dt-required" th:for="|bien-${indice}-vencimiento|">Fecha de vencimiento</label>
         <input type="date" class="form-control" required
                th:id="|bien-${indice}-vencimiento|" th:name="|bienes[${indice}].fechaVencimiento|"
-               th:value="${bien?.fechaVencimiento}">
+               th:value="${bien?.fechaVencimiento}"
+               th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
       </div>
 
       <div class="col-12">
