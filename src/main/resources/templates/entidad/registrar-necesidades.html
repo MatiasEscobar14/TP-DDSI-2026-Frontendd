@@ -89,6 +89,7 @@
                 <span th:text="${necesidad.subcategoria}">Arroz</span>
                 &middot; <span th:text="${necesidad.cantidad}">30 unidades</span>
                 <th:block th:if="${necesidad.frecuencia}">&middot; <span th:text="${necesidad.frecuencia}">Cada 7 días</span></th:block>
+                <th:block th:if="${necesidad.progreso}">&middot; <span th:text="|Recibido: ${necesidad.progreso}|">Recibido: 20 / 30</span></th:block>
               </p>
             </div>
           </div>

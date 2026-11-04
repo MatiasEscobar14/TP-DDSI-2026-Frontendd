@@ -74,7 +74,15 @@ public class EntidadService {
                 recurrente ? "recurrente" : "extraordinaria",
                 recurrente ? frecuencia(necesidad.frecuenciaEnDias()) : null,
                 cantidad(necesidad.cantidadRequerida()),
+                progreso(necesidad.cantidadSatisfecha(), necesidad.cantidadRequerida()),
                 Boolean.TRUE.equals(necesidad.completada()));
+    }
+
+    private String progreso(Integer cantidadSatisfecha, Integer cantidadRequerida) {
+        if (cantidadSatisfecha == null || cantidadRequerida == null) {
+            return null;
+        }
+        return cantidadSatisfecha + " / " + cantidadRequerida;
     }
 
     private String frecuencia(Integer dias) {
