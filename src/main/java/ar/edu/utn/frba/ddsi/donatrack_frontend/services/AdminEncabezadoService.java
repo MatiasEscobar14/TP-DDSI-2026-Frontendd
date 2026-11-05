@@ -31,7 +31,9 @@ public class AdminEncabezadoService {
     }
 
     public long obtenerCamionesActivos() {
-        return logisticaService.obtenerCamiones().size();
+        return logisticaService.obtenerCamiones().stream()
+                .filter(c -> Boolean.FALSE.equals(c.getEstaEnDeposito()))
+                .count();
     }
 
     public List<BarraMensualDTO> obtenerActividadMensual() {

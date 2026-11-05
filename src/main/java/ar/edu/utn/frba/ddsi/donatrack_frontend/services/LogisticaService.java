@@ -27,7 +27,7 @@ public class LogisticaService {
             return List.of();
         }
     }
-
+    
     public List<EntregaDTO> obtenerEntregas() {
         try {
             return entregasApiClient.obtenerEntregas();

@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,21 +17,25 @@ import org.springframework.web.bind.annotation.*;
 public class LogisticaWebController {
 
     private final LogisticaService logisticaService;
-
+    @Autowired
+    private AdminEncabezadoService adminEncabezadoService;
     @GetMapping
     public String verLogistica(Model model) {
         var camiones = logisticaService.obtenerCamiones();
         var entregas = logisticaService.obtenerEntregas();
 
-        // 1. Calculamos los totales de forma dinámica
+
         long totalCamiones = camiones.size();
 
         long camionesDisponibles = camiones.stream()
                 .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
                 .count();
+        long camionesActivos = camiones.stream()
+                .filter(c -> Boolean.FALSE.equals(c.getEstaEnDeposito()))
+                .count();
 
         long entregasActivas = entregas.stream()
-                .filter(e -> "EN_TRASLADO".equals(e.getEstado())) // Ajusta según tu tipo de EstadoEntrega
+                .filter(e -> "EN_TRASLADO".equals(e.getEstado()))
                 .count();
 
         // 2. Los pasamos al modelo para que la vista los lea
@@ -38,7 +44,11 @@ public class LogisticaWebController {
         model.addAttribute("totalCamiones", totalCamiones);
         model.addAttribute("camionesDisponibles", camionesDisponibles);
         model.addAttribute("entregasActivas", entregasActivas);
+        
 
+        model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
+        model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
+        model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
         return "admin/logistica";
     }
     @PostMapping("/camiones")
