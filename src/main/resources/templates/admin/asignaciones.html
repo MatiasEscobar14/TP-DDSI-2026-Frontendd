@@ -3,45 +3,61 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=null, activo='asignaciones')}"></div>
+    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, camionesActivos=${camionesActivos}, activo='asignaciones')}"></div>
+
+    <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorGestion}">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div><strong>No pudimos completar la operación.</strong> <span th:text="${errorGestion}">Mensaje del back.</span></div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
 
     <div class="card shadow-sm">
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Asignar donaciones a Entidades Beneficiarias</h6>
+        <p class="text-muted small mb-3" th:if="${#lists.isEmpty(donaciones)}">
+          No hay donaciones en depósito pendientes de asignación.
+        </p>
 
-        <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div>
-            <p class="fw-semibold mb-1">Material educativo para 100 estudiantes</p>
-            <p class="text-muted small mb-0">Donante: Education First Initiative | Categoría: Educación | Cantidad: 100 unidades</p>
+        <div class="border rounded-3 p-3 mb-3" th:each="donacion : ${donaciones}">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <p class="fw-semibold mb-1" th:text="${donacion.titulo}">Material educativo para 100 estudiantes</p>
+              <p class="text-muted small mb-0">
+                Donante: <span th:text="${donacion.donante}">Education First Initiative</span>
+              </p>
+            </div>
           </div>
-          <div class="d-flex gap-2">
-            <select class="form-select form-select-sm" style="min-width: 220px;">
-              <option>Bright Future School</option>
-              <option>Community Kitchen Network</option>
-              <option>Rural Health Clinic</option>
-            </select>
-            <button type="button" class="btn btn-primary btn-sm">Asignar</button>
-          </div>
-        </div>
 
-        <!-- Esto debería mostrar las donaciones que devuelve el resultado del Matchmaking que sean potenciales asignadas -->
-        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div>
-            <p class="fw-semibold mb-1">Programa de Almuerzo Comunitario</p>
-            <p class="text-muted small mb-0">Donante: Fresh Start Foundation | Categoría: Alimento | Cantidad: 500 unidades</p>
-          </div>
-          <div class="d-flex gap-2">
-            <select class="form-select form-select-sm" style="min-width: 220px;">
-              <option>Community Kitchen Network</option>
-              <option>Bright Future School</option>
-              <option>Rural Health Clinic</option>
+          <!-- Calcula el ranking de necesidades candidatas -->
+          <form method="post" class="mb-2" th:action="@{/admin/asignaciones/{id}/procesar(id=${donacion.id})}">
+            <button type="submit" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-magic" aria-hidden="true"></i>
+              <span th:text="${donacion.procesada} ? 'Recalcular candidatas' : 'Calcular candidatas'">Calcular candidatas</span>
+            </button>
+          </form>
+
+          <!-- Se calculo pero ninguna entidad tiene (todavia) una necesidad compatible -->
+          <p class="text-muted small mb-0" th:if="${donacion.procesada and #lists.isEmpty(donacion.candidatas)}">
+            Ninguna entidad beneficiaria tiene una necesidad pendiente compatible con esta donación.
+          </p>
+
+          <!-- El admin elige, de las necesidades candidatas, cual satisface con esta donacion -->
+          <form method="post" class="d-flex gap-2 flex-wrap"
+                th:if="${donacion.procesada and !#lists.isEmpty(donacion.candidatas)}"
+                th:action="@{/admin/asignaciones/{id}/confirmar(id=${donacion.id})}">
+            <select class="form-select form-select-sm" style="min-width: 280px;" name="necesidadId" required>
+              <option th:each="candidata : ${donacion.candidatas}" th:value="${candidata.necesidadId}"
+                      th:text="|${candidata.entidadNombre} — ${candidata.descripcionNecesidad} (${candidata.tipo}, ${candidata.cantidad})|">
+                Community Kitchen Network — Alimentos no perecederos (Recurrente, 100 unidades)
+              </option>
             </select>
-            <button type="button" class="btn btn-primary btn-sm">Asignar</button>
-          </div>
+            <button type="submit" class="btn btn-primary btn-sm">Asignar</button>
+          </form>
         </div>
       </div>
     </div>
   </main>
 
+  <div th:replace="~{fragments/toast :: exito(mensaje=${exito})}"></div>
 </th:block>
 </html>

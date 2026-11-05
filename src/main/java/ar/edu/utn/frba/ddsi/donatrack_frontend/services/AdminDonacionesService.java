@@ -63,7 +63,7 @@ public class AdminDonacionesService {
 
     public void marcarVencida(Long id, String observacion) {
         String observacionLimpia = observacion != null && !observacion.isBlank() ? observacion.trim() : null;
-        donacionesApiClient.cambiarEstado(id, new CambioEstadoDonacionDTO(EstadoDonacion.VENCIDA, observacionLimpia, null));
+        donacionesApiClient.cambiarEstado(id, new CambioEstadoDonacionDTO(EstadoDonacion.VENCIDA, observacionLimpia));
     }
 
     // Suma la foto del bien (si tiene) a fotos y la referencia por su posicion

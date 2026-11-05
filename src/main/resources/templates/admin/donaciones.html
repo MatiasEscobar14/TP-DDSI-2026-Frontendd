@@ -3,34 +3,7 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, activo='donaciones')}"></div>
-
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Donaciones Totales</div><div class="dt-metric-value">156</div></div>
-          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Donantes Activos</div><div class="dt-metric-value">89</div></div>
-          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-people-fill"></i></span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Entidades Beneficiarias</div><div class="dt-metric-value">42</div></div>
-          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-building"></i></span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Camiones Activos</div><div class="dt-metric-value">12</div></div>
-          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-truck"></i></span>
-        </div>
-      </div>
-    </div>
+    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, camionesActivos=${camionesActivos}, activo='donaciones')}"></div>
 
     <div class="card shadow-sm mb-4">
       <div class="card-body">

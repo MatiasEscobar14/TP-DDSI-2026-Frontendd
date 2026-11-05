@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.autenticacion;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.AuthResponseDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.CambioContraseniaRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.LoginRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RegistroUsuarioDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.TokenResponseDTO;
@@ -45,6 +46,17 @@ public class AutenticacionApiClient {
         webClient.delete()
                 .uri("/api/auth/usuarios/{id}", usuarioId)
                 .headers(headers -> headers.setBearerAuth(accessToken))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+
+    public void cambiarContrasenia(CambioContraseniaRequestDTO request, String accessToken) {
+        webClient.put()
+                .uri("/api/auth/contrasenia")
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
                 .retrieve()
                 .toBodilessEntity()
                 .block();

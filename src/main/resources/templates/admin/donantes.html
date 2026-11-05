@@ -3,7 +3,7 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=null, activo='donantes')}"></div>
+    <div th:replace="~{fragments/admin-encabezado :: encabezado(estadisticas=${estadisticas}, camionesActivos=${camionesActivos}, activo='donantes')}"></div>
 
     <div class="card shadow-sm mb-4" style="background: linear-gradient(135deg, #eff6ff, #f5f3ff);">
       <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
@@ -19,9 +19,20 @@
     <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3"><i class="bi bi-upload"></i> Importar Donantes mediante archivo .CSV</h6>
-        <label class="form-label small">Cargar Archivo .CSV</label>
-        <input type="file" class="form-control mb-2" accept=".csv">
-        <button type="button" class="btn btn-secondary w-100 mb-3"><i class="bi bi-upload"></i> Importar Donantes</button>
+
+        <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorImportacion}" data-enfocar>
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <div>
+            <strong>No pudimos importar el archivo.</strong> <span th:text="${errorImportacion}">Mensaje del back.</span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" th:action="@{/admin/donantes/importacion}">
+          <label class="form-label small" for="archivoCsv">Cargar Archivo .CSV</label>
+          <input type="file" class="form-control mb-2" id="archivoCsv" name="archivo" accept=".csv" required>
+          <button type="submit" class="btn btn-secondary w-100 mb-3"><i class="bi bi-upload"></i> Importar Donantes</button>
+        </form>
         <div class="bg-light rounded-3 p-3 small">
           <p class="fw-semibold mb-1">Formato .CSV:</p>
           <code>TipoPersona,TipoDoc,Documento,Nombre/Razón Social,Email,Teléfono</code>
@@ -85,6 +96,8 @@
       </div>
     </div>
   </main>
+
+  <div th:replace="~{fragments/toast :: exito(mensaje=${exito})}"></div>
 
 </th:block>
 </html>

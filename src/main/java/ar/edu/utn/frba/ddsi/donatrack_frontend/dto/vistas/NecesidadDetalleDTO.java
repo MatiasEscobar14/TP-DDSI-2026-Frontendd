@@ -8,5 +8,6 @@ public record NecesidadDetalleDTO(
         String tipoClase,
         String frecuencia,
         String cantidad,
+        String progreso,
         boolean completada
 ) {}

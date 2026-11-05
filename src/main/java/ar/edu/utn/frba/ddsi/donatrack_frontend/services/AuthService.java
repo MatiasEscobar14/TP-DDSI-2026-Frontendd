@@ -3,9 +3,11 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.autenticacion.AutenticacionApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.PersonasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.AuthResponseDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.CambioContraseniaRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.LoginRequestDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RegistroUsuarioDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.CambioContraseniaForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroEntidadForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaFisicaForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.forms.RegistroPersonaJuridicaForm;
@@ -23,7 +25,6 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.geocodificacion.CoordenadasDT
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.JwtClaimsReader;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAuthenticationToken;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.services.GeocodificacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -69,6 +71,59 @@ public class AuthService {
 
     public String registrarPersonaFisica(RegistroPersonaFisicaForm form, HttpServletRequest request) {
         validarPasswords(form.getPassword(), form.getConfirmarPassword());
+        PersonaHumanaCreateDTO personaDTO = construirPersonaHumanaCreateDTO(form);
+
+        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
+                .nombreDeUsuario(form.getEmail().trim())
+                .contrasenia(form.getPassword())
+                .rol(RolDTO.DONANTE_HUMANO)
+                .build();
+
+        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+        PersonaHumanaDTO persona = crearPerfilODeshacer(authRespuesta,
+                () -> personasApiClient.crearPersonaHumana(personaDTO, authRespuesta.getAccessToken()));
+
+        establecerSesionSpringSecurity(authRespuesta, persona.id(), request);
+        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
+    }
+
+    public void registrarPersonaFisicaPresencialmente(RegistroPersonaFisicaForm form) {
+        PersonaHumanaCreateDTO personaDTO = construirPersonaHumanaCreateDTO(form);
+        try {
+            personasApiClient.registrarPersonaHumanaPresencialmente(personaDTO);
+        } catch (RuntimeException excepcionAlta) {
+            throw new IllegalStateException(mensajeDelAlta(excepcionAlta), excepcionAlta);
+        }
+    }
+
+    public String registrarPersonaJuridica(RegistroPersonaJuridicaForm form, HttpServletRequest request) {
+        validarPasswords(form.getPassword(), form.getConfirmarPassword());
+        PersonaJuridicaCreateDTO personaJuridicaDTO = construirPersonaJuridicaCreateDTO(form);
+
+        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
+                .nombreDeUsuario(form.getEmail().trim())
+                .contrasenia(form.getPassword())
+                .rol(RolDTO.DONANTE_JURIDICO)
+                .build();
+
+        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
+        PersonaJuridicaDTO persona = crearPerfilODeshacer(authRespuesta,
+                () -> personasApiClient.crearPersonaJuridica(personaJuridicaDTO, authRespuesta.getAccessToken()));
+
+        establecerSesionSpringSecurity(authRespuesta, persona.id(), request);
+        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
+    }
+
+    public void registrarPersonaJuridicaPresencialmente(RegistroPersonaJuridicaForm form) {
+        PersonaJuridicaCreateDTO personaJuridicaDTO = construirPersonaJuridicaCreateDTO(form);
+        try {
+            personasApiClient.registrarPersonaJuridicaPresencialmente(personaJuridicaDTO);
+        } catch (RuntimeException excepcionAlta) {
+            throw new IllegalStateException(mensajeDelAlta(excepcionAlta), excepcionAlta);
+        }
+    }
+
+    private PersonaHumanaCreateDTO construirPersonaHumanaCreateDTO(RegistroPersonaFisicaForm form) {
         validarEmail(form.getEmail());
 
         if (form.getNombre() == null || form.getNombre().isBlank()) {
@@ -93,22 +148,14 @@ public class AuthService {
 
         String generoNormalizado = normalizarGenero(form.getGenero());
 
-        List<ContactoDTO> contactos = new ArrayList<>();
-        boolean contactoSms = ("SMS".equalsIgnoreCase(form.getMetodoContacto()) || "TELEFONO".equalsIgnoreCase(form.getMetodoContacto()))
-                && form.getTelefono() != null && !form.getTelefono().isBlank();
-        boolean contactoWa = "WHATSAPP".equalsIgnoreCase(form.getMetodoContacto())
-                && form.getWhatsapp() != null && !form.getWhatsapp().isBlank();
-        boolean contactoCorreo = !contactoSms && !contactoWa;
+        List<ContactoDTO> contactos = construirContactosDonante(
+                form.getEmail(),
+                form.getTelefono(),
+                form.getWhatsapp(),
+                form.getMetodoContacto()
+        );
 
-        contactos.add(new ContactoDTO(form.getEmail().trim(), "CORREO", contactoCorreo));
-        if (form.getTelefono() != null && !form.getTelefono().isBlank()) {
-            contactos.add(new ContactoDTO(form.getTelefono().trim(), "SMS", contactoSms));
-        }
-        if (form.getWhatsapp() != null && !form.getWhatsapp().isBlank()) {
-            contactos.add(new ContactoDTO(form.getWhatsapp().trim(), "WHATSAPP", contactoWa));
-        }
-
-        PersonaHumanaCreateDTO personaDTO = new PersonaHumanaCreateDTO(
+        return new PersonaHumanaCreateDTO(
                 form.getNombre().trim(),
                 form.getApellido().trim(),
                 form.getFechaNacimiento(),
@@ -117,23 +164,9 @@ public class AuthService {
                 generoNormalizado,
                 contactos
         );
-
-        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
-                .nombreDeUsuario(form.getEmail().trim())
-                .contrasenia(form.getPassword())
-                .rol(RolDTO.DONANTE_HUMANO)
-                .build();
-
-        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
-        PersonaHumanaDTO persona = crearPerfilODeshacer(authRespuesta,
-                () -> personasApiClient.crearPersonaHumana(personaDTO, authRespuesta.getAccessToken()));
-
-        establecerSesionSpringSecurity(authRespuesta, persona.id(), request);
-        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
     }
 
-    public String registrarPersonaJuridica(RegistroPersonaJuridicaForm form, HttpServletRequest request) {
-        validarPasswords(form.getPassword(), form.getConfirmarPassword());
+    private PersonaJuridicaCreateDTO construirPersonaJuridicaCreateDTO(RegistroPersonaJuridicaForm form) {
         validarEmail(form.getEmail());
 
         if (form.getRazonSocial() == null || form.getRazonSocial().isBlank()) {
@@ -168,20 +201,12 @@ public class AuthService {
         String tipoOrg = normalizarTipoOrg(form.getTipoOrganizacion());
         String rubro = normalizarRubro(form.getRubro());
 
-        List<ContactoDTO> contactos = new ArrayList<>();
-        boolean contactoSms = ("SMS".equalsIgnoreCase(form.getMetodoContacto()) || "TELEFONO".equalsIgnoreCase(form.getMetodoContacto()))
-                && form.getTelefono() != null && !form.getTelefono().isBlank();
-        boolean contactoWa = "WHATSAPP".equalsIgnoreCase(form.getMetodoContacto())
-                && form.getWhatsapp() != null && !form.getWhatsapp().isBlank();
-        boolean contactoCorreo = !contactoSms && !contactoWa;
-
-        contactos.add(new ContactoDTO(form.getEmail().trim(), "CORREO", contactoCorreo));
-        if (form.getTelefono() != null && !form.getTelefono().isBlank()) {
-            contactos.add(new ContactoDTO(form.getTelefono().trim(), "SMS", contactoSms));
-        }
-        if (form.getWhatsapp() != null && !form.getWhatsapp().isBlank()) {
-            contactos.add(new ContactoDTO(form.getWhatsapp().trim(), "WHATSAPP", contactoWa));
-        }
+        List<ContactoDTO> contactos = construirContactosDonante(
+                form.getEmail(),
+                form.getTelefono(),
+                form.getWhatsapp(),
+                form.getMetodoContacto()
+        );
 
         RepresentanteDTO representante = new RepresentanteDTO(
                 form.getRepresentanteNombre().trim(),
@@ -190,7 +215,7 @@ public class AuthService {
                 form.getRepresentanteTelefono().trim()
         );
 
-        PersonaJuridicaCreateDTO personaJuridicaDTO = new PersonaJuridicaCreateDTO(
+        return new PersonaJuridicaCreateDTO(
                 form.getRazonSocial().trim(),
                 tipoOrg,
                 rubro,
@@ -199,19 +224,27 @@ public class AuthService {
                 contactos,
                 List.of(representante)
         );
+    }
 
-        RegistroUsuarioDTO registroUsuario = RegistroUsuarioDTO.builder()
-                .nombreDeUsuario(form.getEmail().trim())
-                .contrasenia(form.getPassword())
-                .rol(RolDTO.DONANTE_JURIDICO)
-                .build();
+    private List<ContactoDTO> construirContactosDonante(String email,
+                                                        String telefono,
+                                                        String whatsapp,
+                                                        String metodoContacto) {
+        List<ContactoDTO> contactos = new ArrayList<>();
+        boolean contactoSms = ("SMS".equalsIgnoreCase(metodoContacto) || "TELEFONO".equalsIgnoreCase(metodoContacto))
+                && telefono != null && !telefono.isBlank();
+        boolean contactoWa = "WHATSAPP".equalsIgnoreCase(metodoContacto)
+                && whatsapp != null && !whatsapp.isBlank();
+        boolean contactoCorreo = !contactoSms && !contactoWa;
 
-        AuthResponseDTO authRespuesta = autenticacionApiClient.registrar(registroUsuario);
-        PersonaJuridicaDTO persona = crearPerfilODeshacer(authRespuesta,
-                () -> personasApiClient.crearPersonaJuridica(personaJuridicaDTO, authRespuesta.getAccessToken()));
-
-        establecerSesionSpringSecurity(authRespuesta, persona.id(), request);
-        return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
+        contactos.add(new ContactoDTO(email.trim(), "CORREO", contactoCorreo));
+        if (telefono != null && !telefono.isBlank()) {
+            contactos.add(new ContactoDTO(telefono.trim(), "SMS", contactoSms));
+        }
+        if (whatsapp != null && !whatsapp.isBlank()) {
+            contactos.add(new ContactoDTO(whatsapp.trim(), "WHATSAPP", contactoWa));
+        }
+        return contactos;
     }
 
     public String registrarEntidad(RegistroEntidadForm form, HttpServletRequest request) {
@@ -283,6 +316,36 @@ public class AuthService {
         return obtenerUrlRedireccionPorRol(authRespuesta.getRol());
     }
 
+    public void cambiarContrasenia(CambioContraseniaForm form, UsuarioAutenticado usuario) {
+        if (usuario == null || usuario.getAccessToken() == null || usuario.getAccessToken().isBlank()) {
+            throw new IllegalArgumentException("Tu sesión expiró. Por favor, volvé a iniciar sesión.");
+        }
+        if (form.getContraseniaActual() == null || form.getContraseniaActual().isBlank()) {
+            throw new IllegalArgumentException("La contraseña actual es obligatoria");
+        }
+
+        validarPasswords(form.getNuevaContrasenia(), form.getConfirmarNuevaContrasenia());
+
+        if (form.getContraseniaActual().equals(form.getNuevaContrasenia())) {
+            throw new IllegalArgumentException("La nueva contraseña debe ser distinta a la actual");
+        }
+
+        CambioContraseniaRequestDTO peticion = CambioContraseniaRequestDTO.builder()
+                .contraseniaActual(form.getContraseniaActual())
+                .nuevaContrasenia(form.getNuevaContrasenia())
+                .build();
+
+        try {
+            autenticacionApiClient.cambiarContrasenia(peticion, usuario.getAccessToken());
+        } catch (WebClientResponseException.Unauthorized ex) {
+            throw new IllegalArgumentException("La contraseña actual ingresada es incorrecta");
+        } catch (WebClientResponseException.BadRequest ex) {
+            throw new IllegalArgumentException(extraerMensajeErrorAuth(ex, "Los datos ingresados no son válidos"));
+        } catch (WebClientException ex) {
+            throw new IllegalStateException("No pudimos actualizar tu contraseña en este momento. Intentá nuevamente.", ex);
+        }
+    }
+
     public void cerrarSesion(HttpServletRequest request) {
         SecurityContextHolder.clearContext();
         HttpSession session = request.getSession(false);
@@ -300,6 +363,17 @@ public class AuthService {
             case ENTIDAD_BENEFICIARIA -> "/entidad/donaciones-asignadas";
             case DONANTE, DONANTE_HUMANO, DONANTE_JURIDICO -> "/donante/donaciones";
         };
+    }
+
+    private String extraerMensajeErrorAuth(WebClientResponseException ex, String porDefecto) {
+        try {
+            Map<?, ?> body = ex.getResponseBodyAs(Map.class);
+            if (body != null && body.get("error") instanceof String errorMsg && !errorMsg.isBlank()) {
+                return errorMsg;
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return porDefecto;
     }
 
     private <T> T crearPerfilODeshacer(AuthResponseDTO usuario, Supplier<T> alta) {

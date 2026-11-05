@@ -89,6 +89,7 @@ public class AdminDonacionesController {
         model.addAttribute("donacionForm", donacionForm);
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
+        model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
         model.addAttribute("donaciones", donacionesService.buscarConDonante(filtro));
         model.addAttribute("estados", EstadoDonacion.values());
         model.addAttribute("categorias", donacionesService.obtenerCategorias());

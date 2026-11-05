@@ -3,7 +3,7 @@
  *
  * Los datos llegan como JSON en el atributo data-detalle del elemento que abre el modal:
  * {
- *   titulo, descripcion, categoria, subcategoria, estado, estadoClase, fechaRegistro,   // titulo ya incluye subcategoria y vencimiento
+ *   titulo, descripcion, categoria, subcategoria, estado, estadoClase, fechaRegistro, registradoPor,   // titulo ya incluye subcategoria y vencimiento; registradoPor puede ser null
  *   donante,                                    // se omite en vistas públicas
  *   bienes:    [{ descripcion, cantidad, detalle, foto }],   // foto: URL | null
  *   historial: [{ estado, fecha, observacion }],
@@ -98,6 +98,9 @@
 
     $('detalleDescripcion').textContent = d.descripcion;
     $('detalleFechaRegistro').textContent = d.fechaRegistro;
+    if ($('detalleRegistradoPor')) {
+      $('detalleRegistradoPor').textContent = d.registradoPor ? ' por ' + d.registradoPor : '';
+    }
     if ($('detalleDonante')) {
       $('detalleDonante').textContent = d.donante || '—';
     }

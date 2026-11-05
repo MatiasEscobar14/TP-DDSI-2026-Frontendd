@@ -90,6 +90,7 @@ public class DonacionesService {
                 estado != null ? estado.getEtiqueta() : null,
                 estado != null ? estado.name().toLowerCase(Locale.ROOT).replace('_', '-') : null,
                 formatear(donacion.fechaCreacion()),
+                conDonante ? registradoPor(donacion) : null,
                 conDonante ? donacion.nombreDonante() : null,
                 listaOVacia(donacion.bienes()).stream().map(this::aBienDetalle).toList(),
                 listaOVacia(donacion.historialEstados()).stream()
@@ -101,6 +102,15 @@ public class DonacionesService {
                 entidad,
                 estado == EstadoDonacion.ENTREGADA && tieneCoordenadas(entidad)
         );
+    }
+
+    // El paso de historial sin estado anterior es el alta de la donación
+    private String registradoPor(DonacionDTO donacion) {
+        return listaOVacia(donacion.historialEstados()).stream()
+                .filter(paso -> paso.estadoAnterior() == null)
+                .map(HistorialEstadoDonacionDTO::usuarioResponsable)
+                .findFirst()
+                .orElse(null);
     }
 
     // Formatea el titulo de las donaciones en caso de que una sola donación se segmente en varias distintas
