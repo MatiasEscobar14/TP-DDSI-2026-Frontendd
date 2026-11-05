@@ -1,0 +1,24 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tpa-frontend
+    restart: unless-stopped
+    environment:
+      DONACIONES_URL: http://donaciones-service:8080
+      NOTIFICACIONES_URL: http://notificaciones-service:8081
+      INCENTIVOS_URL: http://incentivos-service:8082
+      LOGISTICA_URL: http://logistica-service:8083
+      AUTENTICACION_URL: http://autenticacion-service:8085
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+      NOTIFICACIONES_CONTACTO_DEMO: ${NOTIFICACIONES_CONTACTO_DEMO:-}
+    ports:
+      - "8089:8089"
+    networks:
+      - tpa-network
+
+# Se conecta a la red creada por el docker-compose.yml del backend
+networks:
+  tpa-network:
+    external: true
