@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 public class CamionDTO {
+    @JsonAlias({"idCamion"})
     private String id;
     private String patente;
     @JsonAlias({"conductor", "nombreConductor", "chofer", "nombreChofer"})

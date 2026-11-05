@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
 
 @Slf4j
 @Controller
@@ -16,10 +17,14 @@ public class LogisticaWebController {
 
     private final LogisticaService logisticaService;
 
+    @Value("${service.logistica.url}")
+    private String logisticaUrl;
+
     @GetMapping
     public String verLogistica(Model model) {
         var camiones = logisticaService.obtenerCamiones();
         var entregas = logisticaService.obtenerEntregas();
+        model.addAttribute("logisticaWsUrl", logisticaUrl + "/ws");
 
         // 1. Calculamos los totales de forma dinámica
         long totalCamiones = camiones.size();
@@ -59,4 +64,8 @@ public class LogisticaWebController {
         }
         return "redirect:/admin/logistica";
     }
+
+
+
+
 }

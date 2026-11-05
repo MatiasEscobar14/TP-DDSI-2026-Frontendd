@@ -137,7 +137,9 @@
                   <!-- Botón de Seguimiento -->
                   <button type="button" class="btn btn-outline-primary btn-sm"
                           data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
-                          th:attr="data-camion=${camion.patente},
+                          th:attr="
+                             data-id=${camion.id},
+                             data-camion=${camion.patente},
                              data-donacion=${camion.descripcionDonacion},
                              data-entidad=${camion.entidadDestino},
                              data-conductor=${camion.conductor},
@@ -268,20 +270,77 @@
     </div>
   </div>
 
-  <script>
-    document.getElementById('modalSeguimiento').addEventListener('shown.bs.modal', function (event) {
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+
+  <script th:inline="javascript">
+    const WS_URL = /*[[${logisticaWsUrl}]]*/ 'http://localhost:8083/ws';
+    let stompClient = null;
+
+    const modalSeguimiento = document.getElementById('modalSeguimiento');
+
+    modalSeguimiento.addEventListener('shown.bs.modal', function (event) {
       var btn = event.relatedTarget;
       document.getElementById('seguimientoCamion').textContent = btn.dataset.camion;
       document.getElementById('seguimientoDonacion').textContent = btn.dataset.donacion;
       document.getElementById('seguimientoEntidad').textContent = btn.dataset.entidad;
       document.getElementById('seguimientoEta').textContent = btn.dataset.eta;
 
-      initDonationMap('dt-map-seguimiento', [{
-        lat: parseFloat(btn.dataset.lat),
-        lng: parseFloat(btn.dataset.lng),
+      var latInicial = parseFloat(btn.dataset.lat);
+      var lngInicial = parseFloat(btn.dataset.lng);
+      // Si el camión todavía no reportó ubicación, se abre el mapa sin marcador hasta el primer mensaje
+      initDonationMap('dt-map-seguimiento', isNaN(latInicial) || isNaN(lngInicial) ? [] : [{
+        lat: latInicial,
+        lng: lngInicial,
         titulo: btn.dataset.camion,
         detalle: btn.dataset.donacion + ' &middot; ETA ' + btn.dataset.eta
       }]);
+
+      var topico = '/topic/camiones/' + btn.dataset.id + '/ubicacion';
+
+      stompClient = new StompJs.Client({
+        webSocketFactory: function () { return new SockJS(WS_URL); },
+        reconnectDelay: 5000
+      });
+
+      stompClient.onConnect = function () {
+        console.log('[Seguimiento] suscripto a', topico);
+
+        stompClient.subscribe(topico, function (msg) {
+          var u = JSON.parse(msg.body);
+          var entry = __dtMapRegistry['dt-map-seguimiento'];
+          var posicion = L.latLng(u.latitud, u.longitud);
+          var marcador = null;
+          entry.markersLayer.eachLayer(function (capa) { marcador = capa; });
+
+          if (!marcador) {
+            // Primera ubicación recibida: crea el marcador y centra una sola vez
+            initDonationMap('dt-map-seguimiento', [{
+              lat: u.latitud,
+              lng: u.longitud,
+              titulo: btn.dataset.camion,
+              detalle: u.direccion + ' &middot; ' + u.fechaHora
+            }]);
+            return;
+          }
+
+          // Mueve el marcador existente sin tocar el zoom; solo desplaza el mapa si el camión sale de la vista
+          marcador.setLatLng(posicion);
+          marcador.setPopupContent('<strong>' + btn.dataset.camion + '</strong><br>' + u.direccion + ' &middot; ' + u.fechaHora);
+          if (!entry.map.getBounds().contains(posicion)) {
+            entry.map.panTo(posicion);
+          }
+        });
+      };
+
+      stompClient.activate();
+    });
+
+    modalSeguimiento.addEventListener('hidden.bs.modal', function () {
+      if (stompClient) {
+        stompClient.deactivate();
+        stompClient = null;
+      }
     });
   </script>
 </th:block>
