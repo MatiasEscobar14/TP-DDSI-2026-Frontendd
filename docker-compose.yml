@@ -14,7 +14,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
       NOTIFICACIONES_CONTACTO_DEMO: ${NOTIFICACIONES_CONTACTO_DEMO:-}
     ports:
-      - "8089:8089"
+      - "127.0.0.1:8089:8089"
     networks:
       - tpa-network
 
