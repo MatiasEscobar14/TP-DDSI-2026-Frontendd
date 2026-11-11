@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: tpa-frontend
-    restart: unless-stopped
+    restart: always
     environment:
       DONACIONES_URL: http://donaciones-service:8080
       NOTIFICACIONES_URL: http://notificaciones-service:8081
