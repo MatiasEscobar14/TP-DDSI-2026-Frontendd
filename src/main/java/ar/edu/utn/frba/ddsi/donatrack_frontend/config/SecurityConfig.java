@@ -29,6 +29,8 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/img/**",
                                 "/favicon.ico",
+                                "/actuator/health",
+                                "/actuator/health/**",
                                 "/error/**"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")

@@ -15,6 +15,14 @@ services:
       NOTIFICACIONES_CONTACTO_DEMO: ${NOTIFICACIONES_CONTACTO_DEMO:-}
     ports:
       - "127.0.0.1:8089:8089"
+    labels:
+      reinicio-automatico: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8089/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
       - tpa-network
 
