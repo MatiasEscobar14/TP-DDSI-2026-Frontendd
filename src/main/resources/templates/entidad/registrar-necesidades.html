@@ -90,6 +90,11 @@
                 &middot; <span th:text="${necesidad.cantidad}">30 unidades</span>
                 <th:block th:if="${necesidad.frecuencia}">&middot; <span th:text="${necesidad.frecuencia}">Cada 7 días</span></th:block>
                 <th:block th:if="${necesidad.progreso}">&middot; <span th:text="|Recibido: ${necesidad.progreso}|">Recibido: 20 / 30</span></th:block>
+                <th:block th:if="${necesidad.porcentajeCobertura != null}">&middot; <span th:text="|${necesidad.porcentajeCobertura}% cubierto|">67% cubierto</span></th:block>
+                <th:block th:if="${necesidad.faltante}">&middot; <span th:text="${necesidad.faltante}">Faltan 10 unidades</span></th:block>
+              </p>
+              <p class="small text-muted mb-0" th:if="${necesidad.periodo}" th:text="${necesidad.periodo}">
+                Período vigente del 01/12/2026 al 07/12/2026 · se renueva el 08/12/2026
               </p>
             </div>
           </div>

@@ -9,5 +9,8 @@ public record NecesidadDetalleDTO(
         String frecuencia,
         String cantidad,
         String progreso,
+        Integer porcentajeCobertura,
+        String faltante,
+        String periodo,
         boolean completada
 ) {}

@@ -17,6 +17,8 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.NecesidadDetalleDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -25,6 +27,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EntidadService {
 
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DonacionFiltroDTO SIN_FILTROS = new DonacionFiltroDTO(null, null, null, null, null, null);
 
     private final EntidadesApiClient entidadesApiClient;
@@ -75,7 +78,39 @@ public class EntidadService {
                 recurrente ? frecuencia(necesidad.frecuenciaEnDias()) : null,
                 cantidad(necesidad.cantidadRequerida()),
                 progreso(necesidad.cantidadSatisfecha(), necesidad.cantidadRequerida()),
+                porcentajeCobertura(necesidad.cantidadSatisfecha(), necesidad.cantidadRequerida()),
+                faltante(necesidad.cantidadSatisfecha(), necesidad.cantidadRequerida()),
+                recurrente ? periodo(necesidad.fechaInicioPeriodo(), necesidad.frecuenciaEnDias()) : null,
                 Boolean.TRUE.equals(necesidad.completada()));
+    }
+
+    // Se limita a 100: la cantidad recibida puede superar a la solicitada
+    private Integer porcentajeCobertura(Integer cantidadSatisfecha, Integer cantidadRequerida) {
+        if (cantidadSatisfecha == null || cantidadRequerida == null || cantidadRequerida <= 0) {
+            return null;
+        }
+        return Math.min(100, cantidadSatisfecha * 100 / cantidadRequerida);
+    }
+
+    private String faltante(Integer cantidadSatisfecha, Integer cantidadRequerida) {
+        if (cantidadSatisfecha == null || cantidadRequerida == null || cantidadSatisfecha >= cantidadRequerida) {
+            return null;
+        }
+        int restante = cantidadRequerida - cantidadSatisfecha;
+        return (restante == 1 ? "Falta " : "Faltan ") + cantidad(restante);
+    }
+
+    // El período vence a los frecuenciaEnDias días de su inicio; al vencer, el back lo renueva solo
+    private String periodo(LocalDate inicio, Integer frecuenciaEnDias) {
+        if (inicio == null || frecuenciaEnDias == null) {
+            return null;
+        }
+        LocalDate renovacion = inicio.plusDays(frecuenciaEnDias);
+        if (!LocalDate.now().isBefore(renovacion)) {
+            return "Período del " + FORMATO_FECHA.format(inicio) + " vencido · pendiente de renovación automática";
+        }
+        return "Período vigente del " + FORMATO_FECHA.format(inicio) + " al " + FORMATO_FECHA.format(renovacion.minusDays(1))
+                + " · se renueva el " + FORMATO_FECHA.format(renovacion);
     }
 
     private String progreso(Integer cantidadSatisfecha, Integer cantidadRequerida) {
