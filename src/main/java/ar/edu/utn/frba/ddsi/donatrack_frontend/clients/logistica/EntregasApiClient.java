@@ -18,13 +18,28 @@ public class EntregasApiClient {
      * Obtiene la lista de entregas registradas en el servicio de logística.
      */
     public List<EntregaDTO> obtenerEntregas() {
+        String jsonResponse = webClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/entregas").build())
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+
+        System.out.println(">>> JSON CRUDO DE ENTREGAS: " + jsonResponse);
+
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/entregas")
-                        .build())
+                .uri(uriBuilder -> uriBuilder.path("/entregas").build())
                 .retrieve()
                 .bodyToFlux(EntregaDTO.class)
                 .collectList()
+                .block();
+    }
+    public void asignarCamion(String idEntrega, String idCamion) {
+        webClient.post()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/entregas/{idEntrega}/camion/{idCamion}") // Ajustá la ruta según tu backend
+                        .build(idEntrega, idCamion))
+                .retrieve()
+                .toBodilessEntity()
                 .block();
     }
 }
