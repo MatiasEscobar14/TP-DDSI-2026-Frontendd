@@ -46,13 +46,13 @@
         </div>
       </form>
 
-      <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}">
-        <div class="col-md-6 col-lg-4" th:each="donacion : ${donaciones}">
-          <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
-            data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
-            th:aria-label="|Ver detalle de ${donacion.titulo}|"
-            th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
-            <div class="dt-donation-body">
+      <div class="dt-grilla-cards" th:unless="${#lists.isEmpty(donaciones)}" data-paginacion data-tamanio-pagina="5">
+        <div th:each="donacion : ${donaciones}">
+          <div class="dt-donation-card dt-donation-card--clickable">
+            <div class="dt-donation-body dt-donation-trigger" role="button" tabindex="0"
+              data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
+              th:aria-label="|Ver detalle de ${donacion.titulo}|"
+              th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
               <div class="d-flex justify-content-between mb-2">
                 <span class="dt-badge dt-badge-categoria" th:text="${donacion.categoria}">Alimento</span>
                 <span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">En Traslado</span>
