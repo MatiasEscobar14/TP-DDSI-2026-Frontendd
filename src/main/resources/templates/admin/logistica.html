@@ -76,6 +76,7 @@
                     Seguimiento
                   </button>
 
+
                   <!-- Botón de Dar de baja -->
                   <form th:action="@{/admin/logistica/camiones/eliminar/{patente}(patente=${camion.patente})}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Estás seguro de dar de baja este camión?');">
