@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.forms.NecesidadForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.error.ErrorResponseDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.exceptions.ValidationException;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.EntidadService;
@@ -15,10 +16,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 @Slf4j
 @Controller
@@ -42,6 +48,25 @@ public class EntidadController {
         return "entidad/donaciones-asignadas";
     }
 
+    @PostMapping("/donaciones-asignadas/{id}/confirmar-recepcion")
+    @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DONACION')")
+    public String confirmarRecepcion(@PathVariable Long id, @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos,
+                                     @AuthenticationPrincipal UsuarioAutenticado usuario,
+                                     RedirectAttributes redirectAttributes) {
+        if (usuario.getEntidadId() == null) {
+            return "redirect:/entidad/donaciones-asignadas";
+        }
+        try {
+            entidadService.confirmarRecepcion(usuario.getEntidadId(), id, fotos, usuario.getUsername());
+            redirectAttributes.addFlashAttribute("exito", "Se confirmó la recepción de la donación #" + id + ".");
+        } catch (ValidationException ex) {
+            redirectAttributes.addFlashAttribute("errorRecepcion", ex.getMessage());
+        } catch (WebClientResponseException.BadRequest | WebClientResponseException.UnprocessableEntity ex) {
+            redirectAttributes.addFlashAttribute("errorRecepcion", mensajeDelBackend(ex, "Las fotos no son válidas."));
+        }
+        return "redirect:/entidad/donaciones-asignadas";
+    }
+
     @GetMapping("/registrar-necesidades")
     @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('REGISTRAR_NECESIDADES')")
     public String necesidades(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
@@ -63,7 +88,7 @@ public class EntidadController {
             redirectAttributes.addFlashAttribute("exito", "Se registró la necesidad.");
             return "redirect:/entidad/registrar-necesidades";
         } catch (WebClientResponseException.BadRequest ex) {
-            model.addAttribute("errorRegistro", mensajeDelBackend(ex));
+            model.addAttribute("errorRegistro", mensajeDelBackend(ex, "La necesidad tiene datos inválidos."));
             prepararVistaNecesidades(usuario, model, necesidadForm);
             return "entidad/registrar-necesidades";
         }
@@ -88,7 +113,7 @@ public class EntidadController {
     }
 
     // Mismo criterio que AdminDonacionesController: si el cuerpo no tiene el formato esperado se usa un mensaje genérico
-    private String mensajeDelBackend(WebClientResponseException ex) {
+    private String mensajeDelBackend(WebClientResponseException ex, String mensajePorDefecto) {
         try {
             ErrorResponseDTO error = ex.getResponseBodyAs(ErrorResponseDTO.class);
             if (error != null && error.message() != null && !error.message().isBlank()) {
@@ -97,6 +122,6 @@ public class EntidadController {
         } catch (RuntimeException e) {
             log.debug("No se pudo leer el cuerpo de error del backend", e);
         }
-        return "La necesidad tiene datos inválidos.";
+        return mensajePorDefecto;
     }
 }

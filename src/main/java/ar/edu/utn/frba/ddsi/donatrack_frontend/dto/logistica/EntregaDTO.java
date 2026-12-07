@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.List;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -18,7 +19,10 @@ public class EntregaDTO {
     }
 
     private String estado;
+    private Long idDonacion;
     private String descripcionDonacion;
+    private LocalDateTime fechaEntrega;
+    private List<FotoEntregaDTO> fotos;
     private CamionDTO camionResponsable;
     private String conductor;
     private List<HistorialEstadoEntregaDTO> historialEstados;
