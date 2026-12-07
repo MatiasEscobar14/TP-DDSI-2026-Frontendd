@@ -50,7 +50,7 @@
               <th>Acciones</th>
             </tr>
             </thead>
-            <tbody>
+            <tbody data-paginacion data-tamanio-pagina="10">
             <tr th:each="camion : ${camiones}">
               <td th:text="${camion.patente}">TRK-001</td>
               <td th:text="${camion.conductor != null ? camion.conductor : '-'}">Conductor</td>
@@ -107,7 +107,7 @@
               <th>Estado</th>
             </tr>
             </thead>
-            <tbody>
+            <tbody data-paginacion data-tamanio-pagina="10">
             <tr th:each="entrega : ${entregas}">
               <td th:text="${entrega.id != null ? entrega.id : 'Sin ID'}">ID</td>
               <td th:text="${entrega.descripcionDonacion != null ? entrega.descripcionDonacion : 'Sin descripción'}">-</td>

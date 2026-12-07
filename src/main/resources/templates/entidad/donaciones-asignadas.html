@@ -38,7 +38,7 @@
         </div>
       </form>
 
-      <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}">
+      <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}" data-paginacion data-tamanio-pagina="5">
         <div class="col-md-6 col-lg-4" th:each="donacion : ${donaciones}">
           <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
             data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"

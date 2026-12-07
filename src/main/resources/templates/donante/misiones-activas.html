@@ -16,6 +16,7 @@
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Misiones En Progreso</h6>
 
+        <div data-paginacion data-tamanio-pagina="10">
         <div class="mb-4" th:each="m : ${misiones}">
           <p class="fw-semibold mb-1" th:text="${m.nombre()}">Nombre</p>
           <p class="small text-muted mb-0">Progreso actual: <span th:text="${m.progresoActual()}">0</span></p>
@@ -23,6 +24,7 @@
         </div>
 
         <p class="text-muted mb-0" th:if="${#lists.isEmpty(misiones)}">No hay misiones en progreso.</p>
+        </div>
       </div>
     </div>
 

@@ -24,8 +24,6 @@ public class EntregasApiClient {
                 .bodyToMono(String.class)
                 .block();
 
-        System.out.println(">>> JSON CRUDO DE ENTREGAS: " + jsonResponse);
-
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/entregas").build())
                 .retrieve()

@@ -40,7 +40,7 @@
     <div class="card shadow-sm">
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Notificaciones</h6>
-        <div class="list-group list-group-flush">
+        <div class="list-group list-group-flush" data-paginacion data-tamanio-pagina="10">
           <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3" th:each="notificacion : ${notificaciones}">
             <div>
               <p class="fw-semibold mb-1" th:switch="${notificacion.tipoNotificacion?.name()}">
