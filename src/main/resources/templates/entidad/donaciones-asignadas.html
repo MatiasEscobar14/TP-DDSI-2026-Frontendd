@@ -6,6 +6,14 @@
     <div th:replace="~{fragments/entidad-encabezado :: encabezado(encabezado=${encabezado}, activo='donaciones-asignadas')}"></div>
 
     <th:block th:unless="${perfilFaltante}">
+      <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorRecepcion}">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <div>
+          <strong>No pudimos confirmar la recepción.</strong> <span th:text="${errorRecepcion}">Mensaje del back.</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+
       <form class="row g-2 mb-4" method="get" th:action="@{/entidad/donaciones-asignadas}" th:object="${filtro}">
         <div class="col-12 col-md">
           <select class="form-select" th:field="*{estado}" aria-label="Estado">
@@ -38,7 +46,7 @@
         </div>
       </form>
 
-      <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}" data-paginacion data-tamanio-pagina="5">
+      <div class="row g-4" th:unless="${#lists.isEmpty(donaciones)}">
         <div class="col-md-6 col-lg-4" th:each="donacion : ${donaciones}">
           <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
             data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
@@ -55,6 +63,14 @@
               </p>
               <p class="small mb-0"><i class="bi bi-calendar3" aria-hidden="true"></i> <span th:text="${donacion.fechaRegistro}">27/3/2026</span></p>
             </div>
+            <div class="dt-donation-footer" th:if="${donacion.estadoClase == 'en-traslado'}">
+              <button type="button" class="btn btn-primary btn-sm w-100"
+                data-bs-toggle="modal" data-bs-target="#modalConfirmarRecepcion"
+                th:data-accion="@{/entidad/donaciones-asignadas/{id}/confirmar-recepcion(id=${donacion.id})}"
+                th:data-titulo="${donacion.titulo}">
+                <i class="bi bi-camera" aria-hidden="true"></i> Confirmar recepción
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -70,5 +86,31 @@
 
   <!-- publico=true oculta la fila "Donante" -->
   <div th:replace="~{fragments/detalle-donacion :: modal(publico=true)}"></div>
+
+  <!-- Un solo modal para todas las cards: confirmar-recepcion.js completa el título y la acción del form -->
+  <div class="modal fade" id="modalConfirmarRecepcion" tabindex="-1" aria-hidden="true" aria-labelledby="confirmarRecepcionTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="post" enctype="multipart/form-data" th:action="@{/entidad/donaciones-asignadas}">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="confirmarRecepcionTitulo">Confirmar recepción</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small">Subí al menos una foto de los bienes recibidos de: <strong data-recepcion-titulo></strong>.</p>
+          <label for="fotosRecepcion" class="form-label">Fotos</label>
+          <input type="file" class="form-control" id="fotosRecepcion" name="fotos" accept="image/*" multiple required>
+          <div class="invalid-feedback" data-recepcion-error></div>
+          <div class="form-text">Hasta 5 MB por foto y 10 MB en total.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle" aria-hidden="true"></i> Confirmar recepción</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments/toast :: exito(mensaje=${exito})}"></div>
+  <script th:src="@{/js/confirmar-recepcion.js}"></script>
 </th:block>
 </html>
