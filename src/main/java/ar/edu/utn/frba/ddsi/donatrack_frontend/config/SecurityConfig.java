@@ -34,6 +34,7 @@ public class SecurityConfig {
                                 "/error/**"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/chofer/**").hasRole("CHOFER")
                         .requestMatchers("/donante/**").hasAnyRole("DONANTE", "DONANTE_HUMANO", "DONANTE_JURIDICO")
                         .requestMatchers("/entidad/notificaciones/**").authenticated()
                         .requestMatchers("/entidad/**").hasRole("ENTIDAD_BENEFICIARIA")
