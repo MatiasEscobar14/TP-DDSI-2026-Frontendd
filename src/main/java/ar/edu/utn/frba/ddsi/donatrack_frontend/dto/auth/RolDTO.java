@@ -5,5 +5,6 @@ public enum RolDTO {
     DONANTE_HUMANO,
     DONANTE_JURIDICO,
     ENTIDAD_BENEFICIARIA,
+    CHOFER,
     ADMIN
 }

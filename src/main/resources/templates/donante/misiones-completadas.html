@@ -1,22 +1,14 @@
 <!DOCTYPE html>
-<html th:replace="~{layout/base :: html(titulo='DonaTrack - Donante - Misiones Completadas', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
-<th:block th:fragment="contenido">
-
-  <main class="container py-4">
-    <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard</h1>
-      <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
-    </div>
-
-    <div th:replace="~{layout/tabbar :: donante(activo='misiones')}"></div>
-
-    <div th:replace="~{layout/tabbar :: misiones(activo='completadas')}"></div>
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Incentivos', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido"><main class="container py-4">
+<div th:replace="~{fragments/incentivos :: misiones}"></div>
+</main></th:block></html>
 
     <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Misiones Completadas</h6>
 
-        <div class="list-group list-group-flush">
+        <div class="list-group list-group-flush" data-paginacion data-tamanio-pagina="10">
           <div class="list-group-item px-0" th:each="m : ${misiones}">
             <div class="d-flex justify-content-between">
               <p class="fw-semibold mb-1" th:text="${m.nombre()}">Nombre</p>

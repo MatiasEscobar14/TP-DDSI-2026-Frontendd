@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="categoria">
+  <span class="badge text-bg-primary" th:if="${incentivosDonante != null}" th:text="${incentivosDonante.categoriaVigente ?: 'Categoría no informada'}"></span>
+  <span class="small text-warning" th:if="${errorCategoria != null}">Categoría no disponible</span>
+</th:block>
+<th:block th:fragment="estado">
+  <div class="alert alert-warning" role="alert" th:if="${perfilFaltante == true}">No encontramos el perfil de donante asociado a tu usuario. Cerrá sesión y volvé a ingresar.</div>
+  <div class="alert alert-warning" role="alert" th:if="${errorCategoria != null}" th:text="${errorCategoria}"></div>
+</th:block>
+<th:block th:fragment="mision(m)">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <h3 class="h6" th:text="${m.nombre}"></h3>
+    <span class="badge text-bg-success" th:if="${m.estado?.name() == 'COMPLETADA'}">Completada</span>
+    <span class="badge text-bg-primary" th:if="${m.misionActual}">Misión actual</span>
+    <span class="badge text-bg-secondary" th:if="${m.bloqueada}">Bloqueada</span>
+  </div>
+  <p class="small text-muted mb-2" th:text="${m.categoriaMision ?: 'Categoría no informada'}"></p>
+  <p class="mb-2">Alcanzado: <strong th:text="${m.progresoActual ?: '—'}"></strong> /
+    Objetivo: <strong th:text="${m.objetivo ?: '—'}"></strong> ·
+    Restante: <strong th:text="${m.progresoRestante ?: '—'}"></strong></p>
+  <div class="progress mb-2" th:if="${m.objetivo != null and m.objetivo > 0 and m.progresoActual != null}"
+       role="progressbar" th:aria-label="${m.nombre}" th:aria-valuenow="${m.porcentajeVisual()}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar" th:classappend="${m.bloqueada} ? 'bg-secondary' : 'bg-success'" th:style="|width: ${m.porcentajeVisual()}%|"></div>
+  </div>
+  <p class="small text-muted" th:if="${m.bloqueada}">Se habilita al completar las misiones anteriores y alcanzar la categoría correspondiente.</p>
+  <p class="small mb-0" th:if="${m.fechaInicio != null}">Inicio: <span th:text="${#temporals.format(m.fechaInicio, 'dd/MM/yyyy')}"></span></p>
+  <p class="small text-success mb-0" th:if="${m.fechaCompletada != null}">Cumplida: <span th:text="${#temporals.format(m.fechaCompletada, 'dd/MM/yyyy')}"></span></p>
+</th:block>
+<th:block th:fragment="misiones">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div><h1 class="h3 fw-bold">Incentivos <span th:replace="~{fragments/incentivos :: categoria}"></span></h1>
+    <p class="text-muted mb-0">Cada misión completada refleja tu compromiso.</p></div>
+    <a class="btn btn-outline-primary" th:href="@{|/donante/misiones-${pestania}|}">Actualizar datos</a>
+  </div>
+  <div th:replace="~{layout/tabbar :: donante(activo='misiones')}"></div>
+  <div th:replace="~{layout/tabbar :: misiones(activo=${pestania})}"></div>
+  <div th:replace="~{fragments/incentivos :: estado}"></div>
+  <div class="alert alert-danger" role="alert" th:if="${errorMisiones != null}" th:text="${errorMisiones}"></div>
+  <section class="card shadow-sm mb-4" th:if="${incentivosDonante?.progresoCategoria != null}">
+    <div class="card-body">
+      <h2 class="h5">Progreso de categoría</h2>
+      <p th:if="${incentivosDonante.progresoCategoria.fechaDeNivelMaximo != null}">¡Alcanzaste el nivel máximo!
+        <span th:text="${#temporals.format(incentivosDonante.progresoCategoria.fechaDeNivelMaximo, 'dd/MM/yyyy')}"></span></p>
+      <p th:unless="${incentivosDonante.progresoCategoria.fechaDeNivelMaximo != null}">Estas son las misiones requeridas para completar tu categoría vigente y avanzar.</p>
+      <div class="border rounded p-3 mb-2" th:each="m : ${misionesCategoria}">
+        <div th:replace="~{fragments/incentivos :: mision(m=${m})}"></div>
+      </div>
+      <p class="text-muted" th:if="${misionesCategoria != null and #lists.isEmpty(misionesCategoria)}">No hay misiones de categoría informadas.</p>
+    </div>
+  </section>
+  <section class="card shadow-sm mb-4" th:if="${misiones != null}">
+    <div class="card-body">
+      <h2 class="h5" th:text="${pestania == 'activas' ? 'Misión en curso' : (pestania == 'completadas' ? 'Misiones completadas' : 'Próximas misiones')}"></h2>
+      <div class="border-bottom py-3" th:each="m : ${misiones}"><div th:replace="~{fragments/incentivos :: mision(m=${m})}"></div></div>
+      <p class="text-muted mb-0" th:if="${#lists.isEmpty(misiones)}">No hay misiones en esta sección.</p>
+    </div>
+  </section>
+  <section class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Tus insignias</h2>
+    <div class="alert alert-danger" role="alert" th:if="${errorInsignias != null}" th:text="${errorInsignias}"></div>
+    <div class="row g-3" th:if="${insignias != null}">
+      <div class="col-sm-6 col-lg-4" th:each="i : ${insignias}"><div class="border rounded p-3 h-100">
+        <i class="bi bi-award text-warning fs-2" aria-hidden="true"></i>
+        <h3 class="h6" th:text="${i.nombre}"></h3><p class="small" th:text="${i.descripcion}"></p>
+        <p class="small text-success mb-0">Obtenida: <span th:text="${i.fechaOtorgamiento != null ? #temporals.format(i.fechaOtorgamiento, 'dd/MM/yyyy') : 'Fecha no informada'}"></span></p>
+      </div></div>
+      <p class="text-muted mb-0" th:if="${#lists.isEmpty(insignias)}">Todavía no tenés insignias.</p>
+    </div>
+  </div></section>
+</th:block>
+</body></html>

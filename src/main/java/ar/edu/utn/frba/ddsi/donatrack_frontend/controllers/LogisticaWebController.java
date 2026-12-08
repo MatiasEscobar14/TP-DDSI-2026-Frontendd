@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClientException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.core.codec.CodecException;
+import java.util.List;
+import java.util.function.Supplier;
 
 @Slf4j
 @Controller
@@ -17,48 +23,57 @@ import org.springframework.web.bind.annotation.*;
 public class LogisticaWebController {
 
     private final LogisticaService logisticaService;
-    @Autowired
-    private AdminEncabezadoService adminEncabezadoService;
+    private final AdminEncabezadoService encabezado;
+    private final ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaAdministracionService administracion;
+
     @GetMapping
-    public String verLogistica(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            Model model) {
-
-        int paginaSegura = Math.max(0, page);
-        int tamanioSeguro = Math.max(1, size);
-
+    public String verLogistica(Model model) {
         var camiones = logisticaService.obtenerCamiones();
-        var paginaEntregas = logisticaService.obtenerEntregas(paginaSegura, tamanioSeguro);
-        var entregas = paginaEntregas.getContent();
+        var entregas = logisticaService.obtenerEntregas();
+
 
         long totalCamiones = camiones.size();
+
         long camionesDisponibles = camiones.stream()
                 .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
                 .count();
+        long camionesActivos = camiones.stream()
+                .filter(c -> Boolean.FALSE.equals(c.getEstaEnDeposito()))
+                .count();
+
         long entregasActivas = entregas.stream()
                 .filter(e -> "EN_TRASLADO".equals(e.getEstado()))
                 .count();
 
+        // 2. Los pasamos al modelo para que la vista los lea
         model.addAttribute("camiones", camiones);
         model.addAttribute("entregas", entregas);
-        model.addAttribute("paginaActual", paginaEntregas.getNumber());
-        model.addAttribute("tamanoPagina", tamanioSeguro);
-        model.addAttribute("totalPaginas", paginaEntregas.getTotalPages());
-        model.addAttribute("totalEntregas", paginaEntregas.getTotalElements());
-        model.addAttribute("esPrimeraPagina", paginaEntregas.isFirst());
-        model.addAttribute("esUltimaPagina", paginaEntregas.isLast());
-
         model.addAttribute("totalCamiones", totalCamiones);
         model.addAttribute("camionesDisponibles", camionesDisponibles);
         model.addAttribute("entregasActivas", entregasActivas);
+        
 
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
         model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
-
         return "admin/logistica";
     }
+
+    private <T> T cargar(Model model, String atributo, Supplier<T> consulta, String error, String mensaje) {
+        try {
+            T resultado = consulta.get();
+            if (resultado == null) throw new IllegalStateException("Respuesta sin contenido");
+            model.addAttribute(atributo, resultado);
+            return resultado;
+        } catch (WebClientResponseException.Unauthorized | WebClientResponseException.Forbidden ex) {
+            // Conservar los manejadores de sesión vencida y permisos del frontend.
+            throw ex;
+        } catch (WebClientException | IllegalStateException | CodecException ex) {
+            model.addAttribute(error, mensaje);
+            return null;
+        }
+    }
+
     @PostMapping("/camiones")
     public String registrarCamion(@ModelAttribute CamionCreateDTO camionDTO) {
         try {
@@ -68,6 +83,7 @@ public class LogisticaWebController {
         }
         return "redirect:/admin/logistica";
     }
+
     @PostMapping("/camiones/eliminar/{patente}")
     public String eliminarCamion(@PathVariable String patente) {
         try {

@@ -3,7 +3,7 @@
   Encabezado compartido de las vistas del donante: título, métricas y tabbar.
   encabezado : EncabezadoDonanteDTO | null (sin donante asociado se muestra solo el tabbar)
   activo     : tab resaltado, ver layout/tabbar :: donante
-  La categoría y el puntaje los provee incentivos
+  La categoría vigente la provee Incentivos
 -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -12,7 +12,7 @@
   <div class="mb-4">
     <h1 class="h3 fw-bold mb-1">
       Dashboard <span th:text="${encabezado?.nombre}">Juan Pérez</span>
-      <span class="fw-normal text-muted" title="Categoría pendiente">&middot; —</span>
+      <span th:replace="~{fragments/incentivos :: categoria}"></span>
     </h1>
     <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
   </div>
@@ -46,10 +46,10 @@
       </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="dt-metric-card" title="Pendiente: lo provee el servicio de incentivos">
+      <div class="dt-metric-card">
         <div>
-          <div class="dt-metric-label">Puntaje</div>
-          <div class="dt-metric-value">—</div>
+          <div class="dt-metric-label">Categoría vigente</div>
+          <div class="fw-semibold" th:text="${incentivosDonante?.categoriaVigente ?: 'No disponible'}"></div>
         </div>
         <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-star-fill" aria-hidden="true"></i></span>
       </div>

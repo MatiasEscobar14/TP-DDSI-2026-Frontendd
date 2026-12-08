@@ -21,6 +21,19 @@ public class LogisticaService {
     private final CamionesApiClient camionesApiClient;
     private final EntregasApiClient entregasApiClient;
 
+    // El panel debe distinguir un servicio caído de una flota vacía.
+    public List<CamionDTO> obtenerCamionesParaPanel() {
+        List<CamionDTO> camiones = camionesApiClient.obtenerCamiones();
+        if (camiones == null) throw new IllegalStateException("Respuesta de camiones sin contenido");
+        return camiones;
+    }
+
+    public long obtenerEntregasEnTraslado() {
+        List<EntregaDTO> entregas = entregasApiClient.obtenerEntregas();
+        if (entregas == null) throw new IllegalStateException("Respuesta de entregas sin contenido");
+        return entregas.stream().filter(e -> "EN_TRASLADO".equals(e.getEstado())).count();
+    }
+
     public List<CamionDTO> obtenerCamiones() {
         try {
             return camionesApiClient.obtenerCamiones();
