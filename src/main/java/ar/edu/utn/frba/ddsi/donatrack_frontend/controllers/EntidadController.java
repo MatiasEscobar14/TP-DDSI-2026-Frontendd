@@ -69,6 +69,13 @@ public class EntidadController {
         }
     }
 
+    @GetMapping("/seguimiento")
+    @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
+    public String seguimiento(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
+        prepararEncabezado(usuario, model);
+        return "entidad/seguimiento";
+    }
+
     private void prepararVistaNecesidades(UsuarioAutenticado usuario, Model model, NecesidadForm form) {
         if (prepararEncabezado(usuario, model)) {
             model.addAttribute("necesidadForm", form);

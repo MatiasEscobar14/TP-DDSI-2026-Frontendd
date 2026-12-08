@@ -12,9 +12,11 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.DetalleDonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.DonacionPendienteAsignacionDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,8 +28,10 @@ public class AsignacionesService {
     private final MatchmakingApiClient matchmakingApiClient;
 
     public List<DonacionPendienteAsignacionDTO> obtenerPendientes() {
-        return donacionesService.buscarConDonante(EN_DEPOSITO).stream()
-                .map(this::aPendiente)
+        List<DetalleDonacionDTO> donaciones = donacionesService.buscarConDonante(EN_DEPOSITO);
+        Map<Long, ResultadoMatchmakingDTO> resultados = resultadosPorDonacion(donaciones);
+        return donaciones.stream()
+                .map(donacion -> aPendiente(donacion, resultados.get(donacion.id())))
                 .toList();
     }
 
@@ -39,8 +43,18 @@ public class AsignacionesService {
         matchmakingApiClient.confirmar(idDonacion, necesidadId);
     }
 
-    private DonacionPendienteAsignacionDTO aPendiente(DetalleDonacionDTO donacion) {
-        ResultadoMatchmakingDTO resultado = obtenerResultadoOVacio(donacion.id());
+    // Pide los resultados de todas las donaciones en una sola request: el back limita por IP las
+    // llamadas a matchmaking y pedirlos de a uno disparaba 429 con pocas donaciones pendientes.
+    private Map<Long, ResultadoMatchmakingDTO> resultadosPorDonacion(List<DetalleDonacionDTO> donaciones) {
+        if (donaciones.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> ids = donaciones.stream().map(DetalleDonacionDTO::id).toList();
+        return matchmakingApiClient.obtenerResultados(ids).stream()
+                .collect(Collectors.toMap(ResultadoMatchmakingDTO::idDonacion, Function.identity(), (a, b) -> b));
+    }
+
+    private DonacionPendienteAsignacionDTO aPendiente(DetalleDonacionDTO donacion, ResultadoMatchmakingDTO resultado) {
         boolean procesada = resultado != null;
         List<CandidataAsignacionDTO> candidatas = procesada
                 ? resultado.necesidades().stream().map(this::aCandidata).toList()
@@ -48,14 +62,6 @@ public class AsignacionesService {
 
         return new DonacionPendienteAsignacionDTO(donacion.id(), donacion.titulo(), donacion.descripcion(),
                 donacion.donante(), procesada, candidatas);
-    }
-
-    private ResultadoMatchmakingDTO obtenerResultadoOVacio(Long idDonacion) {
-        try {
-            return matchmakingApiClient.obtenerResultados(idDonacion);
-        } catch (WebClientResponseException.NotFound ex) {
-            return null;
-        }
     }
 
     private CandidataAsignacionDTO aCandidata(NecesidadDTO necesidad) {
