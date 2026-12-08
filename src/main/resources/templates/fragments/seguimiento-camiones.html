@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Panel de seguimiento en vivo de camiones por patente.
+  Parámetros:
+    - endpoint:   URL base del endpoint JSON (ej. '/donante/seguimiento/camiones')
+    - storageKey: clave de localStorage donde se guardan las patentes seguidas
+-->
+<th:block th:fragment="panel(endpoint, storageKey)">
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-geo-alt-fill text-primary"></i> Seguimiento de camiones en vivo</h6>
+        <span class="small text-muted" id="dt-seguimiento-actualizado"></span>
+      </div>
+
+      <form id="dt-seguimiento-form" class="row g-2 mb-2" autocomplete="off">
+        <div class="col">
+          <input type="text" id="dt-seguimiento-patente" class="form-control"
+                 placeholder="Ingresá la patente del camión (ej: AA123BB)" maxlength="15" required>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Agregar camión
+          </button>
+        </div>
+      </form>
+      <div id="dt-seguimiento-error" class="alert alert-warning py-2 small d-none" role="alert"></div>
+
+      <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+        <i class="bi bi-info-circle"></i>
+        <span class="small mb-0">La posición de los camiones se actualiza automáticamente. Hacé clic en un marcador para ver el detalle. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="dt-map-placeholder">
+        <div id="dt-map"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-truck"></i> Camiones en seguimiento</h6>
+      <div class="list-group list-group-flush" id="dt-seguimiento-lista"></div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/seguimiento-camiones.js}"></script>
+  <script th:inline="javascript">
+    initSeguimientoCamiones({
+      endpoint: /*[[@{${endpoint}}]]*/ '/donante/seguimiento/camiones',
+      storageKey: /*[[${storageKey}]]*/ 'dt-seguimiento-camiones',
+      mapaId: 'dt-map',
+      formId: 'dt-seguimiento-form',
+      inputId: 'dt-seguimiento-patente',
+      listaId: 'dt-seguimiento-lista',
+      errorId: 'dt-seguimiento-error',
+      actualizadoId: 'dt-seguimiento-actualizado',
+      intervaloMs: 10000
+    });
+  </script>
+</th:block>
+
+</body>
+</html>

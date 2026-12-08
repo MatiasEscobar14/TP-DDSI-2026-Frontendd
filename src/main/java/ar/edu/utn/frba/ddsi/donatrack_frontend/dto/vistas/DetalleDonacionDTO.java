@@ -7,6 +7,7 @@ import java.util.List;
  * (se serializa en data-detalle, ver /js/detalle-donacion.js).
  * titulo: descripcion + subcategoria
  * donante: solo se completa en las vistas autenticadas.
+ * recepcion: solo se completa en el panel de la entidad, cuando confirmó la recepción con fotos.
  */
 public record DetalleDonacionDTO(
         Long id,
@@ -22,5 +23,6 @@ public record DetalleDonacionDTO(
         List<BienDetalleDTO> bienes,
         List<PasoHistorialDTO> historial,
         EntidadDetalleDTO entidad,
-        boolean enMapa
+        boolean enMapa,
+        RecepcionDetalleDTO recepcion
 ) {}

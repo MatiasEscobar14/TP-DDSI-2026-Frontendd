@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientException;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -40,6 +41,16 @@ public class LogisticaService {
             return List.of();
         }
     }
+    
+    public Optional<CamionDTO> obtenerCamionPorPatente(String patente) {
+        if (patente == null || patente.isBlank()) {
+            return Optional.empty();
+        }
+        String buscada = patente.trim();
+        return obtenerCamiones().stream()
+                .filter(c -> c.getPatente() != null && c.getPatente().trim().equalsIgnoreCase(buscada))
+                .findFirst();
+    }
 
     public List<EntregaDTO> obtenerEntregas() {
         try {
@@ -47,6 +58,22 @@ public class LogisticaService {
         } catch (WebClientException e) {
             log.warn("No se pudo obtener la lista de entregas desde logistica-service: {}", e.getMessage());
             return List.of();
+        }
+    }
+    public void crearCamion(ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO camionDTO) {
+        try {
+            camionesApiClient.crearCamion(camionDTO);
+        } catch (WebClientException e) {
+            log.error("No se pudo registrar el camión en logistica-service: {}", e.getMessage());
+            throw e;
+        }
+    }
+    public void eliminarCamion(String patente) {
+        try {
+            camionesApiClient.eliminarCamion(patente); 
+        } catch (WebClientException e) {
+            log.error("No se pudo eliminar el camión con patente {}: {}", patente, e.getMessage());
+            throw e;
         }
     }
 }

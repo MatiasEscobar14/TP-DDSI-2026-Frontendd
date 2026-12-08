@@ -37,48 +37,7 @@
 
     <div th:replace="~{layout/tabbar :: entidad(activo='seguimiento')}"></div>
 
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h6 class="fw-semibold mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> Entregas entrantes</h6>
-        <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="alert">
-          <i class="bi bi-info-circle"></i>
-          <span class="small mb-0">Hacé clic en un marcador para ver el detalle de la entrega. Usá el scroll o los botones +/- para acercar o alejar el mapa.</span>
-          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-        <div class="dt-map-placeholder">
-          <div id="dt-map"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h6 class="fw-semibold mb-3">Entregas Activas</h6>
-        <div class="list-group list-group-flush">
-          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-            <div>
-              <p class="fw-semibold mb-1">Equipamiento Médico</p>
-              <p class="small text-muted mb-0">Conductor: John Smith &middot; ETA: 2026-04-02 14:30</p>
-            </div>
-            <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
-          </div>
-          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-            <div>
-              <p class="fw-semibold mb-1">Suministros de Emergencia</p>
-              <p class="small text-muted mb-0">Conductor: Maria Garcia &middot; ETA: 2026-04-02 16:00</p>
-            </div>
-            <span class="dt-badge dt-badge-en-traslado">En Traslado</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div th:replace="~{fragments/seguimiento-camiones :: panel(endpoint='/entidad/seguimiento/camiones', storageKey='dt-seguimiento-camiones-entidad')}"></div>
   </main>
-
-  <script>
-    initDonationMap('dt-map', [
-      { lat: 34.0522, lng: -118.2437, titulo: 'Medical Equipment &amp; Supplies', detalle: 'Conductor: John Smith &middot; ETA 14:30' },
-      { lat: 33.4484, lng: -112.0740, titulo: 'Emergency Relief Supplies', detalle: 'Conductor: Maria Garcia &middot; ETA 16:00' }
-    ]);
-  </script>
 </th:block>
 </html>

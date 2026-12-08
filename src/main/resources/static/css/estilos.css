@@ -290,6 +290,38 @@ body > footer.dt-footer {
   outline-offset: 2px;
 }
 
+/* Card con acciones propias: el cuerpo abre el detalle y el pie lleva los botones */
+.dt-donation-card--clickable:has(.dt-donation-trigger:focus-visible) {
+  transform: translateY(-3px);
+  border-color: #c7d2fe;
+  outline: 2px solid var(--dt-blue);
+  outline-offset: 2px;
+}
+
+.dt-donation-trigger:focus-visible {
+  outline: none;
+}
+
+.dt-donation-footer {
+  padding: 0 1rem 1rem;
+  cursor: default;
+}
+
+.dt-grilla-cards {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+}
+
+@media (min-width: 768px) {
+  .dt-grilla-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 992px) {
+  .dt-grilla-cards { grid-template-columns: repeat(3, 1fr); }
+}
+
 /* Galería de fotos */
 .dt-galeria {
   display: grid;

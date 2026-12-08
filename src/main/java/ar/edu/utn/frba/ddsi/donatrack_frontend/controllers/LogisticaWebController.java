@@ -1,19 +1,21 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClientException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.core.codec.CodecException;
 import java.util.List;
 import java.util.function.Supplier;
 
+@Slf4j
 @Controller
 @RequestMapping("/admin/logistica")
 @RequiredArgsConstructor
@@ -39,6 +41,10 @@ public class LogisticaWebController {
                 "errorEstadisticas", "Las estadísticas generales no están disponibles.");
         cargar(model, "actividadMensual", encabezado::obtenerActividadMensual,
                 "errorActividad", "No se pudo consultar la actividad mensual.");
+        cargar(model, "camionesActivos", encabezado::obtenerCamionesActivos,
+          "errorCamionesActivos", "No se pudieron consultar los camiones activos.");
+        cargar(model, "entregas", logisticaService::obtenerEntregas,
+                "errorListadoEntregas", "No se pudieron consultar las entregas.");
         cargar(model, "donacionesPendientes", administracion::pendientes, "errorDonaciones", "No se pudieron consultar las donaciones pendientes.");
         try {
             cargar(model, "rutas", administracion::rutas, "errorRutas", "No se pudieron consultar las rutas.");
@@ -71,4 +77,24 @@ public class LogisticaWebController {
             return null;
         }
     }
+  
+    @PostMapping("/camiones")
+    public String registrarCamion(@ModelAttribute CamionCreateDTO camionDTO) {
+        try {
+            logisticaService.crearCamion(camionDTO);
+        } catch (Exception e) {
+            log.error("Error al registrar camión: {}", e.getMessage());
+        }
+        return "redirect:/admin/logistica";
+    }
+
+    @PostMapping("/camiones/eliminar/{patente}")
+    public String eliminarCamion(@PathVariable String patente) {
+        try {
+            logisticaService.eliminarCamion(patente);
+        } catch (Exception e) {
+            log.error("Error al eliminar camión {}: {}", patente, e.getMessage());
+        }
+        return "redirect:/admin/logistica";
+    } 
 }

@@ -1,7 +1,11 @@
 var __dtMapRegistry = {};
 
-function initDonationMap(containerId, markers) {
+// opciones.mantenerVista: si es true y el mapa ya existía, no se re-centra
+// (útil para refrescos periódicos donde el usuario pudo haber movido el mapa).
+function initDonationMap(containerId, markers, opciones) {
+  opciones = opciones || {};
   var entry = __dtMapRegistry[containerId];
+  var yaExistia = !!entry;
 
   if (!entry) {
     // Vista inicial: Argentina completa
@@ -38,6 +42,10 @@ function initDonationMap(containerId, markers) {
       marker.bindPopup('<strong>' + m.titulo + '</strong><br>' + m.detalle);
     }
   });
+
+  if (yaExistia && opciones.mantenerVista) {
+    return;
+  }
 
   if (markers.length === 1) {
     entry.map.setView([markers[0].lat, markers[0].lng], 12);

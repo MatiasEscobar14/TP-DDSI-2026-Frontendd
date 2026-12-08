@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica;
 
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -42,5 +43,20 @@ public class CamionesApiClient {
     }
     public CamionDTO regreso(String id) {
         return webClient.post().uri("/camiones/{id}/regreso-deposito", id).retrieve().bodyToMono(CamionDTO.class).block(java.time.Duration.ofSeconds(10));
+    }
+    public void crearCamion(CamionCreateDTO camionDTO) {
+        webClient.post()
+                .uri("/camiones")
+                .bodyValue(camionDTO)
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+    public void eliminarCamion(String patente) {
+        webClient.delete()
+                .uri("/camiones/{id}", patente)
+                .retrieve()
+                .toBodilessEntity()
+                .block();
     }
 }

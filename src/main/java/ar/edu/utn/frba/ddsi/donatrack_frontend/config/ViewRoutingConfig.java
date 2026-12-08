@@ -27,5 +27,7 @@ public class ViewRoutingConfig implements WebMvcConfigurer {
         registry.addViewController("/entidad/registrar-necesidades").setViewName("entidad/registrar-necesidades");
         registry.addViewController("/entidad/notificaciones").setViewName("entidad/notificaciones");
         registry.addViewController("/entidad/seguimiento").setViewName("entidad/seguimiento");
+
+
     }
 }

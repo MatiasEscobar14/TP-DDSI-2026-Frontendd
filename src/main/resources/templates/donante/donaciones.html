@@ -39,7 +39,7 @@
         </div>
       </form>
 
-      <div class="row g-4 mb-5" th:unless="${#lists.isEmpty(donaciones)}">
+      <div class="row g-4 mb-5" th:unless="${#lists.isEmpty(donaciones)}" data-paginacion data-tamanio-pagina="5">
         <div class="col-md-6 col-lg-4" th:each="donacion : ${donaciones}">
           <div class="dt-donation-card dt-donation-card--clickable" role="button" tabindex="0"
             data-bs-toggle="modal" data-bs-target="#modalDetalleDonacion"
@@ -78,7 +78,7 @@
     <div class="card shadow-sm">
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Notificaciones Recientes</h6>
-        <div class="list-group list-group-flush">
+        <div class="list-group list-group-flush" data-paginacion data-tamanio-pagina="5">
           <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3" th:each="notificacion : ${notificaciones}">
             <div>
               <p class="fw-semibold mb-1" th:switch="${notificacion.tipoNotificacion?.name()}">
