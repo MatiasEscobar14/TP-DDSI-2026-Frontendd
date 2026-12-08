@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Mi impacto', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido"><main class="container py-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div><h1 class="h3 fw-bold">Mi impacto <span th:replace="~{fragments/incentivos :: categoria}"></span></h1>
+<p class="text-muted mb-0">Tu aporte a lo largo del tiempo.</p></div>
+<a class="btn btn-outline-primary" th:href="@{/donante/mi-impacto}">Actualizar datos</a></div>
+<div th:replace="~{layout/tabbar :: donante(activo='impacto')}"></div>
+<div th:replace="~{fragments/incentivos :: estado}"></div>
+<div class="alert alert-danger" role="alert" th:if="${errorMetricas != null}" th:text="${errorMetricas}"></div>
+<th:block th:if="${metricas != null}">
+<p class="alert alert-info" th:if="${metricas.totalDonacionesHistoricas != null and metricas.totalDonacionesHistoricas == 0}">Todavía no registrás donaciones. Tu impacto aparecerá aquí cuando comiences a participar.</p>
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3"><div class="dt-metric-card"><div><div class="dt-metric-label">Donaciones históricas</div><div class="dt-metric-value" th:text="${metricas.totalDonacionesHistoricas ?: '—'}"></div></div></div></div><div class="col-6 col-lg-3"><div class="dt-metric-card"><div><div class="dt-metric-label">Entregas exitosas</div><div class="dt-metric-value" th:text="${metricas.entregasExitosas ?: '—'}"></div></div></div></div><div class="col-6 col-lg-3"><div class="dt-metric-card"><div><div class="dt-metric-label">Organizaciones asistidas</div><div class="dt-metric-value" th:text="${metricas.organizacionesAsistidas ?: '—'}"></div></div></div></div><div class="col-6 col-lg-3"><div class="dt-metric-card"><div><div class="dt-metric-label">Misiones completadas</div><div class="dt-metric-value" th:text="${metricas.misionesCompletadas ?: '—'}"></div></div></div></div></div><div class="row g-4">
+<section class="col-lg-8"><div class="card shadow-sm h-100"><div class="card-body">
+<h2 class="h5">Evolución mensual de donaciones</h2>
+<p class="text-muted" th:if="${metricas.donacionesPorMes == null}">La evolución mensual no está disponible.</p>
+<p class="text-muted" th:if="${metricas.donacionesPorMes != null and #maps.isEmpty(metricas.donacionesPorMes)}">No hay actividad mensual registrada.</p>
+<div class="mb-3" th:each="dato : ${metricas.evolucion()}">
+  <div class="d-flex justify-content-between small"><span th:text="${dato.periodo}"></span><span th:text="${dato.cantidad ?: '—'}"></span></div>
+  <div class="progress" aria-hidden="true"><div class="progress-bar bg-primary" th:style="|width: ${dato.ancho}%|"></div></div>
+</div></div></div></section>
+<section class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-body">
+<h2 class="h5">Comparación mensual</h2>
+<p class="small text-muted">Período: <span th:text="${metricas.periodoRankingMensual ?: 'No informado'}"></span></p>
+<dl><dt>Mes actual</dt><dd th:text="${metricas.donacionesMesActual ?: '—'}"></dd>
+<dt>Mes anterior</dt><dd th:text="${metricas.donacionesMesAnterior ?: '—'}"></dd>
+<dt>Diferencia de donaciones</dt><dd th:text="${metricas.diferenciaMensual ?: '—'}"></dd>
+<dt>Variación mensual</dt><dd th:text="${metricas.variacionMensualPorcentual != null ? #numbers.formatDecimal(metricas.variacionMensualPorcentual, 1, 1) + '%' : 'No disponible (sin base comparable)'}"></dd>
+<dt>Posición en el ranking actual</dt><dd th:text="${metricas.posicionRankingMensual != null ? '#' + metricas.posicionRankingMensual : 'Sin posición en el ranking'}"></dd></dl>
+<p class="small text-muted mb-0">Ranking provisional por misiones completadas.</p>
+</div></div></section></div></th:block>
+</main></th:block></html>

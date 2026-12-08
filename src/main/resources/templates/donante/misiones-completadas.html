@@ -1,50 +1,5 @@
 <!DOCTYPE html>
-<html th:replace="~{layout/base :: html(titulo='DonaTrack - Donante - Misiones Completadas', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
-<th:block th:fragment="contenido">
-
-  <main class="container py-4">
-    <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard</h1>
-      <p class="text-muted mb-0">Hacé un seguimiento de tus donaciones y observá su impacto.</p>
-    </div>
-
-    <div th:replace="~{layout/tabbar :: donante(activo='misiones')}"></div>
-
-    <div th:replace="~{layout/tabbar :: misiones(activo='completadas')}"></div>
-
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h6 class="fw-semibold mb-3">Misiones Completadas</h6>
-
-        <div class="list-group list-group-flush" data-paginacion data-tamanio-pagina="10">
-          <div class="list-group-item px-0" th:each="m : ${misiones}">
-            <div class="d-flex justify-content-between">
-              <p class="fw-semibold mb-1" th:text="${m.nombre()}">Nombre</p>
-              <span class="dt-badge dt-badge-entregada">Completada</span>
-            </div>
-            <p class="small text-muted mb-0">Completada: <span th:text="${#temporals.format(m.fechaCompletada(), 'yyyy-MM-dd')}">2026-03-15</span></p>
-          </div>
-        </div>
-
-        <p class="text-muted mb-0" th:if="${#lists.isEmpty(misiones)}">Todavía no completaste ninguna misión.</p>
-      </div>
-    </div>
-
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h6 class="fw-semibold mb-3">Tus Insignias</h6>
-        <div class="row g-3 text-center">
-          <div class="col-3" th:each="i : ${insignias}">
-            <div class="dt-badge-icon">🏅</div>
-            <p class="fw-semibold small mb-0" th:text="${i.nombre()}">Insignia</p>
-            <p class="small text-muted mb-0" th:text="${i.descripcion()}">Descripción</p>
-            <p class="small text-success mb-0">Conseguida<span th:if="${i.fechaOtorgamiento() != null}" th:text="' - ' + ${#temporals.format(i.fechaOtorgamiento(), 'yyyy-MM-dd')}"></span></p>
-          </div>
-        </div>
-        <p class="text-muted mb-0" th:if="${#lists.isEmpty(insignias)}">Todavía no tenés insignias.</p>
-      </div>
-    </div>
-  </main>
-
-</th:block>
-</html>
+<html th:replace="~{layout/base :: html(titulo='DonaTrack - Incentivos', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
+<th:block th:fragment="contenido"><main class="container py-4">
+<div th:replace="~{fragments/incentivos :: misiones}"></div>
+</main></th:block></html>

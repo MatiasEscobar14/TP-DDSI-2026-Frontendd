@@ -34,7 +34,7 @@ public class EntregasApiClient {
                 .retrieve()
                 .bodyToFlux(EntregaDTO.class)
                 .collectList()
-                .block();
+                .block(java.time.Duration.ofSeconds(10));
     }
     public void asignarCamion(String idEntrega, String idCamion) {
         webClient.post()

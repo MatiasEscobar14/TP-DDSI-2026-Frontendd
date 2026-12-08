@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="planificacion" id="planificacion" class="card shadow-sm mb-4"><div class="card-body">
+  <h6 class="fw-semibold mb-3"><i class="bi bi-signpost-split"></i> Planificación</h6>
+  <p th:if="${errorDonaciones}" th:text="${errorDonaciones}" class="text-danger" role="alert"></p>
+  <p th:if="${errorDonaciones == null and #lists.isEmpty(donacionesPendientes)}" class="text-muted">No hay donaciones pendientes de planificación.</p>
+  <div class="table-responsive" th:if="${!#lists.isEmpty(donacionesPendientes)}"><table class="table table-hover align-middle">
+    <thead><tr><th>Seleccionar</th><th>Donación</th><th>Entidad</th><th>Estado</th><th>Peso (kg)</th><th>Volumen (m³)</th><th>Elegibilidad</th><th>Medidas</th></tr></thead>
+    <tbody><tr th:each="d : ${donacionesPendientes}">
+      <td><input type="checkbox" name="donacionIds" form="planificar" th:value="${d.id}" th:disabled="${d.elegibleParaPlanificacion != true or envioPlanificacion.bloqueado}" th:attr="data-permitida=${d.elegibleParaPlanificacion == true},aria-label=|Seleccionar donación ${d.id}|"></td>
+      <td><span th:text="${d.descripcion} ?: 'Sin descripción'"></span><small class="d-block text-muted" th:text="|ID ${d.id}|"></small></td>
+      <td th:text="${d.entidadBeneficiaria} ?: 'No informada'"></td><td th:text="${d.estado} ?: 'No informado'"></td>
+      <td th:text="${d.pesoTotalKg} ?: 'Sin registrar'"></td><td th:text="${d.volumenTotalM3} ?: 'Sin registrar'"></td>
+      <td><span th:text="${d.elegibleParaPlanificacion == null ? 'No informada' : (d.elegibleParaPlanificacion ? 'Elegible' : 'No elegible')}"></span>
+        <small class="d-block text-muted" th:if="${d.medidasPendientes == true}">Medidas pendientes</small></td>
+      <td><details><summary>Registrar / modificar</summary>
+        <form method="post" th:action="@{/admin/logistica/donaciones/{id}/medidas(id=${d.id})}" class="mt-2">
+          <label class="form-label small">Peso total (kg)<input name="pesoTotalKg" type="number" min="0.01" step="any" required class="form-control form-control-sm" th:value="${d.pesoTotalKg}"></label>
+          <label class="form-label small">Volumen total (m³)<input name="volumenTotalM3" type="number" min="0.01" step="any" required class="form-control form-control-sm" th:value="${d.volumenTotalM3}"></label>
+          <button type="submit" class="btn btn-outline-primary btn-sm">Guardar medidas</button>
+        </form>
+      </details></td>
+    </tr></tbody>
+  </table></div>
+  <h6 class="mt-3">Camiones para la selección</h6>
+  <p th:if="${errorCamiones}" class="text-danger">No se pudo cargar la flota para seleccionar camiones.</p>
+  <p th:if="${errorCamiones == null and #lists.isEmpty(camiones)}" class="text-muted">No hay camiones para seleccionar.</p>
+  <div class="d-flex flex-wrap gap-3 mb-3">
+    <label th:each="c : ${camiones}" class="form-check-label">
+      <input type="checkbox" form="planificar" name="camionIds" class="form-check-input" th:value="${c.idCamion}"
+             th:disabled="${c.disponibleParaPlanificacion != true or envioPlanificacion.bloqueado}" th:attr="data-permitida=${c.disponibleParaPlanificacion == true}">
+      <span th:text="|${c.codigo ?: 'Sin código'} · ${c.patente}|"></span>
+      <small class="text-muted" th:if="${c.disponibleParaPlanificacion != true}">(no disponible)</small>
+    </label>
+  </div>
+  <form method="post" th:action="@{/admin/logistica/planificaciones}" id="planificar" th:attr="data-bloqueado=${envioPlanificacion.bloqueado}">
+    <input type="hidden" name="token" th:value="${envioPlanificacion.token}">
+    <fieldset th:disabled="${envioPlanificacion.bloqueado}">
+      <legend class="fs-6">Alcance de la planificación</legend>
+      <label class="form-check"><input class="form-check-input" type="radio" name="modo" value="SELECCION" checked> Con selección: al menos una donación elegible y un camión disponible.</label>
+      <label class="form-check"><input class="form-check-input" type="radio" name="modo" value="GENERAL"> General: el backend determina las donaciones y los camiones a considerar.</label>
+      <p class="text-danger small" id="errorSeleccion" role="alert" hidden></p>
+      <button class="btn btn-primary mt-2" type="submit">Ejecutar planificación</button>
+    </fieldset>
+  </form>
+  <p th:if="${envioPlanificacion.bloqueado and !envioPlanificacion.incierto}" class="text-muted mt-2">Ya hay una planificación enviada desde esta sesión. Esperá su resultado.</p>
+  <p th:if="${envioPlanificacion.incierto}" class="alert alert-warning mt-2">No se pudo confirmar si el servidor recibió el envío. No se volverá a ejecutar automáticamente. Es necesario recuperar el identificador de la ejecución antes de intentar otra planificación.</p>
+  <form th:if="${envioPlanificacion.incierto}" method="post" th:action="@{/admin/logistica/planificaciones/recuperar}" class="border rounded p-3 mt-2">
+    <label class="form-label w-100">Identificador recuperado del envío pendiente<input class="form-control" name="ejecucionId" required></label>
+    <label class="form-check"><input type="checkbox" class="form-check-input" name="confirmada" value="true" required> Confirmo que esta ejecución corresponde al envío cuyo resultado fue incierto.</label>
+    <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Vincular y consultar sin reenviar</button>
+  </form>
+  <form method="get" th:action="@{/admin/logistica}" class="d-flex gap-2 mt-3">
+    <label class="form-label flex-grow-1">Consultar una ejecución por su identificador<input class="form-control" name="ejecucionId" required th:value="${ejecucionId}"></label>
+    <button type="submit" class="btn btn-outline-secondary align-self-end mb-2">Consultar</button>
+  </form>
+  <div th:if="${ejecucionId}" id="consultaPlanificacion" class="mt-3" th:attr="data-url=@{/admin/logistica/ejecuciones/{id}(id=${ejecucionId})}">
+    <p th:if="${errorPlanificacion}" th:text="${errorPlanificacion}" class="text-danger" role="alert"></p>
+    <div id="resultadoPlanificacion"><div th:if="${detallePlanificacion}" th:insert="~{admin/logistica-fragments :: resultado}"></div></div>
+    <p id="estadoConsulta" class="small text-muted" role="status" aria-live="polite">Consultando estado de planificación…</p>
+    <button id="reintentarConsulta" type="button" class="btn btn-outline-secondary btn-sm" hidden>Reintentar consulta</button>
+  </div>
+</div></section>
+
+<div th:fragment="resultado" data-planificacion-resultado th:attr="data-finalizada=${detallePlanificacion.finalizada}">
+  <h6>Resultado de planificación</h6>
+  <p><strong th:text="${detallePlanificacion.estadoProcesamiento}"></strong> · <span th:text="${detallePlanificacion.ejecucion.id}"></span></p>
+  <p th:if="${detallePlanificacion.ejecucion.error}" th:text="${detallePlanificacion.ejecucion.error}" class="text-danger"></p>
+  <p th:if="${detallePlanificacion.alcanceDonacionesExplicito != true}" class="small text-muted">El resultado incluye las solicitudes registradas. El backend no informa las donaciones excluidas antes del envío en una planificación general.</p>
+  <p th:if="${detallePlanificacion.alcanceDonacionesExplicito == true and !#lists.isEmpty(detallePlanificacion.donacionesSinSolicitud)}">Donaciones sin solicitud: <span th:text="${detallePlanificacion.donacionesSinSolicitud}"></span></p>
+  <p th:if="${#lists.isEmpty(detallePlanificacion.solicitudes)}" class="text-muted">No hay solicitudes registradas para esta ejecución.</p>
+  <article th:each="s : ${detallePlanificacion.solicitudes}" class="border rounded p-3 mb-2">
+    <p class="mb-1">Solicitud <span th:text="${s.requestId}"></span> · <strong th:text="${s.estado}"></strong></p>
+    <form th:if="${s.finalizada == false}" method="post" class="consulta-optimizador my-2"
+          th:action="@{/admin/logistica/planificaciones/{requestId}/consultar-resultado(requestId=${s.requestId})}">
+      <input type="hidden" name="ejecucionId" th:value="${detallePlanificacion.ejecucion.id}">
+      <button type="submit" class="btn btn-outline-primary btn-sm">Consultar resultado al optimizador</button>
+    </form>
+    <p th:if="${s.error}" th:text="${s.error}" class="text-danger"></p>
+    <div>Rutas generadas:
+      <span th:if="${#lists.isEmpty(s.rutaIds)}" class="text-muted">Ninguna informada.</span>
+      <a th:each="id : ${s.rutaIds}" class="btn btn-outline-primary btn-sm me-1" th:href="@{/admin/logistica(rutaId=${id},ejecucionId=${detallePlanificacion.ejecucion.id})} + '#rutas'" th:text="${id}"></a>
+    </div>
+    <p class="mt-2 mb-1">Donaciones asignadas:
+      <span th:if="${#lists.isEmpty(s.donacionesAsignadas)}" class="text-muted">Ninguna informada.</span>
+      <span th:each="d : ${s.donacionesAsignadas}" class="me-2" th:text="|${d.idDonacion ?: 'ID no informado'} (entrega ${d.idEntrega})|"></span>
+    </p>
+    <p class="mb-0">Donaciones pendientes:
+      <span th:if="${#lists.isEmpty(s.donacionesPendientes)}" class="text-muted">Ninguna informada.</span>
+      <span th:each="d : ${s.donacionesPendientes}" class="me-2" th:text="|${d.idDonacion ?: 'ID no informado'} (entrega ${d.idEntrega})|"></span>
+    </p>
+  </article>
+  <a th:if="${detallePlanificacion.finalizada == true}" class="btn btn-outline-primary btn-sm" th:href="@{/admin/logistica(ejecucionId=${detallePlanificacion.ejecucion.id})} + '#planificacion'">Actualizar flota y donaciones</a>
+</div>
+
+<section th:fragment="rutas" id="rutas" class="card shadow-sm mb-4"><div class="card-body">
+  <h6 class="fw-semibold mb-3"><i class="bi bi-map"></i> Rutas</h6>
+  <p th:if="${errorRutas}" th:text="${errorRutas}" class="text-danger" role="alert"></p>
+  <p th:if="${errorRutas == null and #lists.isEmpty(rutas)}" class="text-muted">No hay rutas disponibles.</p>
+  <div class="table-responsive" th:if="${!#lists.isEmpty(rutas)}"><table class="table table-hover align-middle">
+    <thead><tr><th>Ruta</th><th>Camión</th><th>Conductor</th><th>Estado</th><th>Planificación</th><th>Inicio</th><th></th></tr></thead>
+    <tbody><tr th:each="r : ${rutas}"><td th:text="${r.id}"></td><td th:text="|${r.camionCodigo ?: 'Sin código'} · ${r.truckId ?: 'Sin patente'}|"></td><td th:text="${r.conductor} ?: 'Sin asignar'"></td>
+      <td th:text="${r.estado} ?: 'No informado'"></td><td th:text="${r.fechaPlanificacion} ?: 'No informada'"></td><td th:text="${r.fechaInicio} ?: 'Sin inicio'"></td>
+      <td><a class="btn btn-outline-primary btn-sm" th:href="@{/admin/logistica(rutaId=${r.id},ejecucionId=${ejecucionId})} + '#rutas'">Ver detalle</a></td></tr></tbody>
+  </table></div>
+  <p th:if="${errorRutaDetalle}" th:text="${errorRutaDetalle}" class="text-danger" role="alert"></p>
+  <div th:if="${rutaDetalle}" class="border rounded p-3 mt-3">
+    <h6 th:text="|Ruta ${rutaDetalle.id}|"></h6>
+    <p>Camión: <span th:text="|${rutaDetalle.camionCodigo ?: 'Sin código'} · ${rutaDetalle.truckId ?: 'Sin patente'}|"></span> · Conductor: <span th:text="${rutaDetalle.conductor} ?: 'Sin asignar'"></span></p>
+    <p>Estado: <span th:text="${rutaDetalle.estado}"></span> · Planificada: <span th:text="${rutaDetalle.fechaPlanificacion} ?: 'No informada'"></span> · Inicio: <span th:text="${rutaDetalle.fechaInicio} ?: 'Sin inicio'"></span></p>
+    <p th:if="${#lists.isEmpty(rutaDetalle.paradas)}" class="text-muted">No hay paradas informadas.</p>
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Orden</th><th>Donación / entrega</th><th>Entidad</th><th>Dirección</th><th>Coordenadas</th><th>Estado</th></tr></thead>
+      <tbody><tr th:each="p : ${rutaDetalle.paradas}"><td th:text="${p.orden}"></td><td><span th:text="${p.idDonacion} ?: 'No informada'"></span><small class="d-block" th:text="${p.idEntrega}"></small></td>
+        <td th:text="${p.entidadBeneficiaria} ?: 'No informada'"></td><td th:text="${p.direccion} ?: 'No informada'"></td><td th:text="|${p.latitud ?: '—'}, ${p.longitud ?: '—'}|"></td><td th:text="${p.estado}"></td></tr></tbody>
+    </table></div>
+  </div>
+</div></section>
+</body></html>
