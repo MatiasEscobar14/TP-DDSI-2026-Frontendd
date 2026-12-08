@@ -1,10 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.CambioEstadoDonacionDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionCreateDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.RegistroDonacionDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
@@ -15,7 +11,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 import java.util.Optional;
-
 @Component
 public class DonacionesApiClient {
 
@@ -25,14 +20,14 @@ public class DonacionesApiClient {
         this.webClient = webClient;
     }
 
-    /**
-     * Donaciones ordenadas de la mas reciente a la mas antigua. Los filtros nulos no se envian.
-     */
     public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
         return buscar("/donaciones", filtro);
     }
 
-    // Solo la propia persona o un ADMIN: el back controla que sea dueña
+    public PaginaDonacionesDTO obtenerPaginado(DonacionFiltroDTO filtro, int page, int size) {
+        return buscarPaginado("/donaciones", filtro, page, size);
+    }
+
     public List<DonacionDTO> obtenerDePersonaHumana(Long idPersona, DonacionFiltroDTO filtro) {
         return buscar("/personas-humanas/{id}/donaciones", filtro, idPersona);
     }
@@ -47,24 +42,38 @@ public class DonacionesApiClient {
 
     private List<DonacionDTO> buscar(String ruta, DonacionFiltroDTO filtro, Object... variables) {
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(ruta)
-                        .queryParamIfPresent("estado", Optional.ofNullable(filtro.estado()))
-                        .queryParamIfPresent("desde", Optional.ofNullable(filtro.desde()))
-                        .queryParamIfPresent("limite", Optional.ofNullable(filtro.limite()))
-                        .queryParamIfPresent("categoriaId", Optional.ofNullable(filtro.categoriaId()))
-                        .queryParamIfPresent("subcategoriaId", Optional.ofNullable(filtro.subcategoriaId()))
-                        .queryParamIfPresent("texto", Optional.ofNullable(filtro.texto()).filter(texto -> !texto.isBlank()))
-                        .build(variables))
+                .uri(uriBuilder -> aplicarFiltros(uriBuilder.path(ruta), filtro).build(variables))
                 .retrieve()
                 .bodyToFlux(DonacionDTO.class)
                 .collectList()
                 .block();
     }
 
-    /**
-     * Request multipart: la parte "donacion" lleva el JSON y cada bien referencia su foto en "fotos" por indiceFoto.
-     */
+    private PaginaDonacionesDTO buscarPaginado(String ruta, DonacionFiltroDTO filtro, int page, int size, Object... variables) {
+        return webClient.get()
+                .uri(uriBuilder -> aplicarFiltros(uriBuilder.path(ruta), filtro)
+                        .queryParam("page", Math.max(0, page))
+                        .queryParam("size", Math.max(1, size))
+                        .build(variables))
+                .retrieve()
+                .bodyToMono(PaginaDonacionesDTO.class)
+                .block();
+    }
+
+    private org.springframework.web.util.UriBuilder aplicarFiltros(
+            org.springframework.web.util.UriBuilder builder, DonacionFiltroDTO filtro) {
+        if (filtro == null) {
+            return builder;
+        }
+        return builder
+                .queryParamIfPresent("estado", Optional.ofNullable(filtro.estado()))
+                .queryParamIfPresent("desde", Optional.ofNullable(filtro.desde()))
+                .queryParamIfPresent("limite", Optional.ofNullable(filtro.limite()))
+                .queryParamIfPresent("categoriaId", Optional.ofNullable(filtro.categoriaId()))
+                .queryParamIfPresent("subcategoriaId", Optional.ofNullable(filtro.subcategoriaId()))
+                .queryParamIfPresent("texto", Optional.ofNullable(filtro.texto()).filter(texto -> !texto.isBlank()));
+    }
+
     public RegistroDonacionDTO crear(DonacionCreateDTO donacion, List<MultipartFile> fotos) {
         MultipartBodyBuilder partes = new MultipartBodyBuilder();
         partes.part("donacion", donacion, MediaType.APPLICATION_JSON);

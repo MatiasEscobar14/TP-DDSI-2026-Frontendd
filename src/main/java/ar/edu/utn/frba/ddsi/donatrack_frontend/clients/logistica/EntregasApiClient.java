@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,19 +23,18 @@ public class EntregasApiClient {
     /**
      * Obtiene la lista de entregas registradas en el servicio de logística.
      */
-    public List<EntregaDTO> obtenerEntregas() {
-        String jsonResponse = webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/entregas").build())
+    public PaginaEntregasDTO obtenerEntregas(int page, int size) {
+        PaginaEntregasDTO pagina = webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/entregas")
+                        .queryParam("page", page)
+                        .queryParam("size", size)
+                        .build())
                 .retrieve()
-                .bodyToMono(String.class)
+                .bodyToMono(PaginaEntregasDTO.class)
                 .block();
 
-        return webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/entregas").build())
-                .retrieve()
-                .bodyToFlux(EntregaDTO.class)
-                .collectList()
-                .block();
+        return pagina != null ? pagina : new PaginaEntregasDTO();
     }
     public void asignarCamion(String idEntrega, String idCamion) {
         webClient.post()

@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.DonacionesApiC
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.EntregasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +17,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class RecepcionService {
-
+    private static final int TAMANO_PAGINA_RECEPCIONES = 100;
     private static final DonacionFiltroDTO SIN_FILTROS = new DonacionFiltroDTO(null, null, null, null, null, null);
     private static final String ENTREGA_ENTREGADA = "ENTREGADA";
 
@@ -27,9 +29,7 @@ public class RecepcionService {
         if (!puedeVer(usuario, idDonacion)) {
             return Optional.empty();
         }
-        return entregasApiClient.obtenerEntregas().stream()
-                .filter(e -> idDonacion.equals(e.getIdDonacion()) && ENTREGA_ENTREGADA.equals(e.getEstado()))
-                .reduce((anterior, actual) -> actual)
+        return buscarUltimaEntregaEntregada(idDonacion)
                 .map(entrega -> entregasApiClient.obtenerFoto(entrega.getId(), indice));
     }
 
@@ -48,5 +48,29 @@ public class RecepcionService {
             case DONANTE -> List.of();
         };
         return propias == null || propias.stream().anyMatch(donacion -> idDonacion.equals(donacion.id()));
+    }
+    private Optional<EntregaDTO> buscarUltimaEntregaEntregada(Long idDonacion) {
+        int paginaActual = 0;
+        EntregaDTO ultimaEncontrada = null;
+
+        while (true) {
+            PaginaEntregasDTO pagina = entregasApiClient.obtenerEntregas(paginaActual, TAMANO_PAGINA_RECEPCIONES);
+            if (pagina == null || pagina.getContent() == null || pagina.getContent().isEmpty()) {
+                break;
+            }
+
+            for (EntregaDTO entrega : pagina.getContent()) {
+                if (idDonacion.equals(entrega.getIdDonacion()) && ENTREGA_ENTREGADA.equals(entrega.getEstado())) {
+                    ultimaEncontrada = entrega;
+                }
+            }
+
+            if (pagina.isLast()) {
+                break;
+            }
+            paginaActual++;
+        }
+
+        return Optional.ofNullable(ultimaEncontrada);
     }
 }

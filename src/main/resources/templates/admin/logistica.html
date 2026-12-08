@@ -50,7 +50,7 @@
               <th>Acciones</th>
             </tr>
             </thead>
-            <tbody data-paginacion data-tamanio-pagina="10">
+            <tbody>
             <tr th:each="camion : ${camiones}">
               <td th:text="${camion.patente}">TRK-001</td>
               <td th:text="${camion.conductor != null ? camion.conductor : '-'}">Conductor</td>
@@ -76,7 +76,6 @@
                     Seguimiento
                   </button>
 
-
                   <!-- Botón de Dar de baja -->
                   <form th:action="@{/admin/logistica/camiones/eliminar/{patente}(patente=${camion.patente})}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Estás seguro de dar de baja este camión?');">
@@ -95,7 +94,12 @@
     <!-- Trazabilidad de Entregas -->
     <div class="card shadow-sm mb-4">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3"><i class="bi bi-box-seam"></i> Trazabilidad de Entregas</h6>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-box-seam"></i> Trazabilidad de Entregas</h6>
+          <span class="text-muted small" th:if="${totalEntregas != null}">
+            Total: <strong th:text="${totalEntregas}">0</strong>
+          </span>
+        </div>
 
         <div class="table-responsive">
           <table class="table table-hover align-middle">
@@ -107,7 +111,7 @@
               <th>Estado</th>
             </tr>
             </thead>
-            <tbody data-paginacion data-tamanio-pagina="10">
+            <tbody>
             <tr th:each="entrega : ${entregas}">
               <td th:text="${entrega.id != null ? entrega.id : 'Sin ID'}">ID</td>
               <td th:text="${entrega.descripcionDonacion != null ? entrega.descripcionDonacion : 'Sin descripción'}">-</td>
@@ -116,8 +120,35 @@
                 <span class="badge bg-secondary" th:text="${entrega.estado}">ESTADO</span>
               </td>
             </tr>
+            <tr th:if="${#lists.isEmpty(entregas)}">
+              <td colspan="4" class="text-center text-muted py-3">No hay entregas para mostrar en esta página.</td>
+            </tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Controles de paginación de entregas -->
+        <div th:if="${totalPaginas != null and totalPaginas > 0}"
+             class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
+          <span class="text-muted small">
+            Página <strong th:text="${paginaActual + 1}">1</strong> de <strong th:text="${totalPaginas}">1</strong>
+          </span>
+
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm"
+               th:classappend="${esPrimeraPagina} ? 'disabled'"
+               th:attr="aria-disabled=${esPrimeraPagina}"
+               th:href="@{/admin/logistica(page=${paginaActual - 1}, size=${tamanoPagina})}">
+              <i class="bi bi-chevron-left"></i> Anterior
+            </a>
+
+            <a class="btn btn-outline-secondary btn-sm"
+               th:classappend="${esUltimaPagina} ? 'disabled'"
+               th:attr="aria-disabled=${esUltimaPagina}"
+               th:href="@{/admin/logistica(page=${paginaActual + 1}, size=${tamanoPagina})}">
+              Siguiente <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
         </div>
       </div>
     </div>

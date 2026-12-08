@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.CamionesApiClie
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.EntregasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,12 +40,12 @@ public class LogisticaService {
                 .findFirst();
     }
 
-    public List<EntregaDTO> obtenerEntregas() {
+    public PaginaEntregasDTO obtenerEntregas(int page, int size) {
         try {
-            return entregasApiClient.obtenerEntregas();
+            return entregasApiClient.obtenerEntregas(page, size);
         } catch (WebClientException e) {
             log.warn("No se pudo obtener la lista de entregas desde logistica-service: {}", e.getMessage());
-            return List.of();
+            return new PaginaEntregasDTO();
         }
     }
     public void crearCamion(ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO camionDTO) {

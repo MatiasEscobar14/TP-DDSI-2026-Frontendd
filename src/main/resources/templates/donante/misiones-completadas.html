@@ -16,7 +16,7 @@
       <div class="card-body">
         <h6 class="fw-semibold mb-3">Misiones Completadas</h6>
 
-        <div class="list-group list-group-flush" data-paginacion data-tamanio-pagina="10">
+        <div class="list-group list-group-flush">
           <div class="list-group-item px-0" th:each="m : ${misiones}">
             <div class="d-flex justify-content-between">
               <p class="fw-semibold mb-1" th:text="${m.nombre()}">Nombre</p>

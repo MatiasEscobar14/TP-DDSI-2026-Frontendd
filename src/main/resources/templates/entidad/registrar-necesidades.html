@@ -76,7 +76,7 @@
         <div class="card-body">
           <h2 class="h6 fw-semibold mb-3">Necesidades registradas</h2>
 
-          <div class="list-group list-group-flush" th:unless="${#lists.isEmpty(necesidades)}" data-paginacion data-tamanio-pagina="10">
+          <div class="list-group list-group-flush" th:unless="${#lists.isEmpty(necesidades)}">
             <div class="list-group-item px-0" th:each="necesidad : ${necesidades}">
               <div class="d-flex flex-wrap gap-1 mb-1">
                 <span class="dt-badge dt-badge-categoria" th:if="${necesidad.categoria}" th:text="${necesidad.categoria}">Alimentos</span>

@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.RegistroDonacionDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.Unidad;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.*;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.forms.DonacionForm;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.error.ErrorResponseDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminDonacionesService;
@@ -22,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 @Slf4j
 @Controller
 @RequestMapping("/admin/donaciones")
@@ -35,8 +31,12 @@ public class AdminDonacionesController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public String listar(@ModelAttribute("filtro") DonacionFiltroDTO filtro, Model model) {
-        prepararVista(model, filtro, new DonacionForm());
+    public String listar(
+            @ModelAttribute("filtro") DonacionFiltroDTO filtro,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            Model model) {
+        prepararVista(model, filtro, new DonacionForm(), page, size);
         return "admin/donaciones";
     }
 
@@ -53,7 +53,7 @@ public class AdminDonacionesController {
             return "redirect:/admin/donaciones";
         } catch (WebClientResponseException.BadRequest | WebClientResponseException.NotFound ex) {
             model.addAttribute("errorRegistro", mensajeDelBackend(ex));
-            prepararVista(model, new DonacionFiltroDTO(null, null, null, null, null, null), donacionForm);
+            prepararVista(model, new DonacionFiltroDTO(null, null, null, null, null, null), donacionForm, 0, 10);
             return "admin/donaciones";
         }
     }
@@ -84,13 +84,16 @@ public class AdminDonacionesController {
         return "La solicitud tiene datos inválidos.";
     }
 
-    private void prepararVista(Model model, DonacionFiltroDTO filtro, DonacionForm donacionForm) {
+    private void prepararVista(Model model, DonacionFiltroDTO filtro, DonacionForm donacionForm, int page, int size) {
+        PaginaDonacionesDTO pagina = donacionesService.buscarPagina(filtro, page, size);
+
         model.addAttribute("filtro", filtro);
         model.addAttribute("donacionForm", donacionForm);
+        model.addAttribute("pagina", pagina);
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
         model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
-        model.addAttribute("donaciones", donacionesService.buscarConDonanteYRecepcion(filtro));
+        model.addAttribute("donaciones", donacionesService.mapearDetallesConDonanteYRecepcion(pagina));
         model.addAttribute("estados", EstadoDonacion.values());
         model.addAttribute("categorias", donacionesService.obtenerCategorias());
         model.addAttribute("subcategorias", donacionesService.obtenerSubCategorias(null));

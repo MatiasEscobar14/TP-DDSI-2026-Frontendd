@@ -46,7 +46,7 @@
         </div>
       </form>
 
-      <div class="dt-grilla-cards" th:unless="${#lists.isEmpty(donaciones)}" data-paginacion data-tamanio-pagina="5">
+      <div class="dt-grilla-cards" th:unless="${#lists.isEmpty(donaciones)}">
         <div th:each="donacion : ${donaciones}">
           <div class="dt-donation-card dt-donation-card--clickable">
             <div class="dt-donation-body dt-donation-trigger" role="button" tabindex="0"

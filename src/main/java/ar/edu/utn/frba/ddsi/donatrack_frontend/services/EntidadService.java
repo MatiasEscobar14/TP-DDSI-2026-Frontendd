@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.NecesidadDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.SubCategoriaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.TipoNecesidad;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.forms.NecesidadForm;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.EncabezadoEntidadDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.NecesidadDetalleDTO;
@@ -26,6 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -37,7 +39,7 @@ public class EntidadService {
     private static final String ENTREGA_EN_TRASLADO = "EN_TRASLADO";
     // Tope del pedido en logística (max-request-size) y en el client_max_body_size de Nginx
     private static final long MAX_BYTES_FOTOS_RECEPCION = 10L * 1024 * 1024;
-
+    private static final int TAMANO_PAGINA_BUSQUEDA_ENTREGA = 100;
     private final EntidadesApiClient entidadesApiClient;
     private final DonacionesApiClient donacionesApiClient;
     private final NecesidadesApiClient necesidadesApiClient;
@@ -91,11 +93,8 @@ public class EntidadService {
             throw new ValidationException("Solo se puede confirmar la recepción de una donación tuya que esté en traslado.");
         }
 
-        EntregaDTO entrega = entregasApiClient.obtenerEntregas().stream()
-                .filter(e -> idDonacion.equals(e.getIdDonacion()) && ENTREGA_EN_TRASLADO.equals(e.getEstado()))
-                .findFirst()
+        EntregaDTO entrega = buscarEntregaEnTraslado(idDonacion)
                 .orElseThrow(() -> new ValidationException("No encontramos la entrega en traslado de esta donación."));
-
         entregasApiClient.confirmarRecepcion(entrega.getId(), fotosCargadas, usuarioResponsable);
     }
 
@@ -169,5 +168,23 @@ public class EntidadService {
             return null;
         }
         return cantidad + (cantidad == 1 ? " unidad" : " unidades");
+    }
+    private Optional<EntregaDTO> buscarEntregaEnTraslado(Long idDonacion) {
+        int paginaActual = 0;
+        while (true) {
+            PaginaEntregasDTO pagina = entregasApiClient.obtenerEntregas(paginaActual, TAMANO_PAGINA_BUSQUEDA_ENTREGA);
+            if (pagina == null || pagina.getContent() == null || pagina.getContent().isEmpty()) {
+                return Optional.empty();
+            }
+
+            Optional<EntregaDTO> encontrada = pagina.getContent().stream()
+                    .filter(e -> idDonacion.equals(e.getIdDonacion()) && ENTREGA_EN_TRASLADO.equals(e.getEstado()))
+                    .findFirst();
+
+            if (encontrada.isPresent() || pagina.isLast()) {
+                return encontrada;
+            }
+            paginaActual++;
+        }
     }
 }

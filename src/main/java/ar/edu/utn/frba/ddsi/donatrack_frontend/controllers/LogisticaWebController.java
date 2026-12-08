@@ -20,35 +20,43 @@ public class LogisticaWebController {
     @Autowired
     private AdminEncabezadoService adminEncabezadoService;
     @GetMapping
-    public String verLogistica(Model model) {
-        var camiones = logisticaService.obtenerCamiones();
-        var entregas = logisticaService.obtenerEntregas();
+    public String verLogistica(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model) {
 
+        int paginaSegura = Math.max(0, page);
+        int tamanioSeguro = Math.max(1, size);
+
+        var camiones = logisticaService.obtenerCamiones();
+        var paginaEntregas = logisticaService.obtenerEntregas(paginaSegura, tamanioSeguro);
+        var entregas = paginaEntregas.getContent();
 
         long totalCamiones = camiones.size();
-
         long camionesDisponibles = camiones.stream()
                 .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
                 .count();
-        long camionesActivos = camiones.stream()
-                .filter(c -> Boolean.FALSE.equals(c.getEstaEnDeposito()))
-                .count();
-
         long entregasActivas = entregas.stream()
                 .filter(e -> "EN_TRASLADO".equals(e.getEstado()))
                 .count();
 
-        // 2. Los pasamos al modelo para que la vista los lea
         model.addAttribute("camiones", camiones);
         model.addAttribute("entregas", entregas);
+        model.addAttribute("paginaActual", paginaEntregas.getNumber());
+        model.addAttribute("tamanoPagina", tamanioSeguro);
+        model.addAttribute("totalPaginas", paginaEntregas.getTotalPages());
+        model.addAttribute("totalEntregas", paginaEntregas.getTotalElements());
+        model.addAttribute("esPrimeraPagina", paginaEntregas.isFirst());
+        model.addAttribute("esUltimaPagina", paginaEntregas.isLast());
+
         model.addAttribute("totalCamiones", totalCamiones);
         model.addAttribute("camionesDisponibles", camionesDisponibles);
         model.addAttribute("entregasActivas", entregasActivas);
-        
 
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
         model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
+
         return "admin/logistica";
     }
     @PostMapping("/camiones")

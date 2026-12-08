@@ -8,7 +8,7 @@
     <th:block th:unless="${perfilFaltante}">
       <h2 class="h6 fw-semibold mb-3">Entidades Beneficiarias</h2>
 
-      <div class="row g-4" th:unless="${#lists.isEmpty(organizaciones)}" data-paginacion data-tamanio-pagina="5">
+      <div class="row g-4" th:unless="${#lists.isEmpty(organizaciones)}">
         <div class="col-md-6" th:each="organizacion : ${organizaciones}">
           <div class="card shadow-sm h-100">
             <div class="card-body">

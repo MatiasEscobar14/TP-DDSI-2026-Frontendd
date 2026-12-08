@@ -4,17 +4,10 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.CategoriasApiC
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.DonacionesApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.EntregasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.BienDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.CategoriaDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EntidadAsignadaDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.HistorialEstadoDonacionDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.SubCategoriaDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.Unidad;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.*;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.FotoEntregaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.BienDetalleDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.DetalleDonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.EntidadDetalleDTO;
@@ -129,9 +122,12 @@ public class DonacionesService {
     }
 
     // Si logística no responde se muestran las donaciones igual, sin la galería de recepción
+    private static final int TAMANO_PAGINA_RECEPCIONES = 1000;
+
     private Map<Long, EntregaDTO> recepcionesConfirmadas() {
         try {
-            return listaOVacia(entregasApiClient.obtenerEntregas()).stream()
+            PaginaEntregasDTO pagina = entregasApiClient.obtenerEntregas(0, TAMANO_PAGINA_RECEPCIONES);
+            return listaOVacia(pagina != null ? pagina.getContent() : null).stream()
                     .filter(entrega -> entrega.getIdDonacion() != null && ENTREGA_ENTREGADA.equals(entrega.getEstado())
                             && !listaOVacia(entrega.getFotos()).isEmpty())
                     .collect(Collectors.toMap(EntregaDTO::getIdDonacion, entrega -> entrega, (anterior, actual) -> actual));
@@ -231,5 +227,27 @@ public class DonacionesService {
 
     private <T> List<T> listaOVacia(List<T> lista) {
         return Objects.requireNonNullElse(lista, List.of());
+    }
+    public PaginaDonacionesDTO buscarPagina(DonacionFiltroDTO filtro, int page, int size) {
+        PaginaDonacionesDTO pagina = donacionesApiClient.obtenerPaginado(filtro, page, size);
+        if (pagina == null) {
+            return new PaginaDonacionesDTO(List.of(), page, size, 0L, 0, true, true);
+        }
+        return pagina;
+    }
+
+    public List<DetalleDonacionDTO> mapearDetalles(PaginaDonacionesDTO pagina) {
+        if (pagina == null) {
+            return List.of();
+        }
+        return listaOVacia(pagina.content()).stream()
+                .map(donacion -> aDetalle(donacion, false))
+                .toList();
+    }
+    public List<DetalleDonacionDTO> mapearDetallesConDonanteYRecepcion(PaginaDonacionesDTO pagina) {
+        if (pagina == null) {
+            return List.of();
+        }
+        return conRecepcion(listaOVacia(pagina.content()), true);
     }
 }

@@ -91,7 +91,8 @@
             <p class="text-muted small mb-0">Vista operativa para monitorear y gestionar todas las donaciones. Hacé clic en una fila para ver su detalle.</p>
           </div>
           <span class="badge text-bg-light border"
-                th:text="${#lists.size(donaciones)} == 1 ? '1 donación' : |${#lists.size(donaciones)} donaciones|">6 donaciones</span>
+                th:with="total=${pagina != null ? pagina.totalElements() : #lists.size(donaciones)}"
+                th:text="${total} == 1 ? '1 donación' : |${total} donaciones|">6 donaciones</span>
         </div>
 
         <div class="alert alert-danger alert-dismissible d-flex gap-2" role="alert" th:if="${errorGestion}" data-enfocar>
@@ -101,6 +102,8 @@
         </div>
 
         <form class="row g-2 mb-3" method="get" th:action="@{/admin/donaciones}" th:object="${filtro}">
+          <input type="hidden" name="page" value="0">
+          <input type="hidden" name="size" th:if="${pagina != null}" th:value="${pagina.size()}">
           <div class="col-12 col-md-3">
             <select class="form-select" th:field="*{estado}" aria-label="Estado">
               <option value="">Todos los estados</option>
@@ -115,49 +118,72 @@
           </div>
           <div class="col-12 col-md-auto d-flex align-items-center"
                th:if="${filtro.estado != null or !#strings.isEmpty(filtro.texto)}">
-            <a th:href="@{/admin/donaciones}" class="small">Limpiar filtros</a>
+            <a th:href="@{/admin/donaciones(size=${pagina != null ? pagina.size() : 10})}" class="small">Limpiar filtros</a>
           </div>
         </form>
 
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead>
-              <tr class="text-muted small">
-                <th scope="col">ID</th>
-                <th scope="col">Título</th>
-                <th scope="col">Donante</th>
-                <th scope="col">Categoría</th>
-                <th scope="col">Cantidad</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Creado</th>
-                <th scope="col"><span class="visually-hidden">Acciones</span></th>
-              </tr>
+            <tr class="text-muted small">
+              <th scope="col">ID</th>
+              <th scope="col">Título</th>
+              <th scope="col">Donante</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Creado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
             </thead>
-            <tbody data-paginacion data-tamanio-pagina="10">
-              <tr th:each="donacion : ${donaciones}" class="dt-fila-clickable" tabindex="0"
-                  th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
-                <td th:text="|#${donacion.id}|">#1</td>
-                <td th:text="${donacion.titulo}">Paquetes de Alimento · Fideos</td>
-                <td th:text="${donacion.donante} ?: '—'">Global Food Bank</td>
-                <td th:text="${donacion.categoria}">Alimento</td>
-                <td th:text="${#lists.size(donacion.bienes) == 1} ? ${donacion.bienes[0].cantidad} : |${#lists.size(donacion.bienes)} bienes|">50 unidades</td>
-                <td><span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">Entregada</span></td>
-                <td th:text="${donacion.fechaRegistro}">27/3/2026</td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-outline-danger btn-sm dt-btn-tactil text-nowrap" data-marcar-vencida
-                          th:if="${donacion.estadoClase == 'en-deposito'}"
-                          th:data-url="@{/admin/donaciones/{id}/vencida(id=${donacion.id})}"
-                          th:data-titulo="${donacion.titulo}">
-                    <i class="bi bi-calendar-x" aria-hidden="true"></i> Marcar como vencida
-                  </button>
-                </td>
-              </tr>
-              <tr th:if="${#lists.isEmpty(donaciones)}">
-                <td colspan="8" class="text-muted text-center py-4">No encontramos donaciones con esos filtros.</td>
-              </tr>
+            <tbody>
+            <tr th:each="donacion : ${donaciones}" class="dt-fila-clickable" tabindex="0"
+                th:data-detalle="${@jacksonJsonMapper.writeValueAsString(donacion)}">
+              <td th:text="|#${donacion.id}|">#1</td>
+              <td th:text="${donacion.titulo}">Paquetes de Alimento · Fideos</td>
+              <td th:text="${donacion.donante} ?: '—'">Global Food Bank</td>
+              <td th:text="${donacion.categoria}">Alimento</td>
+              <td th:text="${#lists.size(donacion.bienes) == 1} ? ${donacion.bienes[0].cantidad} : |${#lists.size(donacion.bienes)} bienes|">50 unidades</td>
+              <td><span class="dt-badge" th:classappend="|dt-badge-${donacion.estadoClase}|" th:text="${donacion.estado}">Entregada</span></td>
+              <td th:text="${donacion.fechaRegistro}">27/3/2026</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm dt-btn-tactil text-nowrap" data-marcar-vencida
+                        th:if="${donacion.estadoClase == 'en-deposito'}"
+                        th:data-url="@{/admin/donaciones/{id}/vencida(id=${donacion.id})}"
+                        th:data-titulo="${donacion.titulo}">
+                  <i class="bi bi-calendar-x" aria-hidden="true"></i> Marcar como vencida
+                </button>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(donaciones)}">
+              <td colspan="8" class="text-muted text-center py-4">No encontramos donaciones con esos filtros.</td>
+            </tr>
             </tbody>
           </table>
         </div>
+
+        <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-3 border-top"
+             aria-label="Paginación de donaciones"
+             th:if="${pagina != null and pagina.totalPages() > 0}">
+          <span class="text-muted small"
+                th:text="|Página ${pagina.numeroPaginaVisible()} de ${pagina.totalPages()} · Mostrando ${#lists.size(donaciones)} de ${pagina.totalElements()}|">
+            Página 1 de 1
+          </span>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Controles de página">
+            <a class="btn btn-outline-secondary"
+               th:classappend="${pagina.esPrimeraPagina()} ? ' disabled'"
+               th:aria-disabled="${pagina.esPrimeraPagina()}"
+               th:href="@{/admin/donaciones(page=${pagina.number() - 1}, size=${pagina.size()}, estado=${filtro.estado()}, texto=${filtro.texto()})}">
+              Anterior
+            </a>
+            <a class="btn btn-outline-secondary"
+               th:classappend="${pagina.esUltimaPagina()} ? ' disabled'"
+               th:aria-disabled="${pagina.esUltimaPagina()}"
+               th:href="@{/admin/donaciones(page=${pagina.number() + 1}, size=${pagina.size()}, estado=${filtro.estado()}, texto=${filtro.texto()})}">
+              Siguiente
+            </a>
+          </div>
+        </nav>
       </div>
     </div>
   </main>
