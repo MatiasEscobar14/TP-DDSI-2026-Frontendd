@@ -45,7 +45,7 @@ public class RecepcionService {
                     : donacionesApiClient.obtenerDePersonaHumana(usuario.getDonanteId(), SIN_FILTROS);
             case DONANTE_JURIDICO -> usuario.getDonanteId() == null ? List.of()
                     : donacionesApiClient.obtenerDePersonaJuridica(usuario.getDonanteId(), SIN_FILTROS);
-            case DONANTE -> List.of();
+            case DONANTE, CHOFER -> List.of();
         };
         return propias == null || propias.stream().anyMatch(donacion -> idDonacion.equals(donacion.id()));
     }
