@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -23,14 +22,18 @@ import java.util.function.Supplier;
 public class LogisticaWebController {
 
     private final LogisticaService logisticaService;
-    private final AdminEncabezadoService encabezado;
+    private final AdminEncabezadoService adminEncabezadoService;
     private final ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaAdministracionService administracion;
 
     @GetMapping
-    public String verLogistica(Model model) {
+    public String verLogistica(@RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "10") int size,
+                               Model model) {
         var camiones = logisticaService.obtenerCamiones();
-        var entregas = logisticaService.obtenerEntregas();
-
+        var paginaEntregas = logisticaService.obtenerEntregas(page, size);
+        var entregas = paginaEntregas.getContent() != null
+                ? paginaEntregas.getContent()
+                : List.<ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO>of();
 
         long totalCamiones = camiones.size();
 
@@ -45,13 +48,11 @@ public class LogisticaWebController {
                 .filter(e -> "EN_TRASLADO".equals(e.getEstado()))
                 .count();
 
-        // 2. Los pasamos al modelo para que la vista los lea
         model.addAttribute("camiones", camiones);
         model.addAttribute("entregas", entregas);
         model.addAttribute("totalCamiones", totalCamiones);
         model.addAttribute("camionesDisponibles", camionesDisponibles);
         model.addAttribute("entregasActivas", entregasActivas);
-        
 
         model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
         model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());

@@ -29,7 +29,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
-
 @SpringBootTest
 class LogisticaFlujo5Test {
     @Autowired WebApplicationContext context;
@@ -40,22 +39,24 @@ class LogisticaFlujo5Test {
     @MockitoBean RutasApiClient rutas;
     @MockitoBean DonacionesLogisticaApiClient donacionesLogistica;
     MockMvc mvc;
+
     @BeforeEach void preparar() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         when(camiones.obtenerCamiones()).thenReturn(List.of());
         when(rutas.listar()).thenReturn(List.of());
         when(donacionesLogistica.pendientes()).thenReturn(List.of());
-        when(entregas.obtenerEntregas()).thenReturn(List.of());
+        when(entregas.obtenerEntregas(anyInt(), anyInt())).thenReturn(paginaEntregas());
         when(estadisticas.obtenerEstadisticas()).thenReturn(new EstadisticasDTO(27, 10, 5, 8, 3));
         when(estadisticas.obtenerActividadMensual(6)).thenReturn(List.of(new ActividadMensualDTO(2026, 11, 7, 2)));
     }
+
     @Test void renderizaDatosRealesSinAsignacionesNiEstadosInventados() throws Exception {
         var camion = new CamionDTO(); camion.setIdCamion("id-real"); camion.setPatente("AB123CD");
         camion.setChofer("Ana"); camion.setEstaEnDeposito(false); camion.setDescripcionDonacion("Donación #42");
         when(camiones.obtenerCamiones()).thenReturn(List.of(camion));
         var activa = new EntregaDTO(); activa.setEstado("EN_TRASLADO");
         var finalizada = new EntregaDTO(); finalizada.setEstado("ENTREGADA");
-        when(entregas.obtenerEntregas()).thenReturn(List.of(activa, finalizada));
+        when(entregas.obtenerEntregas(anyInt(), anyInt())).thenReturn(paginaEntregas(activa, finalizada));
         mvc.perform(get("/admin/logistica").with(user("admin").roles("ADMIN"))).andExpect(status().isOk())
                 .andExpect(model().attribute("totalCamiones", 1)).andExpect(model().attribute("entregasActivas", 1L))
                 .andExpect(content().string(containsString("AB123CD"))).andExpect(content().string(containsString("Ana")))
@@ -64,6 +65,7 @@ class LogisticaFlujo5Test {
                 .andExpect(content().string(not(containsString("TRK-003"))))
                 .andExpect(content().string(containsString("Asignación manual no disponible")));
     }
+
     @Test void distingueFlotaVaciaDeServicioCaidoYConservaDatosParciales() throws Exception {
         mvc.perform(get("/admin/logistica").with(user("admin").roles("ADMIN"))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("No hay camiones registrados.")))
@@ -74,10 +76,12 @@ class LogisticaFlujo5Test {
                 .andExpect(model().attributeDoesNotExist("totalCamiones"))
                 .andExpect(content().string(not(containsString("No hay camiones registrados."))));
     }
+
     @Test void conservaManejoDePermisosDelBackend() throws Exception {
         when(camiones.obtenerCamiones()).thenThrow(WebClientResponseException.create(403, "Prohibido", null, null, null));
         mvc.perform(get("/admin/logistica").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
     }
+
     @Test void clienteRespetaContratoBackendYEnvioDelJwtExistente() {
         AtomicReference<ClientRequest> enviado = new AtomicReference<>();
         var builder = WebClient.builder().exchangeFunction(req -> {
@@ -88,7 +92,12 @@ class LogisticaFlujo5Test {
         var usuario = UsuarioAutenticado.builder().usuarioId(1L).username("admin").rol(RolDTO.ADMIN).accessToken("token-de-prueba").build();
         SecurityContextHolder.getContext().setAuthentication(new UsuarioAuthenticationToken(usuario, "", List.of()));
         try {
-            var web = new WebClientConfig().logisticaWebClient(builder, "http://logistica", new AccessTokenFilter(mock(AutenticacionApiClient.class)));
+            var web = new WebClientConfig().logisticaWebClient(
+                    builder,
+                    "http://logistica",
+                    new ClientIpForwardingFilter(),
+                    new AccessTokenFilter(mock(AutenticacionApiClient.class))
+            );
             var resultado = new CamionesApiClient(web).obtenerCamiones().getFirst();
             assertEquals("uuid-1", resultado.getId()); assertEquals("Ana", resultado.getConductor());
             assertTrue(resultado.getEstaEnDeposito()); assertEquals(1500.0, resultado.getCapacidadCarga());
@@ -121,13 +130,13 @@ class LogisticaFlujo5Test {
         var envio = (ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaAdministracionService.Envio) pagina.getModelAndView().getModel().get("envioPlanificacion");
         String token = envio.getToken();
         mvc.perform(post("/admin/logistica/planificaciones").session(session).with(user("admin").roles("ADMIN"))
-                .param("token", token).param("modo", "SELECCION"))
+                        .param("token", token).param("modo", "SELECCION"))
                 .andExpect(status().is3xxRedirection()).andExpect(flash().attributeExists("errorOperacion"));
         verifyNoInteractions(planificacion);
         when(planificacion.ejecutar(null)).thenReturn(new EjecucionPlanificacionDTO.Ejecucion("e1", "PENDIENTE", null, null, List.of(), List.of()));
         for (int i = 0; i < 2; i++) {
             mvc.perform(post("/admin/logistica/planificaciones").session(session).with(user("admin").roles("ADMIN"))
-                    .param("token", token).param("modo", "GENERAL"))
+                            .param("token", token).param("modo", "GENERAL"))
                     .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/logistica?ejecucionId=e1#planificacion"));
         }
         verify(planificacion, times(1)).ejecutar(null);
@@ -145,7 +154,7 @@ class LogisticaFlujo5Test {
         when(camiones.modificar(eq("c1"), any())).thenThrow(WebClientResponseException.create(409, "Conflicto", null,
                 "El camión tiene trabajo asignado".getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.charset.StandardCharsets.UTF_8));
         mvc.perform(post("/admin/logistica/camiones/guardar").with(user("admin").roles("ADMIN")).param("id", "c1")
-                .param("codigo", "COD1").param("patente", "ABC123").param("capacidadCarga", "500").param("capacidadVolumen", "10").param("altura", "3"))
+                        .param("codigo", "COD1").param("patente", "ABC123").param("capacidadCarga", "500").param("capacidadVolumen", "10").param("altura", "3"))
                 .andExpect(status().is3xxRedirection()).andExpect(flash().attribute("errorOperacion", "El camión tiene trabajo asignado"))
                 .andExpect(flash().attributeExists("camionFormulario"));
         verify(camiones).modificar("c1", new CamionFormulario("COD1", "ABC123", 10.0, 3.0, 500.0));
@@ -163,7 +172,7 @@ class LogisticaFlujo5Test {
         when(planificacion.ejecutar(any())).thenThrow(new IllegalStateException("Timeout", new java.util.concurrent.TimeoutException()));
         for (int i = 0; i < 2; i++) {
             mvc.perform(post("/admin/logistica/planificaciones").session(session).with(user("admin").roles("ADMIN"))
-                    .param("token", envio.getToken()).param("modo", "SELECCION").param("donacionIds", "20").param("camionIds", "c1"))
+                            .param("token", envio.getToken()).param("modo", "SELECCION").param("donacionIds", "20").param("camionIds", "c1"))
                     .andExpect(status().is3xxRedirection()).andExpect(flash().attributeExists("errorOperacion"));
         }
         verify(planificacion, times(1)).ejecutar(new PlanificacionApiClient.Alcance(List.of(20L), List.of("c1")));
@@ -172,7 +181,7 @@ class LogisticaFlujo5Test {
                 new EjecucionPlanificacionDTO.Ejecucion("recuperada", "SOLICITADA", null, null, List.of(20L), List.of("c1")),
                 "COMPLETADA", true, true, List.of(), List.of()));
         mvc.perform(post("/admin/logistica/planificaciones/recuperar").session(session).with(user("admin").roles("ADMIN"))
-                .param("ejecucionId", "recuperada").param("confirmada", "true"))
+                        .param("ejecucionId", "recuperada").param("confirmada", "true"))
                 .andExpect(status().is3xxRedirection()).andExpect(flash().attributeExists("exitoOperacion"));
         assertFalse(envio.isBloqueado()); assertFalse(envio.isIncierto());
         verify(planificacion, times(1)).ejecutar(any());
@@ -185,7 +194,7 @@ class LogisticaFlujo5Test {
                 new EjecucionPlanificacionDTO.Solicitud("p-finalizada", "e1", "COMPLETADA", true, null, List.of(), List.of(), List.of())), List.of());
         when(planificacion.consultar("e1")).thenReturn(detalle);
         mvc.perform(post("/admin/logistica/planificaciones/p-pendiente/consultar-resultado").param("ejecucionId", "e1")
-                .with(user("admin").roles("ADMIN"))).andExpect(status().is3xxRedirection())
+                        .with(user("admin").roles("ADMIN"))).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/logistica?ejecucionId=e1#planificacion")).andExpect(flash().attributeExists("exitoOperacion"));
         verify(planificacion).consultarResultadoOptimizador("p-pendiente");
         mvc.perform(get("/admin/logistica/ejecuciones/e1").with(user("admin").roles("ADMIN")))
@@ -193,16 +202,18 @@ class LogisticaFlujo5Test {
                 .andExpect(content().string(not(containsString("p-finalizada/consultar-resultado"))))
                 .andExpect(content().string(containsString("EN_PROCESO")));
     }
+
     @Test void consultaManualInformaErrorYRespetaAccesoAdministrativo() throws Exception {
         doThrow(WebClientResponseException.create(503, "Proveedor no disponible", null, null, null))
                 .when(planificacion).consultarResultadoOptimizador("p1");
         mvc.perform(post("/admin/logistica/planificaciones/p1/consultar-resultado").param("ejecucionId", "e1")
-                .with(user("admin").roles("ADMIN"))).andExpect(status().is3xxRedirection())
+                        .with(user("admin").roles("ADMIN"))).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/logistica?ejecucionId=e1#planificacion")).andExpect(flash().attributeExists("errorOperacion"));
         mvc.perform(post("/admin/logistica/planificaciones/p1/consultar-resultado").param("ejecucionId", "e1")
                 .with(user("chofer").roles("CHOFER"))).andExpect(status().isForbidden());
         verify(planificacion, times(1)).consultarResultadoOptimizador("p1");
     }
+
     @Test void clienteConsultaAlOptimizadorUsandoPostAlBackend() {
         var enviado = new AtomicReference<ClientRequest>();
         var web = WebClient.builder().baseUrl("http://logistica/logistica-service").exchangeFunction(req -> {
@@ -213,5 +224,11 @@ class LogisticaFlujo5Test {
         new PlanificacionApiClient(web).consultarResultadoOptimizador("p1");
         assertEquals(HttpMethod.POST, enviado.get().method());
         assertEquals("/logistica-service/planificaciones/p1/consultar-resultado", enviado.get().url().getPath());
+    }
+
+    private PaginaEntregasDTO paginaEntregas(EntregaDTO... items) {
+        PaginaEntregasDTO pagina = new PaginaEntregasDTO();
+        pagina.setContent(List.of(items)); // Ajustá al setter real si se llama distinto
+        return pagina;
     }
 }

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.EntregasApiClie
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,12 +15,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-
 class RecepcionServiceTest {
 
     private static final Long DONACION = 24L;
@@ -75,16 +74,23 @@ class RecepcionServiceTest {
 
     @Test
     void usaLaEntregaConfirmadaYNoLaRechazada() {
-        when(entregasApiClient.obtenerEntregas()).thenReturn(List.of(
-                entrega("e-vieja", "NO_RECIBIDA"), entrega("e-1", "ENTREGADA")));
+        when(entregasApiClient.obtenerEntregas(anyInt(), anyInt())).thenReturn(
+                paginaEntregas(entrega("e-vieja", "NO_RECIBIDA"), entrega("e-1", "ENTREGADA")));
         when(entregasApiClient.obtenerFoto("e-1", 1)).thenReturn(archivo);
 
         assertEquals(Optional.of(archivo), service.obtenerFoto(usuario(RolDTO.ADMIN, null, null), DONACION, 1));
     }
 
     private void entregaConfirmada() {
-        when(entregasApiClient.obtenerEntregas()).thenReturn(List.of(entrega("e-1", "ENTREGADA")));
+        when(entregasApiClient.obtenerEntregas(anyInt(), anyInt())).thenReturn(
+                paginaEntregas(entrega("e-1", "ENTREGADA")));
         when(entregasApiClient.obtenerFoto("e-1", 0)).thenReturn(archivo);
+    }
+
+    private PaginaEntregasDTO paginaEntregas(EntregaDTO... items) {
+        PaginaEntregasDTO pagina = new PaginaEntregasDTO();
+        pagina.setContent(List.of(items)); // Ajustá al setter real si se llama distinto
+        return pagina;
     }
 
     private UsuarioAutenticado usuario(RolDTO rol, Long entidadId, Long donanteId) {

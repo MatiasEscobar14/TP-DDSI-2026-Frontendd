@@ -27,13 +27,15 @@ public class LogisticaService {
         if (camiones == null) throw new IllegalStateException("Respuesta de camiones sin contenido");
         return camiones;
     }
-
     public long obtenerEntregasEnTraslado() {
-        List<EntregaDTO> entregas = entregasApiClient.obtenerEntregas();
-        if (entregas == null) throw new IllegalStateException("Respuesta de entregas sin contenido");
-        return entregas.stream().filter(e -> "EN_TRASLADO".equals(e.getEstado())).count();
+        PaginaEntregasDTO pagina = entregasApiClient.obtenerEntregas(0, 100);
+        if (pagina == null || pagina.getContent() == null) {
+            throw new IllegalStateException("Respuesta de entregas sin contenido");
+        }
+        return pagina.getContent().stream()
+                .filter(e -> "EN_TRASLADO".equals(e.getEstado()))
+                .count();
     }
-
     public List<CamionDTO> obtenerCamiones() {
         try {
             return camionesApiClient.obtenerCamiones();

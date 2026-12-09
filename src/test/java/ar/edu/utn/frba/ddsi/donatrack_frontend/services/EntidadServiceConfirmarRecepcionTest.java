@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.exceptions.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,17 +19,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-
 class EntidadServiceConfirmarRecepcionTest {
 
     private static final Long ENTIDAD = 6L;
@@ -51,7 +47,7 @@ class EntidadServiceConfirmarRecepcionTest {
     @Test
     void confirmaLaEntregaEnTrasladoDeLaDonacion() {
         donacionEnTrasladoDeLaEntidad();
-        when(entregasApiClient.obtenerEntregas()).thenReturn(List.of(
+        when(entregasApiClient.obtenerEntregas(anyInt(), anyInt())).thenReturn(paginaEntregas(
                 entrega("e-vieja", DONACION, "NO_RECIBIDA"),
                 entrega("e-otra", 99L, "EN_TRASLADO"),
                 entrega("e-1", DONACION, "EN_TRASLADO")));
@@ -66,7 +62,8 @@ class EntidadServiceConfirmarRecepcionTest {
     @Test
     void ignoraLosArchivosVacios() {
         donacionEnTrasladoDeLaEntidad();
-        when(entregasApiClient.obtenerEntregas()).thenReturn(List.of(entrega("e-1", DONACION, "EN_TRASLADO")));
+        when(entregasApiClient.obtenerEntregas(anyInt(), anyInt())).thenReturn(
+                paginaEntregas(entrega("e-1", DONACION, "EN_TRASLADO")));
         MultipartFile vacia = new MockMultipartFile("fotos", "", "application/octet-stream", new byte[0]);
 
         service.confirmarRecepcion(ENTIDAD, DONACION, List.of(vacia, foto), "comedor@mail.com");
@@ -121,12 +118,19 @@ class EntidadServiceConfirmarRecepcionTest {
     @Test
     void rechazaSiLaDonacionNoTieneEntregaEnTraslado() {
         donacionEnTrasladoDeLaEntidad();
-        when(entregasApiClient.obtenerEntregas()).thenReturn(List.of(entrega("e-1", DONACION, "ASIGNADA")));
+        when(entregasApiClient.obtenerEntregas(anyInt(), anyInt())).thenReturn(
+                paginaEntregas(entrega("e-1", DONACION, "ASIGNADA")));
 
         assertThrows(ValidationException.class,
                 () -> service.confirmarRecepcion(ENTIDAD, DONACION, List.of(foto), "comedor@mail.com"));
 
         verify(entregasApiClient, never()).confirmarRecepcion(anyString(), anyList(), anyString());
+    }
+
+    private PaginaEntregasDTO paginaEntregas(EntregaDTO... items) {
+        PaginaEntregasDTO pagina = new PaginaEntregasDTO();
+        pagina.setContent(List.of(items)); // Ajustá al setter real si se llama distinto
+        return pagina;
     }
 
     private void donacionEnTrasladoDeLaEntidad() {
