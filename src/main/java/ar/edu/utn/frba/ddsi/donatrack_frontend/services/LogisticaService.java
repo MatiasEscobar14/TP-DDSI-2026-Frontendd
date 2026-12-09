@@ -64,4 +64,12 @@ public class LogisticaService {
             throw e;
         }
     }
+    public void volverAPendiente(String idEntrega, String observacion, String usuarioResponsable) {
+        try {
+            entregasApiClient.volverAPendiente(idEntrega, observacion, usuarioResponsable);
+        } catch (WebClientException e) {
+            log.error("No se pudo volver a pendiente la entrega {}: {}", idEntrega, e.getMessage());
+            throw e;
+        }
+    }
 }

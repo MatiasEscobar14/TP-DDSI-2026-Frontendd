@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -74,6 +75,21 @@ public class LogisticaWebController {
             logisticaService.eliminarCamion(patente);
         } catch (Exception e) {
             log.error("Error al eliminar camión {}: {}", patente, e.getMessage());
+        }
+        return "redirect:/admin/logistica";
+    }
+    @PostMapping("/entregas/{id}/volver-pendiente")
+    public String volverEntregaAPendiente(@PathVariable String id,
+                                          @RequestParam(required = false) String observacion,
+                                          Authentication auth) {
+        try {
+            String usuario = auth != null ? auth.getName() : "admin";
+            String obs = (observacion == null || observacion.isBlank())
+                    ? "Devuelta a pendiente desde el panel de logística"
+                    : observacion.trim();
+            logisticaService.volverAPendiente(id, obs, usuario);
+        } catch (Exception e) {
+            log.error("Error al volver a pendiente la entrega {}: {}", id, e.getMessage());
         }
         return "redirect:/admin/logistica";
     }

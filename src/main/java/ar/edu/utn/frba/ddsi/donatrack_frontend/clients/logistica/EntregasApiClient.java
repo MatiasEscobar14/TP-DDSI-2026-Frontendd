@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.VolverPendienteDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -66,6 +67,16 @@ public class EntregasApiClient {
                         .build(idEntrega))
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(BodyInserters.fromMultipartData(partes.build()))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+    public void volverAPendiente(String idEntrega, String observacion, String usuarioResponsable) {
+        webClient.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/entregas/{id}/volver-pendiente")
+                        .build(idEntrega))
+                .bodyValue(new VolverPendienteDTO(observacion, usuarioResponsable))
                 .retrieve()
                 .toBodilessEntity()
                 .block();
