@@ -25,7 +25,24 @@ public class CamionesApiClient {
                 .retrieve()
                 .bodyToFlux(CamionDTO.class)
                 .collectList()
-                .block();
+                .block(java.time.Duration.ofSeconds(10));
+    }
+
+    public CamionDTO crear(ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionFormulario dto) {
+        return webClient.post().uri("/camiones").bodyValue(dto).retrieve().bodyToMono(CamionDTO.class).block(java.time.Duration.ofSeconds(10));
+    }
+    public CamionDTO modificar(String id, ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionFormulario dto) {
+        return webClient.put().uri("/camiones/{id}", id).bodyValue(dto).retrieve().bodyToMono(CamionDTO.class).block(java.time.Duration.ofSeconds(10));
+    }
+    public void eliminar(String id) {
+        webClient.delete().uri("/camiones/{id}", id).retrieve().toBodilessEntity().block(java.time.Duration.ofSeconds(10));
+    }
+    public CamionDTO conductor(String id, String usuario) {
+        return webClient.put().uri("/camiones/{id}/conductor", id).bodyValue(java.util.Map.of("usuarioResponsable", usuario))
+                .retrieve().bodyToMono(CamionDTO.class).block(java.time.Duration.ofSeconds(10));
+    }
+    public CamionDTO regreso(String id) {
+        return webClient.post().uri("/camiones/{id}/regreso-deposito", id).retrieve().bodyToMono(CamionDTO.class).block(java.time.Duration.ofSeconds(10));
     }
     public void crearCamion(CamionCreateDTO camionDTO) {
         webClient.post()
@@ -36,8 +53,8 @@ public class CamionesApiClient {
                 .block();
     }
     public void eliminarCamion(String patente) {
-        webClient.post()
-                .uri("/camiones/eliminar/{patente}", patente)
+        webClient.delete()
+                .uri("/camiones/{id}", patente)
                 .retrieve()
                 .toBodilessEntity()
                 .block();

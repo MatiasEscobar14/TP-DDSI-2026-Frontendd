@@ -235,7 +235,7 @@
 
   document.addEventListener('keydown', function (event) {
     var origen = event.target;
-    if (origen.matches && origen.matches('.dt-donation-card--clickable, .dt-fila-clickable') && (event.key === 'Enter' || event.key === ' ')) {
+    if (origen.matches && origen.matches('.dt-donation-card--clickable, .dt-donation-trigger, .dt-fila-clickable') && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       origen.click();
     }
