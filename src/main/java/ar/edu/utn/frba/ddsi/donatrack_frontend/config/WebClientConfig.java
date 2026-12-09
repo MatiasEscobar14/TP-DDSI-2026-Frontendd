@@ -74,12 +74,16 @@ public class WebClientConfig {
     }
 
     @Bean
-    public WebClient incentivosWebClient(WebClient.Builder builder,
-                                         @Value("${service.incentivos.url}") String baseUrl,
-                                         ClientIpForwardingFilter clientIpForwardingFilter) {
+    public WebClient incentivosWebClient(
+            WebClient.Builder builder,
+            @Value("${service.incentivos.url}") String baseUrl,
+            ClientIpForwardingFilter clientIpForwardingFilter,
+            AccessTokenFilter accessTokenFilter) {
+
         return builder.clone()
                 .baseUrl(baseUrl + "/api/incentivos")
                 .filter(clientIpForwardingFilter)
+                .filter(accessTokenFilter)
                 .build();
     }
 }

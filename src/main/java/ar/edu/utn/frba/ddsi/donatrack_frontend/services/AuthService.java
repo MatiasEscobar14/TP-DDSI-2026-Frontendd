@@ -360,6 +360,7 @@ public class AuthService {
         }
         return switch (rol) {
             case ADMIN -> "/admin/donaciones";
+            case CHOFER -> "/chofer/recorridos";
             case ENTIDAD_BENEFICIARIA -> "/entidad/donaciones-asignadas";
             case DONANTE, DONANTE_HUMANO, DONANTE_JURIDICO -> "/donante/donaciones";
         };
@@ -417,7 +418,7 @@ public class AuthService {
                 case DONANTE_HUMANO -> primerId(personasApiClient.obtenerPersonasHumanasDelUsuario(usuarioId, token), PersonaHumanaDTO::id);
                 case DONANTE_JURIDICO -> primerId(personasApiClient.obtenerPersonasJuridicasDelUsuario(usuarioId, token), PersonaJuridicaDTO::id);
                 case ENTIDAD_BENEFICIARIA -> primerId(personasApiClient.obtenerEntidadesDelUsuario(usuarioId, token), EntidadBeneficiariaDTO::id);
-                case ADMIN, DONANTE -> null;
+                case ADMIN, DONANTE, CHOFER -> null;
             };
         } catch (WebClientException ex) {
             log.warn("No se pudo obtener la persona o entidad de {}: {}", respuesta.getNombreDeUsuario(), ex.getMessage());

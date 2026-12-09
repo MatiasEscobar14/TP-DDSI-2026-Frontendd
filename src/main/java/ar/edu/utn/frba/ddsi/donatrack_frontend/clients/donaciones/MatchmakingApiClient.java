@@ -7,6 +7,8 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.List;
+
 @Component
 public class MatchmakingApiClient {
     private final WebClient webClient;
@@ -15,11 +17,17 @@ public class MatchmakingApiClient {
         this.webClient = webClient;
     }
 
-    public ResultadoMatchmakingDTO obtenerResultados(Long idDonacion) {
+    // Una sola llamada para todas las donaciones: el back limita las requests a matchmaking por IP.
+    // Las donaciones que todavía no se procesaron no vienen en la respuesta.
+    public List<ResultadoMatchmakingDTO> obtenerResultados(List<Long> idsDonacion) {
         return webClient.get()
-                .uri("/matchmaking/donaciones/{id}/resultados", idDonacion)
+                .uri(uriBuilder -> uriBuilder
+                        .path("/matchmaking/resultados")
+                        .queryParam("donaciones", idsDonacion.toArray())
+                        .build())
                 .retrieve()
-                .bodyToMono(ResultadoMatchmakingDTO.class)
+                .bodyToFlux(ResultadoMatchmakingDTO.class)
+                .collectList()
                 .block();
     }
 

@@ -51,6 +51,13 @@ public class DonanteController {
         return "donante/organizaciones";
     }
 
+    @GetMapping("/seguimiento")
+    @PreAuthorize("hasAnyRole('DONANTE_HUMANO', 'DONANTE_JURIDICO')")
+    public String seguimiento(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
+        prepararEncabezado(usuario, model);
+        return "donante/seguimiento";
+    }
+
     private boolean prepararEncabezado(UsuarioAutenticado usuario, Model model) {
         if (usuario.getDonanteId() == null) {
             model.addAttribute("perfilFaltante", true);

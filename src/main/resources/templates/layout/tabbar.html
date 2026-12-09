@@ -19,15 +19,16 @@
 </div>
 
 <div th:fragment="donante(activo)" class="dt-tabbar mb-4">
+  <a th:classappend="${activo == 'impacto'} ? ' active'" th:href="@{/donante/mi-impacto}">Mi impacto</a>
   <a th:classappend="${activo == 'donaciones'} ? ' active'" th:href="@{/donante/donaciones}">Mis Donaciones</a>
   <a th:classappend="${activo == 'seguimiento'} ? ' active'" th:href="@{/donante/seguimiento}">Seguimiento</a>
-  <a th:classappend="${activo == 'misiones'} ? ' active'" th:href="@{/donante/misiones-activas}">Incentivos</a>
+  <a th:classappend="${activo == 'misiones'} ? ' active'" th:if="${#authorization.expression('hasRole(''DONANTE_HUMANO'')')}" th:href="@{/donante/misiones-activas}">Incentivos</a>
   <a th:classappend="${activo == 'organizaciones'} ? ' active'" th:href="@{/donante/organizaciones}">Organizaciones</a>
 </div>
 
 <div th:fragment="misiones(activo)" class="dt-tabbar mb-4">
   <a th:classappend="${activo == 'activas'} ? ' active'" th:href="@{/donante/misiones-activas}">Misiones Activas</a>
-  <a th:classappend="${activo == 'disponibles'} ? ' active'" th:href="@{/donante/misiones-disponibles}">Misiones Disponibles</a>
+  <a th:classappend="${activo == 'disponibles'} ? ' active'" th:href="@{/donante/misiones-disponibles}">Próximas misiones</a>
   <a th:classappend="${activo == 'completadas'} ? ' active'" th:href="@{/donante/misiones-completadas}">Misiones Completadas</a>
 </div>
 
@@ -36,6 +37,10 @@
   <a th:classappend="${activo == 'registrar-necesidades'} ? ' active'" th:href="@{/entidad/registrar-necesidades}">Registrar Necesidades</a>
   <a th:classappend="${activo == 'seguimiento'} ? ' active'" th:href="@{/entidad/seguimiento}">Seguimiento</a>
   <a th:classappend="${activo == 'notificaciones'} ? ' active'" th:href="@{/entidad/notificaciones}">Notificaciones</a>
+</div>
+
+<div th:fragment="chofer" class="dt-tabbar mb-4">
+  <a class="active" th:href="@{/chofer/recorridos}"><i class="bi bi-truck me-1"></i> Mis recorridos</a>
 </div>
 
 </body>

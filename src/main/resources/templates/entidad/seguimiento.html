@@ -3,39 +3,7 @@
 <th:block th:fragment="contenido">
 
   <main class="container py-4">
-    <div class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard Community Kitchen Network</h1>
-      <p class="text-muted mb-0">Gestioná tus necesidades y realizá un seguimiento de las donaciones recibidas.</p>
-    </div>
-
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Donaciones Asignadas</div><div class="dt-metric-value">12</div></div>
-          <span class="dt-metric-icon dt-icon-blue"><i class="bi bi-box-seam"></i></span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Recibidas</div><div class="dt-metric-value">8</div></div>
-          <span class="dt-metric-icon dt-icon-green"><i class="bi bi-check2-circle"></i></span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">En Traslado</div><div class="dt-metric-value">3</div></div>
-          <span class="dt-metric-icon dt-icon-purple"><i class="bi bi-truck"></i></span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="dt-metric-card">
-          <div><div class="dt-metric-label">Necesidades Pendientes</div><div class="dt-metric-value">5</div></div>
-          <span class="dt-metric-icon dt-icon-orange"><i class="bi bi-clock-history"></i></span>
-        </div>
-      </div>
-    </div>
-
-    <div th:replace="~{layout/tabbar :: entidad(activo='seguimiento')}"></div>
+    <div th:replace="~{fragments/entidad-encabezado :: encabezado(encabezado=${encabezado}, activo='seguimiento')}"></div>
 
     <div th:replace="~{fragments/seguimiento-camiones :: panel(endpoint='/entidad/seguimiento/camiones', storageKey='dt-seguimiento-camiones-entidad')}"></div>
   </main>
