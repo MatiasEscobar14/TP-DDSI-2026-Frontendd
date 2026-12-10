@@ -39,7 +39,7 @@
     </nav>
 
     <!-- Gestión de camiones y logística -->
-    <div class="card shadow-sm mb-4">
+    <div id="camiones" class="card shadow-sm mb-4">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-semibold mb-0">
@@ -87,68 +87,67 @@
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
-              <tr class="text-muted small">
-                <th>Código</th>
-                <th>Patente</th>
-                <th>Peso máx. (kg)</th>
-                <th>Volumen máx. (m³)</th>
-                <th>Altura (m)</th>
-                <th>Conductor</th>
-                <th>Donación</th>
-                <th>Estado</th>
-                <th>Depósito</th>
-                <th>Disponible</th>
-                <th>ETA</th>
-                <th>Acciones</th>
-              </tr>
+            <tr class="text-muted small">
+              <th>Código</th>
+              <th>Patente</th>
+              <th>Peso máx. (kg)</th>
+              <th>Volumen máx. (m³)</th>
+              <th>Altura (m)</th>
+              <th>Conductor</th>
+              <th>Donación</th>
+              <th>Estado</th>
+              <th>Depósito</th>
+              <th>Disponible</th>
+              <th>ETA</th>
+              <th>Acciones</th>
+            </tr>
             </thead>
             <tbody data-paginacion data-tamanio-pagina="10">
             <tr th:each="camion : ${camiones}">
+              <td th:text="${camion.codigo != null ? camion.codigo : '-'}">-</td>
               <td th:text="${camion.patente}">TRK-001</td>
+              <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga : '-'}">-</td>
+              <td th:text="${camion.capacidadVolumen != null ? camion.capacidadVolumen : '-'}">-</td>
+              <td th:text="${camion.altura != null ? camion.altura : '-'}">-</td>
               <td th:text="${camion.conductor != null ? camion.conductor : '-'}">Conductor</td>
               <td th:text="${camion.descripcionDonacion != null ? camion.descripcionDonacion : 'Sin asignar'}">Donación</td>
+              <td th:text="${camion.estado != null ? camion.estado : '-'}">-</td>
               <td>
-                <span class="dt-badge"
-                      th:classappend="${camion.estaEnDeposito} ? 'dt-badge-en-deposito' : 'dt-badge-en-traslado'"
-                      th:text="${camion.estaEnDeposito} ? 'En Depósito' : 'En Traslado'">En Traslado</span>
+                  <span class="dt-badge"
+                        th:classappend="${camion.estaEnDeposito} ? 'dt-badge-en-deposito' : 'dt-badge-en-traslado'"
+                        th:text="${camion.estaEnDeposito} ? 'En Depósito' : 'En Traslado'">En Traslado</span>
               </td>
+              <td th:text="${camion.disponibleParaPlanificacion != null ? (camion.disponibleParaPlanificacion ? 'Sí' : 'No') : '-'}">-</td>
               <td th:text="${camion.eta != null ? camion.eta : '-'}">-</td>
               <td>
                 <div class="d-flex gap-2">
-                  <!-- Botón de Seguimiento -->
                   <button type="button" class="btn btn-outline-primary btn-sm"
                           data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
                           th:attr="data-camion=${camion.patente},
-                                   data-donacion=${camion.descripcionDonacion},
-                                   data-entidad=${camion.entidadDestino},
-                                   data-conductor=${camion.conductor},
-                                   data-eta=${camion.eta},
-                                   data-lat=${camion.latitud},
-                                   data-lng=${camion.longitud}">
+                                     data-donacion=${camion.descripcionDonacion},
+                                     data-entidad=${camion.entidadDestino},
+                                     data-conductor=${camion.conductor},
+                                     data-eta=${camion.eta},
+                                     data-lat=${camion.latitud},
+                                     data-lng=${camion.longitud}">
                     Seguimiento
                   </button>
 
-
-                  <!-- Botón de Dar de baja -->
                   <form th:action="@{/admin/logistica/camiones/eliminar/{patente}(patente=${camion.patente})}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Estás seguro de dar de baja este camión?');">
                       Dar de baja
                     </button>
-
                   </form>
+                </div>
+              </td>
+            </tr>
 
-                </td>
-
-              </tr>
-
-              <tr th:if="${errorCamiones == null and #lists.isEmpty(camiones)}">
-                <td colspan="12" class="text-muted text-center py-3">
-                  No hay camiones registrados.
-                </td>
-              </tr>
-
+            <tr th:if="${errorCamiones == null and #lists.isEmpty(camiones)}">
+              <td colspan="12" class="text-muted text-center py-3">
+                No hay camiones registrados.
+              </td>
+            </tr>
             </tbody>
-
           </table>
         </div>
 
@@ -168,15 +167,27 @@
               <th>Descripción Donación</th>
               <th>Camión Asignado</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
             </thead>
             <tbody data-paginacion data-tamanio-pagina="10">
             <tr th:each="entrega : ${entregas}">
-              <td th:text="${entrega.id != null ? entrega.id : 'Sin ID'}">ID</td>
+              <td th:text="${entrega.id != null ? entrega.id : (entrega.idEntrega != null ? entrega.idEntrega : 'Sin ID')}">ID</td>
               <td th:text="${entrega.descripcionDonacion != null ? entrega.descripcionDonacion : 'Sin descripción'}">-</td>
               <td th:text="${entrega.camionPatente != null ? entrega.camionPatente : 'Sin asignar'}">-</td>
               <td>
                 <span class="badge bg-secondary" th:text="${entrega.estado}">ESTADO</span>
+              </td>
+              <td>
+                <form th:if="${entrega.estado == 'NO_RECIBIDA'}"
+                      th:action="@{/admin/logistica/entregas/{id}/volver-pendiente(id=${entrega.id != null ? entrega.id : entrega.idEntrega})}"
+                      method="post"
+                      style="display:inline;">
+                  <input type="hidden" name="observacion" value="Devuelta a pendiente desde el panel de logística">
+                  <button type="submit" class="btn btn-outline-warning btn-sm">
+                    Volver a pendiente
+                  </button>
+                </form>
               </td>
             </tr>
             </tbody>
@@ -209,21 +220,17 @@
               th:object="${camionFormulario}">
 
           <div class="modal-header">
-
             <h5 class="modal-title" id="tituloCamion">
               Guardar camión
             </h5>
-
             <button type="button"
                     class="btn-close"
                     data-bs-dismiss="modal"
                     aria-label="Cerrar">
             </button>
-
           </div>
 
           <div class="modal-body">
-
             <input type="hidden"
                    name="id"
                    th:value="${editarCamionId} ?: ''">
@@ -271,21 +278,17 @@
                      th:field="*{altura}"
                      required>
             </label>
-
           </div>
 
           <div class="modal-footer">
-
             <button type="button"
                     class="btn btn-outline-secondary"
                     data-bs-dismiss="modal">
               Cancelar
             </button>
-
             <button type="submit" class="btn btn-primary">
               Guardar
             </button>
-
           </div>
 
         </form>
@@ -306,36 +309,28 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-
           <h5 class="modal-title fw-bold">
             Seguimiento &middot;
             <span id="seguimientoCamion"></span>
           </h5>
-
           <button type="button"
                   class="btn-close"
                   data-bs-dismiss="modal">
           </button>
-
         </div>
         <div class="modal-body">
-
           <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3"
                role="alert">
-
             <i class="bi bi-info-circle"></i>
-
             <span class="small mb-0">
               Hacé clic en el marcador para ver el detalle del camión.
               Usá el scroll o los botones +/- para acercar o alejar el mapa.
             </span>
-
             <button type="button"
                     class="btn-close ms-auto"
                     data-bs-dismiss="alert"
                     aria-label="Cerrar">
             </button>
-
           </div>
 
           <div id="dt-map-seguimiento"
@@ -345,64 +340,53 @@
 
           <table class="table table-borderless table-sm mb-0">
             <tbody>
-
-              <tr>
-                <td class="text-muted small">Donación</td>
-                <td class="text-end small" id="seguimientoDonacion"></td>
-              </tr>
-
-              <tr>
-                <td class="text-muted small">Entidad destino</td>
-                <td class="text-end small" id="seguimientoEntidad"></td>
-              </tr>
-
-              <tr>
-                <td class="text-muted small">ETA</td>
-                <td class="text-end small" id="seguimientoEta"></td>
-              </tr>
-
+            <tr>
+              <td class="text-muted small">Donación</td>
+              <td class="text-end small" id="seguimientoDonacion"></td>
+            </tr>
+            <tr>
+              <td class="text-muted small">Entidad destino</td>
+              <td class="text-end small" id="seguimientoEntidad"></td>
+            </tr>
+            <tr>
+              <td class="text-muted small">ETA</td>
+              <td class="text-end small" id="seguimientoEta"></td>
+            </tr>
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
-  </div>
-
-        </div>
-
       </div>
     </div>
 
   </div>
 
   <script>
-
     document.getElementById('modalSeguimiento')
-      .addEventListener('shown.bs.modal', function (event) {
+            .addEventListener('shown.bs.modal', function (event) {
 
-        var btn = event.relatedTarget;
+              var btn = event.relatedTarget;
 
-        document.getElementById('seguimientoCamion').textContent =
-          btn.dataset.camion;
+              document.getElementById('seguimientoCamion').textContent =
+                      btn.dataset.camion;
 
-        document.getElementById('seguimientoDonacion').textContent =
-          btn.dataset.donacion;
+              document.getElementById('seguimientoDonacion').textContent =
+                      btn.dataset.donacion;
 
-        document.getElementById('seguimientoEntidad').textContent =
-          btn.dataset.entidad;
+              document.getElementById('seguimientoEntidad').textContent =
+                      btn.dataset.entidad;
 
-        document.getElementById('seguimientoEta').textContent =
-          btn.dataset.eta;
+              document.getElementById('seguimientoEta').textContent =
+                      btn.dataset.eta;
 
-        initDonationMap('dt-map-seguimiento', [{
-          lat: parseFloat(btn.dataset.lat),
-          lng: parseFloat(btn.dataset.lng),
-          titulo: btn.dataset.camion,
-          detalle: btn.dataset.donacion + ' &middot; ETA ' + btn.dataset.eta
-        }]);
+              initDonationMap('dt-map-seguimiento', [{
+                lat: parseFloat(btn.dataset.lat),
+                lng: parseFloat(btn.dataset.lng),
+                titulo: btn.dataset.camion,
+                detalle: btn.dataset.donacion + ' &middot; ETA ' + btn.dataset.eta
+              }]);
 
-      });
-
+            });
   </script>
+
 </th:block>
 </html>
