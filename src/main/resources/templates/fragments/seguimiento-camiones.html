@@ -7,8 +7,10 @@
   Parámetros:
     - endpoint:   URL base del endpoint JSON (ej. '/donante/seguimiento/camiones')
     - storageKey: clave de localStorage donde se guardan las patentes seguidas
+                  (y, con sufijo '-ocultos', las ubicaciones apagadas con el switch)
+    - donacionesEnCamino: List<EntregaDTO> en traslado de las donaciones del usuario
 -->
-<th:block th:fragment="panel(endpoint, storageKey)">
+<th:block th:fragment="panel(endpoint, storageKey, donacionesEnCamino)">
   <div class="card shadow-sm mb-4">
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -41,6 +43,37 @@
     </div>
   </div>
 
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-box-seam"></i> Donaciones en camino</h6>
+      <p class="small text-muted mb-0" th:if="${#lists.isEmpty(donacionesEnCamino)}">No tenés donaciones en camino.</p>
+      <!-- El JS completa conductor/ETA y el switch de cada ítem a partir de data-patente -->
+      <div class="list-group list-group-flush" id="dt-seguimiento-donaciones"
+           th:unless="${#lists.isEmpty(donacionesEnCamino)}">
+        <div class="list-group-item d-flex justify-content-between align-items-center px-0"
+             th:each="entrega : ${donacionesEnCamino}"
+             th:attr="data-patente=${entrega.patenteCamion}"
+             th:data-descripcion="${entrega.descripcionDonacion}">
+          <div>
+            <p class="fw-semibold mb-1">
+              <span th:text="${'#' + entrega.idDonacion}">#1</span>
+              <span th:if="${entrega.descripcionDonacion}" th:text="${' · ' + entrega.descripcionDonacion}"></span>
+            </p>
+            <p class="small mb-1">
+              <i class="bi bi-truck"></i> Camión:
+              <span class="fw-semibold" th:text="${entrega.patenteCamion != null ? entrega.patenteCamion : 'Sin asignar'}">-</span>
+            </p>
+            <p class="small text-muted mb-0" data-rol="estado">Consultando…</p>
+          </div>
+          <div class="form-check form-switch mb-0" title="Mostrar en el mapa">
+            <input class="form-check-input" type="checkbox" role="switch" disabled
+                   aria-label="Mostrar ubicación en el mapa">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="card shadow-sm">
     <div class="card-body">
       <h6 class="fw-semibold mb-3"><i class="bi bi-truck"></i> Camiones en seguimiento</h6>
@@ -57,6 +90,7 @@
       formId: 'dt-seguimiento-form',
       inputId: 'dt-seguimiento-patente',
       listaId: 'dt-seguimiento-lista',
+      donacionesId: 'dt-seguimiento-donaciones',
       errorId: 'dt-seguimiento-error',
       actualizadoId: 'dt-seguimiento-actualizado',
       intervaloMs: 10000

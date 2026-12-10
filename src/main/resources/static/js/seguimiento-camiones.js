@@ -1,22 +1,35 @@
-// Seguimiento en vivo de camiones por patente (vistas de donante y entidad).
+// Seguimiento en vivo de camiones (vistas de donante y entidad).
+// Muestra en el mapa los camiones que llevan las donaciones en camino del usuario
+// (ítems renderizados por el servidor con data-patente) y los que sigue a mano por patente.
+// Cada ubicación tiene un switch para mostrarla u ocultarla en el mapa.
 // Reutiliza initDonationMap (mapa.js), igual que la vista de logística del admin.
 function initSeguimientoCamiones(config) {
   var INTERVALO_MS = config.intervaloMs || 10000;
   var endpoint = config.endpoint.replace(/\/$/, '');
   var storageKey = config.storageKey;
+  var ocultosKey = storageKey + '-ocultos';
 
   var form = document.getElementById(config.formId);
   var input = document.getElementById(config.inputId);
   var lista = document.getElementById(config.listaId);
+  var donacionesEl = document.getElementById(config.donacionesId);
   var errorEl = document.getElementById(config.errorId);
   var actualizadoEl = document.getElementById(config.actualizadoId);
 
-  var patentes = cargarPatentes();
+  var itemsDonacion = donacionesEl
+    ? Array.prototype.slice.call(donacionesEl.querySelectorAll('[data-patente]'))
+    : [];
+  var patentesDonaciones = unicas(itemsDonacion.map(function (el) {
+    return normalizar(el.getAttribute('data-patente'));
+  }));
+
+  var patentes = cargarLista(storageKey).map(normalizar).filter(Boolean); // seguidas a mano
+  var ocultos = cargarLista(ocultosKey);
   var datos = {}; // patente -> CamionDTO | null (no encontrado)
 
-  function cargarPatentes() {
+  function cargarLista(clave) {
     try {
-      var guardadas = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      var guardadas = JSON.parse(localStorage.getItem(clave) || '[]');
       return Array.isArray(guardadas) ? guardadas : [];
     } catch (e) {
       return [];
@@ -27,8 +40,24 @@ function initSeguimientoCamiones(config) {
     localStorage.setItem(storageKey, JSON.stringify(patentes));
   }
 
+  function guardarOcultos() {
+    localStorage.setItem(ocultosKey, JSON.stringify(ocultos));
+  }
+
+  function unicas(lista) {
+    return lista.filter(function (p, i) { return p && lista.indexOf(p) === i; });
+  }
+
   function normalizar(patente) {
     return (patente || '').replace(/\s+/g, '').toUpperCase();
+  }
+
+  function todasLasPatentes() {
+    return unicas(patentesDonaciones.concat(patentes));
+  }
+
+  function visible(patente) {
+    return ocultos.indexOf(patente) === -1;
   }
 
   function escapar(texto) {
@@ -61,14 +90,25 @@ function initSeguimientoCamiones(config) {
     return c && typeof c.latitud === 'number' && typeof c.longitud === 'number';
   }
 
+  // Descripciones de las donaciones propias que lleva un camión
+  function donacionesDe(patente) {
+    return itemsDonacion
+      .filter(function (el) { return normalizar(el.getAttribute('data-patente')) === patente; })
+      .map(function (el) { return el.getAttribute('data-descripcion'); })
+      .filter(Boolean);
+  }
+
   function renderMapa(mantenerVista) {
-    var marcadores = patentes
+    var marcadores = todasLasPatentes()
+      .filter(visible)
       .map(function (p) { return datos[p]; })
       .filter(tieneUbicacion)
       .map(function (c) {
         var detalle = [];
+        var lleva = donacionesDe(normalizar(c.patente));
+        if (lleva.length) detalle.push('Lleva: ' + lleva.map(escapar).join(', '));
         if (c.conductor) detalle.push('Conductor: ' + escapar(c.conductor));
-        if (c.descripcionDonacion) detalle.push(escapar(c.descripcionDonacion));
+        if (!lleva.length && c.descripcionDonacion) detalle.push(escapar(c.descripcionDonacion));
         if (c.entidadDestino) detalle.push('Destino: ' + escapar(c.entidadDestino));
         if (c.eta) detalle.push('ETA ' + escapar(c.eta));
         return {
@@ -79,6 +119,50 @@ function initSeguimientoCamiones(config) {
         };
       });
     initDonationMap(config.mapaId, marcadores, { mantenerVista: mantenerVista });
+  }
+
+  // Configura un switch de visibilidad para la patente según los datos disponibles
+  function prepararSwitch(sw, patente) {
+    var c = patente ? datos[patente] : null;
+    sw.disabled = !tieneUbicacion(c);
+    sw.checked = !sw.disabled && visible(patente);
+    sw.onchange = function () { cambiarVisibilidad(patente, sw.checked); };
+  }
+
+  function crearSwitch(patente) {
+    var cont = document.createElement('div');
+    cont.className = 'form-check form-switch mb-0';
+    cont.title = 'Mostrar en el mapa';
+    var sw = document.createElement('input');
+    sw.className = 'form-check-input';
+    sw.type = 'checkbox';
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-label', 'Mostrar ubicación de ' + patente + ' en el mapa');
+    prepararSwitch(sw, patente);
+    cont.appendChild(sw);
+    return cont;
+  }
+
+  function textoEstado(c) {
+    if (c === undefined) return 'Consultando…';
+    if (c === null) return 'No se encontró el camión en logística.';
+    var partes = [];
+    partes.push('Conductor: ' + (c.conductor || '-'));
+    partes.push('ETA: ' + (c.eta || '-'));
+    if (!tieneUbicacion(c)) partes.push('Sin ubicación disponible');
+    return partes.join(' · ');
+  }
+
+  function renderDonaciones() {
+    itemsDonacion.forEach(function (el) {
+      var patente = normalizar(el.getAttribute('data-patente'));
+      var estado = el.querySelector('[data-rol="estado"]');
+      if (estado) {
+        estado.textContent = patente ? textoEstado(datos[patente]) : 'Todavía no tiene camión asignado.';
+      }
+      var sw = el.querySelector('input[role="switch"]');
+      if (sw) prepararSwitch(sw, patente);
+    });
   }
 
   function renderLista() {
@@ -103,17 +187,7 @@ function initSeguimientoCamiones(config) {
       titulo.textContent = patente + (c && c.descripcionDonacion ? ' · ' + c.descripcionDonacion : '');
       var sub = document.createElement('p');
       sub.className = 'small text-muted mb-0';
-      if (c === undefined) {
-        sub.textContent = 'Consultando…';
-      } else if (c === null) {
-        sub.textContent = 'No se encontró un camión con esa patente.';
-      } else {
-        var partes = [];
-        partes.push('Conductor: ' + (c.conductor || '-'));
-        partes.push('ETA: ' + (c.eta || '-'));
-        if (!tieneUbicacion(c)) partes.push('Sin ubicación disponible');
-        sub.textContent = partes.join(' · ');
-      }
+      sub.textContent = c === null ? 'No se encontró un camión con esa patente.' : textoEstado(c);
       info.appendChild(titulo);
       info.appendChild(sub);
 
@@ -125,6 +199,7 @@ function initSeguimientoCamiones(config) {
         badge.textContent = c.estaEnDeposito ? 'En Depósito' : 'En Traslado';
         acciones.appendChild(badge);
       }
+      acciones.appendChild(crearSwitch(patente));
       var quitar = document.createElement('button');
       quitar.type = 'button';
       quitar.className = 'btn btn-outline-danger btn-sm';
@@ -139,24 +214,37 @@ function initSeguimientoCamiones(config) {
     });
   }
 
+  function renderTodo(mantenerVista) {
+    renderDonaciones();
+    renderLista();
+    renderMapa(mantenerVista);
+  }
+
+  function cambiarVisibilidad(patente, mostrar) {
+    ocultos = ocultos.filter(function (p) { return p !== patente; });
+    if (!mostrar) ocultos.push(patente);
+    guardarOcultos();
+    // Re-render para sincronizar los switches de la misma patente en ambas listas
+    renderTodo(true);
+  }
+
   function marcarActualizado() {
     if (!actualizadoEl) return;
     actualizadoEl.textContent = 'Actualizado ' + new Date().toLocaleTimeString();
   }
 
   function refrescar(mantenerVista) {
-    if (patentes.length === 0) {
-      renderLista();
-      renderMapa(mantenerVista);
+    var aConsultar = todasLasPatentes();
+    if (aConsultar.length === 0) {
+      renderTodo(mantenerVista);
       return Promise.resolve();
     }
-    return Promise.all(patentes.map(function (p) {
+    return Promise.all(aConsultar.map(function (p) {
       return consultar(p)
         .then(function (camion) { datos[p] = camion; })
         .catch(function () { /* conserva el último dato conocido */ });
     })).then(function () {
-      renderLista();
-      renderMapa(mantenerVista);
+      renderTodo(mantenerVista);
       marcarActualizado();
     });
   }
@@ -178,8 +266,7 @@ function initSeguimientoCamiones(config) {
       datos[patente] = camion;
       guardarPatentes();
       input.value = '';
-      renderLista();
-      renderMapa(false);
+      renderTodo(false);
     }).catch(function () {
       mostrarError('No se pudo consultar el camión. Intentá nuevamente.');
     });
@@ -187,10 +274,10 @@ function initSeguimientoCamiones(config) {
 
   function quitarPatente(patente) {
     patentes = patentes.filter(function (p) { return p !== patente; });
-    delete datos[patente];
+    // Si el camión lleva una donación propia sigue en el mapa por esa lista
+    if (patentesDonaciones.indexOf(patente) === -1) delete datos[patente];
     guardarPatentes();
-    renderLista();
-    renderMapa(false);
+    renderTodo(false);
   }
 
   form.addEventListener('submit', function (e) {
@@ -198,6 +285,7 @@ function initSeguimientoCamiones(config) {
     agregarPatente(input.value);
   });
 
+  renderDonaciones();
   renderLista();
   refrescar(false);
   setInterval(function () {

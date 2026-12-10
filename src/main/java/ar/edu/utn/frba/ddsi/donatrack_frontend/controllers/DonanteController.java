@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonanteService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.NotificacionService;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.SeguimientoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/donante")
@@ -25,6 +28,7 @@ public class DonanteController {
     private final DonanteService donanteService;
     private final DonacionesService donacionesService;
     private final NotificacionService notificacionService;
+    private final SeguimientoService seguimientoService;
 
     @GetMapping("/donaciones")
     @PreAuthorize("hasAnyRole('DONANTE_HUMANO', 'DONANTE_JURIDICO') and hasAuthority('FILTRAR_DONACIONES_PROPIAS')")
@@ -54,7 +58,9 @@ public class DonanteController {
     @GetMapping("/seguimiento")
     @PreAuthorize("hasAnyRole('DONANTE_HUMANO', 'DONANTE_JURIDICO')")
     public String seguimiento(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
-        prepararEncabezado(usuario, model);
+        model.addAttribute("donacionesEnCamino", prepararEncabezado(usuario, model)
+                ? seguimientoService.enCaminoDelDonante(usuario.getRol(), usuario.getDonanteId())
+                : List.of());
         return "donante/seguimiento";
     }
 
