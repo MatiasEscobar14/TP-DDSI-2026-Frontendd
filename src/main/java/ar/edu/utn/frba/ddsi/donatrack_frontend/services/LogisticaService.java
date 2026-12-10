@@ -10,13 +10,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientException;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class LogisticaService {
+
+    private static final String ENTREGA_EN_TRASLADO = "EN_TRASLADO";
+    private static final int TAMANO_PAGINA_ENTREGAS = 100;
 
     private final CamionesApiClient camionesApiClient;
     private final EntregasApiClient entregasApiClient;
@@ -53,6 +61,52 @@ public class LogisticaService {
         return obtenerCamiones().stream()
                 .filter(c -> c.getPatente() != null && c.getPatente().trim().equalsIgnoreCase(buscada))
                 .findFirst();
+    }
+
+    // Entregas en traslado de las donaciones indicadas; recorre páginas hasta encontrarlas todas
+    public List<EntregaDTO> obtenerEntregasEnTraslado(Set<Long> idsDonacion) {
+        if (idsDonacion == null || idsDonacion.isEmpty()) {
+            return List.of();
+        }
+        List<EntregaDTO> encontradas = new ArrayList<>();
+        Set<Long> pendientes = new HashSet<>(idsDonacion);
+        try {
+            int paginaActual = 0;
+            while (!pendientes.isEmpty()) {
+                PaginaEntregasDTO pagina = entregasApiClient.obtenerEntregas(paginaActual, TAMANO_PAGINA_ENTREGAS);
+                if (pagina == null || pagina.getContent() == null || pagina.getContent().isEmpty()) {
+                    break;
+                }
+                pagina.getContent().stream()
+                        .filter(e -> ENTREGA_EN_TRASLADO.equals(e.getEstado()) && pendientes.contains(e.getIdDonacion()))
+                        .forEach(e -> {
+                            encontradas.add(e);
+                            pendientes.remove(e.getIdDonacion());
+                        });
+                if (pagina.isLast()) {
+                    break;
+                }
+                paginaActual++;
+            }
+        } catch (WebClientException e) {
+            log.warn("No se pudieron obtener las entregas en traslado desde logistica-service: {}", e.getMessage());
+            return List.of();
+        }
+        completarPatentes(encontradas);
+        return encontradas;
+    }
+
+    // /entregas sólo informa idCamion: la patente se resuelve con la lista de camiones
+    private void completarPatentes(List<EntregaDTO> entregas) {
+        if (entregas.stream().allMatch(e -> e.getPatenteCamion() != null || e.getIdCamion() == null)) {
+            return;
+        }
+        Map<String, String> patentePorId = obtenerCamiones().stream()
+                .filter(c -> c.getId() != null && c.getPatente() != null)
+                .collect(Collectors.toMap(CamionDTO::getId, CamionDTO::getPatente, (a, b) -> a));
+        entregas.stream()
+                .filter(e -> e.getPatenteCamion() == null && e.getIdCamion() != null)
+                .forEach(e -> e.setCamionPatente(patentePorId.get(e.getIdCamion())));
     }
 
     public PaginaEntregasDTO obtenerEntregas(int page, int size) {

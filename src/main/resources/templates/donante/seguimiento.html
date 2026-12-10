@@ -5,7 +5,7 @@
   <main class="container py-4">
     <div th:replace="~{fragments/donante-encabezado :: encabezado(encabezado=${encabezado}, activo='seguimiento')}"></div>
 
-    <div th:replace="~{fragments/seguimiento-camiones :: panel(endpoint='/donante/seguimiento/camiones', storageKey='dt-seguimiento-camiones-donante')}"></div>
+    <div th:replace="~{fragments/seguimiento-camiones :: panel(endpoint='/donante/seguimiento/camiones', storageKey='dt-seguimiento-camiones-donante', donacionesEnCamino=${donacionesEnCamino})}"></div>
   </main>
 </th:block>
 </html>

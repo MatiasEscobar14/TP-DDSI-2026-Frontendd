@@ -27,4 +27,13 @@ public class EntregaDTO {
     private String conductor;
     private List<HistorialEstadoEntregaDTO> historialEstados;
     private String camionPatente;
+    private String idCamion;
+
+    // Logística a veces informa la patente suelta y otras dentro del camión responsable
+    public String getPatenteCamion() {
+        if (camionPatente != null && !camionPatente.isBlank()) {
+            return camionPatente;
+        }
+        return camionResponsable != null ? camionResponsable.getPatente() : null;
+    }
 }

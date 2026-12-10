@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.exceptions.ValidationException;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.security.UsuarioAutenticado;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.EntidadService;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.services.SeguimientoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +35,7 @@ public class EntidadController {
 
     private final EntidadService entidadService;
     private final DonacionesService donacionesService;
+    private final SeguimientoService seguimientoService;
 
     @GetMapping("/donaciones-asignadas")
     @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('VER_DONACIONES_ASIGNADAS')")
@@ -97,7 +99,9 @@ public class EntidadController {
     @GetMapping("/seguimiento")
     @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
     public String seguimiento(@AuthenticationPrincipal UsuarioAutenticado usuario, Model model) {
-        prepararEncabezado(usuario, model);
+        model.addAttribute("donacionesEnCamino", prepararEncabezado(usuario, model)
+                ? seguimientoService.enCaminoDeEntidad(usuario.getEntidadId())
+                : List.of());
         return "entidad/seguimiento";
     }
 
