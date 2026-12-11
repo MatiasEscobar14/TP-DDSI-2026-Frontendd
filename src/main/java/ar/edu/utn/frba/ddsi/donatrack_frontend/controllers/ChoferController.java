@@ -69,4 +69,28 @@ public class ChoferController {
         return inicio ? "No se pudo confirmar el inicio. Consultá el estado actualizado antes de repetir la operación: el servidor podría haberla recibido."
                 : "No se pudo consultar el recorrido. Intentá actualizar la página más tarde.";
     }
+    @PostMapping("/entregas/{id}/no-recibida")
+    @PreAuthorize("hasRole('CHOFER') or hasAuthority('CONFIRMAR_RECEPCION_DONACION')")
+    public String marcarNoRecibida(
+            @PathVariable String id,
+            @RequestParam String observacion,
+            @RequestParam(required = false) String rutaId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            RedirectAttributes flash) {
+        if (usuario == null || usuario.getUsername() == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Sesión inválida");
+        }
+        try {
+            service.marcarNoRecibida(id, observacion, usuario.getUsername());
+            flash.addFlashAttribute("exitoEntrega", "Entrega marcada como no recibida.");
+        } catch (WebClientResponseException.Unauthorized ex) {
+            throw ex;
+        } catch (RuntimeException ex) {
+            flash.addFlashAttribute("errorEntrega", mensaje(ex, false));
+        }
+        if (rutaId != null && !rutaId.isBlank()) {
+            flash.addAttribute("rutaId", rutaId);
+        }
+        return "redirect:/chofer/recorridos#detalle";
+    }
 }

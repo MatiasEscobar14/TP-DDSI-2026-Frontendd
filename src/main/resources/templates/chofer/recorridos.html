@@ -1,50 +1,59 @@
 <!DOCTYPE html>
 <html th:replace="~{layout/base :: html(titulo='DonaTrack - Mis recorridos', autenticado=true, footer='short', ocultarNav='', navActiva='')}">
 <th:block th:fragment="contenido">
-<main class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 fw-bold">Mis recorridos</h1><p class="text-muted mb-0">Recorridos asignados a tu usuario.</p></div>
-    <a class="btn btn-outline-primary btn-sm" th:href="@{/chofer/recorridos}">Actualizar</a></div>
-  <div th:replace="~{layout/tabbar :: chofer}"></div>
-  <p th:if="${exitoInicio}" class="alert alert-success" role="status" th:text="${exitoInicio}"></p>
-  <p th:if="${errorInicio}" class="alert alert-danger" role="alert" th:text="${errorInicio}"></p>
-  <nav class="nav nav-pills gap-2 mb-3" aria-label="Estado de los recorridos">
-    <a class="nav-link" th:classappend="${estadoSeleccionado == 'TODOS'} ? 'active'" th:href="@{/chofer/recorridos}">Todos</a>
-    <a class="nav-link" th:classappend="${estadoSeleccionado == 'PLANIFICADA'} ? 'active'" th:href="@{/chofer/recorridos(estado='PLANIFICADA')}">Pendientes</a>
-    <a class="nav-link" th:classappend="${estadoSeleccionado == 'EN_CURSO'} ? 'active'" th:href="@{/chofer/recorridos(estado='EN_CURSO')}">En curso</a>
-    <a class="nav-link" th:classappend="${estadoSeleccionado == 'FINALIZADA'} ? 'active'" th:href="@{/chofer/recorridos(estado='FINALIZADA')}">Finalizados</a>
-  </nav>
-  <div class="card shadow-sm mb-4"><div class="card-body">
-    <p th:if="${errorRecorridos}" class="text-danger" role="alert" th:text="${errorRecorridos}"></p>
-    <p th:if="${errorRecorridos == null and #lists.isEmpty(recorridos)}" class="text-muted">No hay recorridos para mostrar en esta sección.</p>
-    <div class="table-responsive" th:if="${!#lists.isEmpty(recorridos)}"><table class="table table-hover align-middle">
-      <thead><tr><th>Recorrido</th><th>Camión</th><th>Estado</th><th>Planificación</th><th>Inicio</th><th>Acciones</th></tr></thead>
-      <tbody><tr th:each="r : ${recorridos}"><td th:text="${r.id}"></td><td th:text="|${r.camionCodigo ?: 'Sin código'} · ${r.truckId ?: 'Sin patente'}|"></td>
-        <td th:text="${r.estado} ?: 'No informado'"></td><td th:text="${r.fechaPlanificacion} ?: 'No informada'"></td><td th:text="${r.fechaInicio} ?: 'Sin inicio'"></td>
-        <td><a class="btn btn-outline-primary btn-sm" th:href="@{/chofer/recorridos(rutaId=${r.id},estado=${estadoSeleccionado})} + '#detalle'">Ver paradas</a>
-          <form th:if="${r.estado == 'PLANIFICADA' and #authorization.expression('hasAuthority(''INICIAR_RUTA'')')}" method="post" th:action="@{/chofer/recorridos/{id}/iniciar(id=${r.id})}" class="d-inline inicio-recorrido">
-            <input type="hidden" name="token" th:value="${tokensInicio[r.id]}"><button type="submit" class="btn btn-primary btn-sm">Iniciar recorrido</button>
-          </form>
-        </td></tr></tbody>
-    </table></div>
-  </div></div>
-  <div id="detalle">
-    <p th:if="${errorDetalle}" class="alert alert-danger" role="alert" th:text="${errorDetalle}"></p>
-    <section th:if="${recorrido}" class="card shadow-sm"><div class="card-body">
-      <h2 class="h5" th:text="|Recorrido ${recorrido.id}|"></h2>
-      <p>Camión: <span th:text="|${recorrido.camionCodigo ?: 'Sin código'} · ${recorrido.truckId ?: 'Sin patente'}|"></span> · Conductor: <span th:text="${recorrido.conductor} ?: 'No informado'"></span></p>
-      <p>Estado: <strong th:text="${recorrido.estado} ?: 'No informado'"></strong> · Planificación: <span th:text="${recorrido.fechaPlanificacion} ?: 'No informada'"></span> · Inicio: <span th:text="${recorrido.fechaInicio} ?: 'Sin inicio'"></span></p>
-      <p th:if="${#lists.isEmpty(recorrido.paradas)}" class="text-muted">No hay paradas informadas.</p>
-      <div class="table-responsive" th:if="${!#lists.isEmpty(recorrido.paradas)}"><table class="table table-hover align-middle">
-        <thead><tr><th>Orden</th><th>Donación / entrega</th><th>Entidad beneficiaria</th><th>Dirección</th><th>Estado de entrega</th></tr></thead>
-        <tbody><tr th:each="p : ${recorrido.paradas}"><td th:text="${p.orden}"></td><td><span th:text="${p.idDonacion} ?: 'No informada'"></span><small class="d-block text-muted" th:text="${p.idEntrega}"></small></td>
-          <td th:text="${p.entidadBeneficiaria} ?: 'No informada'"></td><td th:text="${p.direccion} ?: 'No informada'"></td><td th:text="${p.estado} ?: 'No informado'"></td></tr></tbody>
+  <main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 fw-bold">Mis recorridos</h1><p class="text-muted mb-0">Recorridos asignados a tu usuario.</p></div>
+      <a class="btn btn-outline-primary btn-sm" th:href="@{/chofer/recorridos}">Actualizar</a></div>
+    <div th:replace="~{layout/tabbar :: chofer}"></div>
+    <p th:if="${exitoInicio}" class="alert alert-success" role="status" th:text="${exitoInicio}"></p>
+    <p th:if="${errorInicio}" class="alert alert-danger" role="alert" th:text="${errorInicio}"></p>
+    <p th:if="${exitoEntrega}" class="alert alert-success" role="status" th:text="${exitoEntrega}"></p>
+    <p th:if="${errorEntrega}" class="alert alert-danger" role="alert" th:text="${errorEntrega}"></p>
+    <nav class="nav nav-pills gap-2 mb-3" aria-label="Estado de los recorridos">
+      <a class="nav-link" th:classappend="${estadoSeleccionado == 'TODOS'} ? 'active'" th:href="@{/chofer/recorridos}">Todos</a>
+      <a class="nav-link" th:classappend="${estadoSeleccionado == 'PLANIFICADA'} ? 'active'" th:href="@{/chofer/recorridos(estado='PLANIFICADA')}">Pendientes</a>
+      <a class="nav-link" th:classappend="${estadoSeleccionado == 'EN_CURSO'} ? 'active'" th:href="@{/chofer/recorridos(estado='EN_CURSO')}">En curso</a>
+      <a class="nav-link" th:classappend="${estadoSeleccionado == 'FINALIZADA'} ? 'active'" th:href="@{/chofer/recorridos(estado='FINALIZADA')}">Finalizados</a>
+    </nav>
+    <div class="card shadow-sm mb-4"><div class="card-body">
+      <p th:if="${errorRecorridos}" class="text-danger" role="alert" th:text="${errorRecorridos}"></p>
+      <p th:if="${errorRecorridos == null and #lists.isEmpty(recorridos)}" class="text-muted">No hay recorridos para mostrar en esta sección.</p>
+      <div class="table-responsive" th:if="${!#lists.isEmpty(recorridos)}"><table class="table table-hover align-middle">
+        <thead><tr><th>Recorrido</th><th>Camión</th><th>Estado</th><th>Planificación</th><th>Inicio</th><th>Acciones</th></tr></thead>
+        <tbody><tr th:each="r : ${recorridos}"><td th:text="${r.id}"></td><td th:text="|${r.camionCodigo ?: 'Sin código'} · ${r.truckId ?: 'Sin patente'}|"></td>
+          <td th:text="${r.estado} ?: 'No informado'"></td><td th:text="${r.fechaPlanificacion} ?: 'No informada'"></td><td th:text="${r.fechaInicio} ?: 'Sin inicio'"></td>
+          <td><a class="btn btn-outline-primary btn-sm" th:href="@{/chofer/recorridos(rutaId=${r.id},estado=${estadoSeleccionado})} + '#detalle'">Ver paradas</a>
+            <form th:if="${r.estado == 'PLANIFICADA' and #authorization.expression('hasAuthority(''INICIAR_RUTA'')')}" method="post" th:action="@{/chofer/recorridos/{id}/iniciar(id=${r.id})}" class="d-inline inicio-recorrido">
+              <input type="hidden" name="token" th:value="${tokensInicio[r.id]}"><button type="submit" class="btn btn-primary btn-sm">Iniciar recorrido</button>
+            </form>
+          </td></tr></tbody>
       </table></div>
-      <form th:if="${recorrido.estado == 'PLANIFICADA' and #authorization.expression('hasAuthority(''INICIAR_RUTA'')')}" method="post" th:action="@{/chofer/recorridos/{id}/iniciar(id=${recorrido.id})}" class="inicio-recorrido">
-        <input type="hidden" name="token" th:value="${tokensInicio[recorrido.id]}"><button type="submit" class="btn btn-primary">Iniciar recorrido</button>
-      </form>
-    </div></section>
-  </div>
-  <p id="estadoInicio" class="small text-muted mt-2" role="status" aria-live="polite"></p>
-</main>
-<script th:src="@{/js/chofer-recorridos.js}" defer></script>
+    </div></div>
+    <div id="detalle">
+      <p th:if="${errorDetalle}" class="alert alert-danger" role="alert" th:text="${errorDetalle}"></p>
+      <section th:if="${recorrido}" class="card shadow-sm"><div class="card-body">
+        <h2 class="h5" th:text="|Recorrido ${recorrido.id}|"></h2>
+        <p>Camión: <span th:text="|${recorrido.camionCodigo ?: 'Sin código'} · ${recorrido.truckId ?: 'Sin patente'}|"></span> · Conductor: <span th:text="${recorrido.conductor} ?: 'No informado'"></span></p>
+        <p>Estado: <strong th:text="${recorrido.estado} ?: 'No informado'"></strong> · Planificación: <span th:text="${recorrido.fechaPlanificacion} ?: 'No informada'"></span> · Inicio: <span th:text="${recorrido.fechaInicio} ?: 'Sin inicio'"></span></p>
+        <p th:if="${#lists.isEmpty(recorrido.paradas)}" class="text-muted">No hay paradas informadas.</p>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(recorrido.paradas)}"><table class="table table-hover align-middle">
+          <thead><tr><th>Orden</th><th>Donación / entrega</th><th>Entidad beneficiaria</th><th>Dirección</th><th>Estado de entrega</th><th>Acción</th></tr></thead>
+          <tbody><tr th:each="p : ${recorrido.paradas}"><td th:text="${p.orden}"></td><td><span th:text="${p.idDonacion} ?: 'No informada'"></span><small class="d-block text-muted" th:text="${p.idEntrega}"></small></td>
+            <td th:text="${p.entidadBeneficiaria} ?: 'No informada'"></td><td th:text="${p.direccion} ?: 'No informada'"></td><td th:text="${p.estado} ?: 'No informado'"></td>
+            <td>
+              <form th:if="${p.idEntrega != null and p.estado == 'EN_TRASLADO' and #authorization.expression('hasRole(''CHOFER'') or hasAuthority(''CONFIRMAR_RECEPCION_DONACION'')')}" method="post" th:action="@{/chofer/entregas/{id}/no-recibida(id=${p.idEntrega})}" class="d-flex gap-2 align-items-center">
+                <input type="hidden" name="rutaId" th:value="${recorrido.id}">
+                <input type="text" name="observacion" class="form-control form-control-sm" placeholder="Motivo / observación" required>
+                <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">No recibida</button>
+              </form>
+            </td></tr></tbody>
+        </table></div>
+        <form th:if="${recorrido.estado == 'PLANIFICADA' and #authorization.expression('hasAuthority(''INICIAR_RUTA'')')}" method="post" th:action="@{/chofer/recorridos/{id}/iniciar(id=${recorrido.id})}" class="inicio-recorrido">
+          <input type="hidden" name="token" th:value="${tokensInicio[recorrido.id]}"><button type="submit" class="btn btn-primary">Iniciar recorrido</button>
+        </form>
+      </div></section>
+    </div>
+    <p id="estadoInicio" class="small text-muted mt-2" role="status" aria-live="polite"></p>
+  </main>
+  <script th:src="@{/js/chofer-recorridos.js}" defer></script>
 </th:block></html>

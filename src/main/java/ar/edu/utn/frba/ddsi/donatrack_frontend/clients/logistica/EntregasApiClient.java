@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica;
 
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.VolverPendienteDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +10,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 @Component
 public class EntregasApiClient {
     private final WebClient webClient;
@@ -80,5 +81,66 @@ public class EntregasApiClient {
                 .retrieve()
                 .toBodilessEntity()
                 .block();
+    }
+
+    public void marcarNoRecibida(String idEntrega, String observacion, String usuarioResponsable) {
+        webClient.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/entregas/{id}/no-recibida")
+                        .build(idEntrega))
+                .bodyValue(new NoRecibidaDTO(observacion, usuarioResponsable))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+
+    public List<EntregaFiltroDTO> consultarEntregasGraphQl(String estado, String patenteCamion, String rutaId) {
+        String query = """
+                query BuscarEntregas($estado: String, $patenteCamion: String, $rutaId: String) {
+                  entregas(estado: $estado, patenteCamion: $patenteCamion, rutaId: $rutaId) {
+                    id
+                    estado
+                    rutaId
+                    ordenParada
+                    patenteCamion
+                    conductor
+                    pesoKg
+                  }
+                }
+                """;
+
+        Map<String, Object> variables = new HashMap<>();
+        if (estado != null && !estado.isBlank()) {
+            variables.put("estado", estado.trim());
+        }
+        if (patenteCamion != null && !patenteCamion.isBlank()) {
+            variables.put("patenteCamion", patenteCamion.trim());
+        }
+        if (rutaId != null && !rutaId.isBlank()) {
+            variables.put("rutaId", rutaId.trim());
+        }
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("query", query);
+        body.put("variables", variables);
+
+        GraphQlEntregasResponse respuesta = webClient.post()
+                .uri("/graphql") // Ajustá si tu backend GraphQL está en otro path (ej. /logistica-service/graphql)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(GraphQlEntregasResponse.class)
+                .block();
+
+        if (respuesta == null || respuesta.data() == null || respuesta.data().entregas() == null) {
+            return List.of();
+        }
+        return respuesta.data().entregas();
+    }
+
+    private record GraphQlEntregasResponse(GraphQlEntregasData data) {
+    }
+
+    private record GraphQlEntregasData(List<EntregaFiltroDTO> entregas) {
     }
 }

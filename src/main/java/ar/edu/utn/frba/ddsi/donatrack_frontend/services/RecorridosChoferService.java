@@ -1,4 +1,5 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.EntregasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.RutasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.RutaDTO;
 import jakarta.servlet.http.HttpSession;
@@ -10,6 +11,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class RecorridosChoferService {
     private final RutasApiClient rutas;
+    private final EntregasApiClient entregasApiClient;
     public List<RutaDTO> listar() {
         return Objects.requireNonNull(rutas.listar(), "Respuesta de recorridos sin contenido");
     }
@@ -30,5 +32,8 @@ public class RecorridosChoferService {
             tokens(session).remove(id);
             rutas.iniciar(id, usuario);
         }
+    }
+    public void marcarNoRecibida(String idEntrega, String observacion, String usuarioResponsable) {
+        entregasApiClient.marcarNoRecibida(idEntrega, observacion, usuarioResponsable);
     }
 }
