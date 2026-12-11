@@ -18,6 +18,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientConfig {
 
+    private static final int TAMANO_MAXIMO_RESPUESTA_LOGISTICA = 6 * 1024 * 1024;
+
     @Bean
     public WebClient autenticacionWebClient(WebClient.Builder builder,
                                             @Value("${service.autenticacion.url}") String baseUrl,
@@ -46,6 +48,8 @@ public class WebClientConfig {
                                         AccessTokenFilter accessTokenFilter) {
         return builder.clone()
                 .baseUrl(baseUrl + "/logistica-service")
+                // Las fotos de recepción llegan enteras en memoria: logística acepta hasta 5 MB por foto
+                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(TAMANO_MAXIMO_RESPUESTA_LOGISTICA))
                 .filter(clientIpForwardingFilter)
                 .filter(accessTokenFilter)
                 .build();

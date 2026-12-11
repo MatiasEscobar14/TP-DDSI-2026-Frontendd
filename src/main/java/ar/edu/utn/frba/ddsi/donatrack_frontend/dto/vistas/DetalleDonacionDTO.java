@@ -7,7 +7,7 @@ import java.util.List;
  * (se serializa en data-detalle, ver /js/detalle-donacion.js).
  * titulo: descripcion + subcategoria
  * donante: solo se completa en las vistas autenticadas.
- * recepcion: solo se completa en el panel de la entidad, cuando confirmó la recepción con fotos.
+ * recepcion: se completa cuando la donación fue entregada y se confirmó la recepción con fotos.
  */
 public record DetalleDonacionDTO(
         Long id,

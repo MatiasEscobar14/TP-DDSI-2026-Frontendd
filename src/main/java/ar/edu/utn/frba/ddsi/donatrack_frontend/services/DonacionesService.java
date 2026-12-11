@@ -2,12 +2,10 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.services;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.CategoriasApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones.DonacionesApiClient;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.EntregasApiClient;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.clients.logistica.RecepcionesApiClient;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.auth.RolDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.*;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.FotoEntregaDTO;
-import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.PaginaEntregasDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.RecepcionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.BienDetalleDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.DetalleDonacionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.EntidadDetalleDTO;
@@ -36,11 +34,10 @@ import java.util.stream.Stream;
 public class DonacionesService {
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("d/M/yyyy");
-    private static final String ENTREGA_ENTREGADA = "ENTREGADA";
 
     private final DonacionesApiClient donacionesApiClient;
     private final CategoriasApiClient categoriasApiClient;
-    private final EntregasApiClient entregasApiClient;
+    private final RecepcionesApiClient recepcionesApiClient;
 
     public List<DetalleDonacionDTO> buscar(DonacionFiltroDTO filtro) {
         return donacionesApiClient.obtener(filtro).stream()
@@ -115,40 +112,41 @@ public class DonacionesService {
     }
 
     private List<DetalleDonacionDTO> conRecepcion(List<DonacionDTO> donaciones, boolean conDonante) {
-        Map<Long, EntregaDTO> recepciones = recepcionesConfirmadas();
+        Map<Long, RecepcionDTO> recepciones = recepcionesConfirmadas(donaciones);
         return donaciones.stream()
                 .map(donacion -> aDetalle(donacion, conDonante, aRecepcion(donacion.id(), recepciones.get(donacion.id()))))
                 .toList();
     }
 
     // Si logística no responde se muestran las donaciones igual, sin la galería de recepción
-    private static final int TAMANO_PAGINA_RECEPCIONES = 1000;
-
-    private Map<Long, EntregaDTO> recepcionesConfirmadas() {
+    private Map<Long, RecepcionDTO> recepcionesConfirmadas(List<DonacionDTO> donaciones) {
+        List<Long> entregadas = donaciones.stream()
+                .filter(donacion -> donacion.estado() == EstadoDonacion.ENTREGADA && donacion.id() != null)
+                .map(DonacionDTO::id)
+                .toList();
+        if (entregadas.isEmpty()) {
+            return Map.of();
+        }
         try {
-            PaginaEntregasDTO pagina = entregasApiClient.obtenerEntregas(0, TAMANO_PAGINA_RECEPCIONES);
-            return listaOVacia(pagina != null ? pagina.getContent() : null).stream()
-                    .filter(entrega -> entrega.getIdDonacion() != null && ENTREGA_ENTREGADA.equals(entrega.getEstado())
-                            && !listaOVacia(entrega.getFotos()).isEmpty())
-                    .collect(Collectors.toMap(EntregaDTO::getIdDonacion, entrega -> entrega, (anterior, actual) -> actual));
+            return listaOVacia(recepcionesApiClient.obtener(entregadas)).stream()
+                    .filter(recepcion -> recepcion.idDonacion() != null && !listaOVacia(recepcion.fotos()).isEmpty())
+                    .collect(Collectors.toMap(RecepcionDTO::idDonacion, recepcion -> recepcion, (anterior, actual) -> actual));
         } catch (WebClientException ex) {
-            log.warn("No se pudieron obtener las entregas de logística: {}", ex.getMessage());
+            log.warn("No se pudieron obtener las recepciones de logística: {}", ex.getMessage());
             return Map.of();
         }
     }
 
     // Las fotos se piden al front por su posición; RecepcionController las trae de logística
-    private RecepcionDetalleDTO aRecepcion(Long idDonacion, EntregaDTO entrega) {
-        if (entrega == null) {
+    private RecepcionDetalleDTO aRecepcion(Long idDonacion, RecepcionDTO recepcion) {
+        if (recepcion == null) {
             return null;
         }
-        List<FotoEntregaDTO> fotos = entrega.getFotos();
+        List<String> fotos = recepcion.fotos();
         List<FotoRecepcionDTO> galeria = IntStream.range(0, fotos.size())
-                .mapToObj(indice -> new FotoRecepcionDTO(
-                        "/recepciones/" + idDonacion + "/fotos/" + indice,
-                        fotos.get(indice).descripcion()))
+                .mapToObj(indice -> new FotoRecepcionDTO("/recepciones/" + idDonacion + "/fotos/" + indice, fotos.get(indice)))
                 .toList();
-        return new RecepcionDetalleDTO(formatear(entrega.getFechaEntrega()), galeria);
+        return new RecepcionDetalleDTO(formatear(recepcion.fechaEntrega()), galeria);
     }
 
     // El paso de historial sin estado anterior es el alta de la donación
@@ -236,13 +234,12 @@ public class DonacionesService {
         return pagina;
     }
 
+    // Listado público: incluye las fotos de recepción, que son públicas
     public List<DetalleDonacionDTO> mapearDetalles(PaginaDonacionesDTO pagina) {
         if (pagina == null) {
             return List.of();
         }
-        return listaOVacia(pagina.content()).stream()
-                .map(donacion -> aDetalle(donacion, false))
-                .toList();
+        return conRecepcion(listaOVacia(pagina.content()), false);
     }
     public List<DetalleDonacionDTO> mapearDetallesConDonanteYRecepcion(PaginaDonacionesDTO pagina) {
         if (pagina == null) {
