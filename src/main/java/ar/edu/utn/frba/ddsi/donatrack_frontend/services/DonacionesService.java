@@ -14,8 +14,10 @@ import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.PasoHistorialDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.vistas.RecepcionDetalleDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
@@ -24,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -34,6 +38,11 @@ import java.util.stream.Stream;
 public class DonacionesService {
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("d/M/yyyy");
+    // Donaciones guarda la URL absoluta con su host interno; el navegador pide la foto al front
+    private static final String RUTA_IMAGENES_DONACIONES = "/images/";
+    private static final String URL_IMAGENES_FRONT = "/donaciones/imagenes/";
+    // Los nombres los genera donaciones (UUID + extensión): cualquier otra cosa se rechaza
+    private static final Pattern ARCHIVO_IMAGEN = Pattern.compile("[A-Za-z0-9-]+(\\.[A-Za-z0-9]+)?");
 
     private final DonacionesApiClient donacionesApiClient;
     private final CategoriasApiClient categoriasApiClient;
@@ -189,7 +198,28 @@ public class DonacionesService {
     }
 
     private BienDetalleDTO aBienDetalle(BienDTO bien) {
-        return new BienDetalleDTO(bien.descripcion(), formatearCantidad(bien), detalleDeBien(bien), bien.fotoUrl());
+        return new BienDetalleDTO(bien.descripcion(), formatearCantidad(bien), detalleDeBien(bien), urlImagen(bien.fotoUrl()));
+    }
+
+    // Vacío si el nombre no es de una foto de donaciones o si donaciones no la tiene
+    public Optional<ResponseEntity<byte[]>> obtenerImagen(String archivo) {
+        if (archivo == null || !ARCHIVO_IMAGEN.matcher(archivo).matches()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.ofNullable(donacionesApiClient.obtenerImagen(archivo));
+        } catch (WebClientResponseException.NotFound ex) {
+            return Optional.empty();
+        }
+    }
+
+    private String urlImagen(String fotoUrl) {
+        if (fotoUrl == null || fotoUrl.isBlank()) {
+            return null;
+        }
+        int inicio = fotoUrl.lastIndexOf(RUTA_IMAGENES_DONACIONES);
+        String archivo = inicio >= 0 ? fotoUrl.substring(inicio + RUTA_IMAGENES_DONACIONES.length()) : null;
+        return archivo != null && ARCHIVO_IMAGEN.matcher(archivo).matches() ? URL_IMAGENES_FRONT + archivo : null;
     }
 
     private String formatearCantidad(BienDTO bien) {

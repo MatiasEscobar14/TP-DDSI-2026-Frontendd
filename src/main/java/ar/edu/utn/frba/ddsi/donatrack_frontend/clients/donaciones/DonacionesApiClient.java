@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donatrack_frontend.clients.donaciones;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.donaciones.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -110,6 +111,15 @@ public class DonacionesApiClient {
                 .bodyValue(cambio)
                 .retrieve()
                 .toBodilessEntity()
+                .block();
+    }
+
+    // Foto de un bien, pedida a donaciones por la red interna (el navegador no llega a ese servicio)
+    public ResponseEntity<byte[]> obtenerImagen(String archivo) {
+        return webClient.get()
+                .uri("/images/{archivo}", archivo)
+                .retrieve()
+                .toEntity(byte[].class)
                 .block();
     }
 }
