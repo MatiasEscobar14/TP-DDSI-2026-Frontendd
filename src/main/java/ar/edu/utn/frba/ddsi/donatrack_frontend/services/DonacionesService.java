@@ -38,6 +38,8 @@ import java.util.stream.Stream;
 public class DonacionesService {
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("d/M/yyyy");
+    // Versión de las fotos de recepción: cambia con cada confirmación nueva de la misma donación
+    private static final DateTimeFormatter FORMATO_VERSION_RECEPCION = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     // Donaciones guarda la URL absoluta con su host interno; el navegador pide la foto al front
     private static final String RUTA_IMAGENES_DONACIONES = "/images/";
     private static final String URL_IMAGENES_FRONT = "/donaciones/imagenes/";
@@ -152,8 +154,13 @@ public class DonacionesService {
             return null;
         }
         List<String> fotos = recepcion.fotos();
+        // La URL por posición se repite si la recepción se rehace (p. ej. al repetir la demo): la
+        // versión evita que el navegador muestre la foto cacheada de la recepción anterior
+        String version = recepcion.fechaEntrega() != null
+                ? "?v=" + FORMATO_VERSION_RECEPCION.format(recepcion.fechaEntrega())
+                : "";
         List<FotoRecepcionDTO> galeria = IntStream.range(0, fotos.size())
-                .mapToObj(indice -> new FotoRecepcionDTO("/recepciones/" + idDonacion + "/fotos/" + indice, fotos.get(indice)))
+                .mapToObj(indice -> new FotoRecepcionDTO("/recepciones/" + idDonacion + "/fotos/" + indice + version, fotos.get(indice)))
                 .toList();
         return new RecepcionDetalleDTO(formatear(recepcion.fechaEntrega()), galeria);
     }

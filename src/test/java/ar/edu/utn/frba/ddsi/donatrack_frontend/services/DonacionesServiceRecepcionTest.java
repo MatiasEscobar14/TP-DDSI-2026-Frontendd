@@ -44,8 +44,21 @@ class DonacionesServiceRecepcionTest {
 
         assertEquals("11/12/2026", detalles.get(0).recepcion().fecha());
         assertEquals(List.of(
-                new FotoRecepcionDTO("/recepciones/4/fotos/0", "cajas.jpg"),
-                new FotoRecepcionDTO("/recepciones/4/fotos/1", "remito.png")), detalles.get(0).recepcion().fotos());
+                new FotoRecepcionDTO("/recepciones/4/fotos/0?v=20261211100000", "cajas.jpg"),
+                new FotoRecepcionDTO("/recepciones/4/fotos/1?v=20261211100000", "remito.png")), detalles.get(0).recepcion().fotos());
+    }
+
+    @Test
+    void unaRecepcionRehechaCambiaLaUrlDeSusFotos() {
+        when(recepcionesApiClient.obtener(List.of(4L))).thenReturn(
+                List.of(new RecepcionDTO(4L, LocalDateTime.of(2026, 12, 11, 10, 0), List.of("consola.png"))),
+                List.of(new RecepcionDTO(4L, LocalDateTime.of(2026, 12, 11, 10, 5, 47), List.of("arroz.png"))));
+
+        String antes = service.mapearDetalles(pagina(donacion(4L, EstadoDonacion.ENTREGADA))).get(0).recepcion().fotos().get(0).url();
+        String despues = service.mapearDetalles(pagina(donacion(4L, EstadoDonacion.ENTREGADA))).get(0).recepcion().fotos().get(0).url();
+
+        assertEquals("/recepciones/4/fotos/0?v=20261211100000", antes);
+        assertEquals("/recepciones/4/fotos/0?v=20261211100547", despues);
     }
 
     @Test
