@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donatrack_frontend.controllers;
 
 import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionCreateDTO;
+import ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.AdminEncabezadoService;
 import ar.edu.utn.frba.ddsi.donatrack_frontend.services.LogisticaService;
 import lombok.RequiredArgsConstructor;
@@ -27,36 +28,46 @@ public class LogisticaWebController {
 
     @GetMapping
     public String verLogistica(@RequestParam(defaultValue = "0") int page,
-                               @RequestParam(defaultValue = "10") int size,
-                               Model model) {
-        var camiones = logisticaService.obtenerCamiones();
-        var paginaEntregas = logisticaService.obtenerEntregas(page, size);
-        var entregas = paginaEntregas.getContent() != null
-                ? paginaEntregas.getContent()
-                : List.<ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.EntregaDTO>of();
-
-        long totalCamiones = camiones.size();
-
-        long camionesDisponibles = camiones.stream()
-                .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
-                .count();
-        long camionesActivos = camiones.stream()
-                .filter(c -> Boolean.FALSE.equals(c.getEstaEnDeposito()))
-                .count();
-
-        long entregasActivas = entregas.stream()
-                .filter(e -> "EN_TRASLADO".equals(e.getEstado()))
-                .count();
-
-        model.addAttribute("camiones", camiones);
-        model.addAttribute("entregas", entregas);
-        model.addAttribute("totalCamiones", totalCamiones);
-        model.addAttribute("camionesDisponibles", camionesDisponibles);
-        model.addAttribute("entregasActivas", entregasActivas);
-
-        model.addAttribute("estadisticas", adminEncabezadoService.obtenerEstadisticas());
-        model.addAttribute("actividadMensual", adminEncabezadoService.obtenerActividadMensual());
-        model.addAttribute("camionesActivos", adminEncabezadoService.obtenerCamionesActivos());
+            @RequestParam(defaultValue = "10") int size, Model model, jakarta.servlet.http.HttpSession session,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String ejecucionId,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String rutaId) {
+        List<CamionDTO> camiones = cargar(model, "camiones", logisticaService::obtenerCamionesParaPanel,
+                "errorCamiones", "No se pudo consultar la flota. Intentá nuevamente más tarde.");
+        if (camiones != null) {
+            model.addAttribute("totalCamiones", camiones.size());
+            model.addAttribute("camionesDisponibles", camiones.stream().filter(c -> Boolean.TRUE.equals(c.getDisponibleParaPlanificacion())).count());
+            model.addAttribute("camionesEnRecorrido", camiones.stream().filter(c -> "EN_RECORRIDO".equals(c.getEstado())).count());
+        }
+        cargar(model, "entregasActivas", logisticaService::obtenerEntregasEnTraslado,
+                "errorEntregas", "No se pudo consultar la cantidad de entregas en traslado.");
+        cargar(model, "estadisticas", adminEncabezadoService::obtenerEstadisticas,
+                "errorEstadisticas", "Las estadísticas generales no están disponibles.");
+        cargar(model, "actividadMensual", adminEncabezadoService::obtenerActividadMensual,
+                "errorActividad", "No se pudo consultar la actividad mensual.");
+        cargar(model, "camionesActivos", adminEncabezadoService::obtenerCamionesActivos,
+          "errorCamionesActivos", "No se pudieron consultar los camiones activos.");
+        int pagina = Math.max(0, page);
+        int tamanio = Math.max(1, Math.min(100, size));
+        var paginaEntregas = cargar(model, "paginaEntregas", () -> logisticaService.obtenerEntregasParaPanel(pagina, tamanio),
+                "errorListadoEntregas", "No se pudieron consultar las entregas.");
+        model.addAttribute("entregas", paginaEntregas == null || paginaEntregas.getContent() == null
+                ? List.of() : paginaEntregas.getContent());
+        model.addAttribute("tamanioPagina", tamanio);
+        cargar(model, "donacionesPendientes", administracion::pendientes, "errorDonaciones", "No se pudieron consultar las donaciones pendientes.");
+        try {
+            cargar(model, "rutas", administracion::rutas, "errorRutas", "No se pudieron consultar las rutas.");
+            if (rutaId != null && !rutaId.isBlank()) cargar(model, "rutaDetalle", () -> administracion.ruta(rutaId), "errorRutaDetalle", "No se pudo obtener la ruta solicitada.");
+        } catch (WebClientResponseException.Forbidden ex) {
+            model.addAttribute("errorRutas", "Tu usuario no tiene el permiso necesario para consultar rutas.");
+        }
+        var envio = administracion.envio(session);
+        String consultarId = ejecucionId != null && !ejecucionId.isBlank() ? ejecucionId : envio.getEjecucionId();
+        if (consultarId != null) {
+            model.addAttribute("ejecucionId", consultarId);
+            cargar(model, "detallePlanificacion", () -> administracion.consultar(consultarId, session), "errorPlanificacion", "No se pudo consultar la ejecución. Podés reintentar la consulta sin volver a enviarla.");
+        }
+        model.addAttribute("envioPlanificacion", envio);
+        if (!model.containsAttribute("camionFormulario")) model.addAttribute("camionFormulario", new ar.edu.utn.frba.ddsi.donatrack_frontend.dto.logistica.CamionFormulario(null, null, null, null, null));
         return "admin/logistica";
     }
 

@@ -50,6 +50,28 @@ class LogisticaFlujo5Test {
         when(estadisticas.obtenerActividadMensual(6)).thenReturn(List.of(new ActividadMensualDTO(2026, 11, 7, 2)));
     }
 
+    @Test void conservaPaginacionVolverPendienteYDisponibilidadReal() throws Exception {
+        var camion = new CamionDTO(); camion.setIdCamion("c1"); camion.setPatente("AB123CD");
+        camion.setEstaEnDeposito(true); camion.setDisponibleParaPlanificacion(false);
+        when(camiones.obtenerCamiones()).thenReturn(List.of(camion));
+        var entrega = new EntregaDTO(); entrega.setId("e1"); entrega.setEstado("NO_RECIBIDA");
+        var pagina = paginaEntregas(entrega); pagina.setNumber(1); pagina.setTotalPages(3); pagina.setSize(10);
+        when(entregas.obtenerEntregas(1, 10)).thenReturn(pagina);
+        mvc.perform(get("/admin/logistica").param("page", "1").param("size", "10").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk()).andExpect(model().attribute("camionesDisponibles", 0L))
+                .andExpect(model().attributeExists("camionFormulario", "envioPlanificacion", "paginaEntregas"))
+                .andExpect(content().string(containsString("Página 2 de 3")))
+                .andExpect(content().string(containsString("/entregas/e1/volver-pendiente")))
+                .andExpect(content().string(containsString("/camiones/c1/conductor")))
+                .andExpect(content().string(containsString("/camiones/c1/regreso-deposito")))
+                .andExpect(content().string(containsString("data-editar-camion=\"c1\"")));
+        verify(entregas).obtenerEntregas(1, 10);
+        when(entregas.obtenerEntregas(1, 10)).thenThrow(WebClientResponseException.create(503, "Caído", null, null, null));
+        mvc.perform(get("/admin/logistica").param("page", "1").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk()).andExpect(model().attributeExists("errorListadoEntregas"))
+                .andExpect(content().string(not(containsString("No hay entregas registradas."))));
+    }
+
     @Test void renderizaDatosRealesSinAsignacionesNiEstadosInventados() throws Exception {
         var camion = new CamionDTO(); camion.setIdCamion("id-real"); camion.setPatente("AB123CD");
         camion.setChofer("Ana"); camion.setEstaEnDeposito(false); camion.setDescripcionDonacion("Donación #42");
@@ -63,7 +85,7 @@ class LogisticaFlujo5Test {
                 .andExpect(content().string(containsString("Fuera del depósito")))
                 .andExpect(content().string(containsString("Noviembre 2026: 7 donaciones")))
                 .andExpect(content().string(not(containsString("TRK-003"))))
-                .andExpect(content().string(containsString("Asignación manual no disponible")));
+                .andExpect(content().string(containsString("/admin/logistica/planificaciones")));
     }
 
     @Test void distingueFlotaVaciaDeServicioCaidoYConservaDatosParciales() throws Exception {

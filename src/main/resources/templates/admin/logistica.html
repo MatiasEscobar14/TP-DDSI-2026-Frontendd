@@ -41,6 +41,7 @@
     <!-- Gestión de camiones y logística -->
     <div id="camiones" class="card shadow-sm mb-4">
       <div class="card-body">
+
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-semibold mb-0">
             <i class="bi bi-truck"></i> Camiones
@@ -55,7 +56,9 @@
           </button>
         </div>
 
+        <!-- Indicadores de logística -->
         <div class="row g-3 mb-4">
+
           <div class="col-md-4">
             <div class="rounded-3 p-3" style="background:#eff6ff;">
               <p class="small text-primary mb-1">Total Camiones</p>
@@ -63,6 +66,7 @@
                  th:text="${totalCamiones} ?: '—'">—</p>
             </div>
           </div>
+
           <div class="col-md-4">
             <div class="rounded-3 p-3" style="background:#ecfdf5;">
               <p class="small mb-1" style="color:var(--dt-green)">
@@ -73,6 +77,7 @@
                  th:text="${entregasActivas} ?: '—'">—</p>
             </div>
           </div>
+
           <div class="col-md-4">
             <div class="rounded-3 p-3" style="background:#f5f3ff;">
               <p class="small mb-1" style="color:var(--dt-purple)">
@@ -82,72 +87,161 @@
                  th:text="${camionesDisponibles} ?: '—'">—</p>
             </div>
           </div>
+
         </div>
 
+        <p th:if="${errorEntregas}"
+           th:text="${errorEntregas}"
+           class="text-danger small"
+           role="alert"></p>
+
+        <p th:if="${errorCamiones}"
+           th:text="${errorCamiones}"
+           class="text-danger small"
+           role="alert"></p>
+
+        <!-- Tabla de camiones -->
         <div class="table-responsive">
           <table class="table table-hover align-middle">
+
             <thead>
-            <tr class="text-muted small">
-              <th>Código</th>
-              <th>Patente</th>
-              <th>Peso máx. (kg)</th>
-              <th>Volumen máx. (m³)</th>
-              <th>Altura (m)</th>
-              <th>Conductor</th>
-              <th>Donación</th>
-              <th>Estado</th>
-              <th>Depósito</th>
-              <th>Disponible</th>
-              <th>ETA</th>
-              <th>Acciones</th>
-            </tr>
+              <tr class="text-muted small">
+                <th>Código</th>
+                <th>Patente</th>
+                <th>Peso máx. (kg)</th>
+                <th>Volumen máx. (m³)</th>
+                <th>Altura (m)</th>
+                <th>Conductor</th>
+                <th>Donación</th>
+                <th>Estado</th>
+                <th>Depósito</th>
+                <th>Disponible</th>
+                <th>ETA</th>
+                <th>Acciones</th>
+              </tr>
             </thead>
+
             <tbody data-paginacion data-tamanio-pagina="10">
-            <tr th:each="camion : ${camiones}">
-              <td th:text="${camion.codigo != null ? camion.codigo : '-'}">-</td>
-              <td th:text="${camion.patente}">TRK-001</td>
-              <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga : '-'}">-</td>
-              <td th:text="${camion.capacidadVolumen != null ? camion.capacidadVolumen : '-'}">-</td>
-              <td th:text="${camion.altura != null ? camion.altura : '-'}">-</td>
-              <td th:text="${camion.conductor != null ? camion.conductor : '-'}">Conductor</td>
-              <td th:text="${camion.descripcionDonacion != null ? camion.descripcionDonacion : 'Sin asignar'}">Donación</td>
-              <td th:text="${camion.estado != null ? camion.estado : '-'}">-</td>
-              <td>
-                  <span class="dt-badge"
-                        th:classappend="${camion.estaEnDeposito} ? 'dt-badge-en-deposito' : 'dt-badge-en-traslado'"
-                        th:text="${camion.estaEnDeposito} ? 'En Depósito' : 'En Traslado'">En Traslado</span>
-              </td>
-              <td th:text="${camion.disponibleParaPlanificacion != null ? (camion.disponibleParaPlanificacion ? 'Sí' : 'No') : '-'}">-</td>
-              <td th:text="${camion.eta != null ? camion.eta : '-'}">-</td>
-              <td>
-                <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-outline-primary btn-sm"
-                          data-bs-toggle="modal" data-bs-target="#modalSeguimiento"
+
+              <tr th:each="camion : ${camiones}">
+
+                <td th:text="${camion.codigo} ?: '—'"></td>
+                <td th:text="${camion.patente} ?: '—'"></td>
+                <td th:text="${camion.capacidadCarga} ?: '—'"></td>
+                <td th:text="${camion.capacidadVolumen} ?: '—'"></td>
+                <td th:text="${camion.altura} ?: '—'"></td>
+                <td th:text="${camion.conductor} ?: 'Sin asignar'"></td>
+                <td th:text="${camion.descripcionDonacion} ?: 'No informado'"></td>
+
+                <td>
+                  <span class="dt-badge dt-badge-en-traslado"
+                        th:text="${camion.estado} ?: 'No informado'">
+                  </span>
+                </td>
+
+                <td th:text="${camion.estaEnDeposito == null ? 'No informado' : (camion.estaEnDeposito ? 'En depósito' : 'Fuera del depósito')}">
+                </td>
+
+                <td th:text="${camion.disponibleParaPlanificacion == null ? 'No informado' : (camion.disponibleParaPlanificacion ? 'Sí' : 'No')}">
+                </td>
+
+                <td th:text="${camion.eta} ?: '-'"></td>
+
+                <td>
+
+                  <!-- Seguimiento -->
+                  <button type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          data-bs-toggle="modal"
+                          data-bs-target="#modalSeguimiento"
                           th:attr="data-camion=${camion.patente},
-                                     data-donacion=${camion.descripcionDonacion},
-                                     data-entidad=${camion.entidadDestino},
-                                     data-conductor=${camion.conductor},
-                                     data-eta=${camion.eta},
-                                     data-lat=${camion.latitud},
-                                     data-lng=${camion.longitud}">
+                                   data-donacion=${camion.descripcionDonacion},
+                                   data-entidad=${camion.entidadDestino},
+                                   data-conductor=${camion.conductor},
+                                   data-eta=${camion.eta},
+                                   data-lat=${camion.latitud},
+                                   data-lng=${camion.longitud}">
                     Seguimiento
                   </button>
 
-                  <form th:action="@{/admin/logistica/camiones/eliminar/{patente}(patente=${camion.patente})}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Estás seguro de dar de baja este camión?');">
+                  <!-- Modificación -->
+                  <button type="button"
+                          class="btn btn-outline-primary btn-sm mt-1"
+                          data-bs-toggle="modal"
+                          data-bs-target="#modalCamion"
+                          th:attr="data-editar-camion=${camion.idCamion},
+                                   data-codigo=${camion.codigo},
+                                   data-patente=${camion.patente},
+                                   data-carga=${camion.capacidadCarga},
+                                   data-volumen=${camion.capacidadVolumen},
+                                   data-altura=${camion.altura}">
+                    Modificar
+                  </button>
+
+                  <!-- Asignación de conductor -->
+                  <details class="mt-2">
+
+                    <summary class="small">Asignar conductor</summary>
+
+                    <form method="post"
+                          th:action="@{/admin/logistica/camiones/{id}/conductor(id=${camion.idCamion})}"
+                          class="mt-2">
+
+                      <label class="form-label small">
+                        Nombre de usuario
+                        <input class="form-control form-control-sm"
+                               name="usuarioResponsable"
+                               th:value="${camion.conductor}"
+                               required>
+                      </label>
+
+                      <button class="btn btn-outline-primary btn-sm"
+                              type="submit">
+                        Asignar
+                      </button>
+
+                    </form>
+
+                  </details>
+
+                  <!-- Regreso al depósito -->
+                  <form method="post"
+                        th:action="@{/admin/logistica/camiones/{id}/regreso-deposito(id=${camion.idCamion})}"
+                        class="mt-2"
+                        data-confirmar="¿Registrar el regreso de este camión al depósito?">
+
+                    <button class="btn btn-outline-secondary btn-sm"
+                            type="submit">
+                      Regreso al depósito
+                    </button>
+
+                  </form>
+
+                  <!-- Baja del camión -->
+                  <form method="post"
+                        th:action="@{/admin/logistica/camiones/{id}/eliminar(id=${camion.idCamion})}"
+                        class="mt-2"
+                        data-confirmar="¿Dar de baja este camión?">
+
+                    <button class="btn btn-outline-danger btn-sm"
+                            type="submit">
                       Dar de baja
                     </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
 
-            <tr th:if="${errorCamiones == null and #lists.isEmpty(camiones)}">
-              <td colspan="12" class="text-muted text-center py-3">
-                No hay camiones registrados.
-              </td>
-            </tr>
+                  </form>
+
+                </td>
+
+              </tr>
+
+              <tr th:if="${errorCamiones == null and #lists.isEmpty(camiones)}">
+                <td colspan="12" class="text-muted text-center py-3">
+                  No hay camiones registrados.
+                </td>
+              </tr>
+
             </tbody>
+
           </table>
         </div>
 
@@ -155,10 +249,11 @@
     </div>
 
     <!-- Trazabilidad de Entregas -->
-    <div class="card shadow-sm mb-4">
+    <div id="entregas" class="card shadow-sm mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3"><i class="bi bi-box-seam"></i> Trazabilidad de Entregas</h6>
 
+        <p th:if="${errorListadoEntregas}" th:text="${errorListadoEntregas}" class="text-danger small" role="alert"></p>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
@@ -170,17 +265,17 @@
               <th>Acciones</th>
             </tr>
             </thead>
-            <tbody data-paginacion data-tamanio-pagina="10">
+            <tbody>
             <tr th:each="entrega : ${entregas}">
-              <td th:text="${entrega.id != null ? entrega.id : (entrega.idEntrega != null ? entrega.idEntrega : 'Sin ID')}">ID</td>
+              <td th:text="${entrega.id != null ? entrega.id : 'Sin ID'}">ID</td>
               <td th:text="${entrega.descripcionDonacion != null ? entrega.descripcionDonacion : 'Sin descripción'}">-</td>
               <td th:text="${entrega.camionPatente != null ? entrega.camionPatente : 'Sin asignar'}">-</td>
               <td>
                 <span class="badge bg-secondary" th:text="${entrega.estado}">ESTADO</span>
               </td>
               <td>
-                <form th:if="${entrega.estado == 'NO_RECIBIDA'}"
-                      th:action="@{/admin/logistica/entregas/{id}/volver-pendiente(id=${entrega.id != null ? entrega.id : entrega.idEntrega})}"
+                <form th:if="${entrega.estado == 'NO_RECIBIDA' and entrega.id != null}"
+                      th:action="@{/admin/logistica/entregas/{id}/volver-pendiente(id=${entrega.id})}"
                       method="post"
                       style="display:inline;">
                   <input type="hidden" name="observacion" value="Devuelta a pendiente desde el panel de logística">
@@ -190,8 +285,14 @@
                 </form>
               </td>
             </tr>
+            <tr th:if="${errorListadoEntregas == null and #lists.isEmpty(entregas)}"><td colspan="5" class="text-muted text-center">No hay entregas registradas.</td></tr>
             </tbody>
           </table>
+          <nav th:if="${paginaEntregas != null and paginaEntregas.totalPages > 1}" aria-label="Páginas de entregas" class="d-flex gap-3 align-items-center">
+            <a th:if="${paginaEntregas.number > 0}" th:href="@{/admin/logistica(page=${paginaEntregas.number - 1},size=${tamanioPagina},ejecucionId=${ejecucionId},rutaId=${param.rutaId})} + '#entregas'">Anterior</a>
+            <span th:text="|Página ${paginaEntregas.number + 1} de ${paginaEntregas.totalPages}|"></span>
+            <a th:if="${paginaEntregas.number + 1 < paginaEntregas.totalPages}" th:href="@{/admin/logistica(page=${paginaEntregas.number + 1},size=${tamanioPagina},ejecucionId=${ejecucionId},rutaId=${param.rutaId})} + '#entregas'">Siguiente</a>
+          </nav>
         </div>
       </div>
     </div>

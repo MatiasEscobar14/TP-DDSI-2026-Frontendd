@@ -15,7 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.ugtil.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -107,6 +107,10 @@ public class LogisticaService {
         entregas.stream()
                 .filter(e -> e.getPatenteCamion() == null && e.getIdCamion() != null)
                 .forEach(e -> e.setCamionPatente(patentePorId.get(e.getIdCamion())));
+    }
+
+    public PaginaEntregasDTO obtenerEntregasParaPanel(int page, int size) {
+        return entregasApiClient.obtenerEntregas(page, size);
     }
 
     public PaginaEntregasDTO obtenerEntregas(int page, int size) {

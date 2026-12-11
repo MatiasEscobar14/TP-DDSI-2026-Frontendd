@@ -33,7 +33,7 @@ public class EntregasApiClient {
                         .build())
                 .retrieve()
                 .bodyToMono(PaginaEntregasDTO.class)
-                .block();
+                .block(java.time.Duration.ofSeconds(10));
 
         return pagina != null ? pagina : new PaginaEntregasDTO();
     }

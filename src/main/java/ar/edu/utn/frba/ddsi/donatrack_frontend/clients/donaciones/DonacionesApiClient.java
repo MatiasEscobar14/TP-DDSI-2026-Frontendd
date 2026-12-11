@@ -21,7 +21,21 @@ public class DonacionesApiClient {
     }
 
     public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
-        return buscar("/donaciones", filtro);
+        int limite = filtro != null && filtro.limite() != null ? filtro.limite() : Integer.MAX_VALUE;
+        if (limite <= 0) throw new IllegalArgumentException("El límite debe ser mayor a 0");
+        // Mantener el tamaño entre páginas: cambiarlo alteraría el desplazamiento del backend.
+        int tamanio = Math.min(100, limite);
+        var resultado = new java.util.ArrayList<DonacionDTO>();
+        for (int numero = 0; resultado.size() < limite; numero++) {
+            PaginaDonacionesDTO pagina = obtenerPaginado(filtro, numero, tamanio);
+            if (pagina == null || pagina.content() == null || pagina.number() != numero) {
+                throw new IllegalStateException("Respuesta paginada de donaciones inválida");
+            }
+            int cantidad = Math.min(pagina.content().size(), limite - resultado.size());
+            resultado.addAll(pagina.content().subList(0, cantidad));
+            if (pagina.esUltimaPagina() || pagina.content().isEmpty()) break;
+        }
+        return resultado;
     }
 
     public PaginaDonacionesDTO obtenerPaginado(DonacionFiltroDTO filtro, int page, int size) {
